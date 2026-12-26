@@ -1,0 +1,36 @@
+name: Site
+
+# Checks every pull request and main: tests, types, build, and the built page in a browser.
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: site-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  build:
+    name: Build and check
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: actions/checkout@v7
+      - name: Every doc/ path named anywhere exists
+        uses: guhilling/conventions/check-doc-references@c7bdf4f187f9e15d0eaf328537b29fc8a87ec513 # v2.6.0
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - name: Unit tests
+        run: npm test
+      - name: Type check
+        run: npm run check
+      - name: Build
+        run: npm run build

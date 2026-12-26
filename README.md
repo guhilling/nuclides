@@ -6,3 +6,11 @@ how they decay, how long they last, and where their decay chains lead.
 A static site for curious people, schools and students, in German and English. Not online yet.
 
 All rights reserved for now; the licence is decided later.
+
+- [The data](doc/data.md): where it comes from, its terms and our corrections
+- [Rules for working here](CLAUDE.md)
+
+```sh
+npm ci
+npm run dev
+```

@@ -1,0 +1,43 @@
+# The data
+
+All nuclear data comes from **NUBASE2020**:
+
+> F.G. Kondev, M. Wang, W.J. Huang, S. Naimi, G. Audi: *The NUBASE2020 evaluation of nuclear physics
+> properties*, Chinese Physics C 45, 030001 (2021), [doi:10.1088/1674-1137/abddae](https://doi.org/10.1088/1674-1137/abddae)
+
+`data/nubase_4.mas20.txt` is the file the paper came with, unchanged, from the
+[Atomic Mass Data Center](https://www-nds.iaea.org/amdc/) at the IAEA, fetched on 27 December 2026.
+`npm run data` turns it into `src/data/nuclides.json`, which the site uses; a test fails while the two do not match.
+
+## Terms
+
+The paper is open access under [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) (Crossref's record of the
+DOI, version of record), so the data may be shown and adapted as long as the source is named. The site names it on the
+page itself and says that the data was adapted.
+
+The *Karlsruhe Nuclide Chart* article of 2019 ([doi:10.1051/epjn/2019004](https://doi.org/10.1051/epjn/2019004), CC BY 4.0)
+describes that chart; it is not a table of data, and nothing here is taken from it.
+
+## What is kept
+
+- All 3558 ground states. 218 of them have no year of discovery: they have **never been observed**, and their
+  properties are predicted. The site says so.
+- Isomers that live for at least a millisecond.
+- `<`, `>`, `~`, `#` (from systematics) and `?` (expected, never measured), so that an estimate stays recognisable.
+
+## How shares are read
+
+`src/model/chart.ts` turns the shares into branches that add up to 1:
+
+- NUBASE counts what follows a beta decay twice: in `B-=100;B-n=7.1`, the 7.1 % are part of the 100 %. `EC` and `e+`
+  are the two parts of `B+`.
+- An upper limit (`<`) is no branch.
+- Where nobody has measured any share, the first mode listed is taken as the only one and marked as assumed.
+
+## Corrections
+
+`data/corrections.json` lists every value that differs from NUBASE, with its reason. The build stops if the original
+value is not what the correction expects, so none outlives its reason.
+
+It also says which level a decay leads to where NUBASE does not and it matters: the uranium-238 series runs through the
+isomer Pa-234m, caesium-137 through Ba-137m, molybdenum-99 through Tc-99m.

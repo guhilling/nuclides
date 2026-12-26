@@ -1,0 +1,29 @@
+# CLAUDE.md
+
+The shared rules (branches, pull requests, reviews, `/doc`, issues, TDD) come from
+[conventions](https://github.com/guhilling/conventions/blob/main/plugins/conventions/rules.md). This file holds what is
+particular here, and wins where the two differ.
+
+## About
+
+An interactive chart of nuclides for **nuclides.hilling.it**: a static site for curious people, schools and students, in
+German and English. No server, no tracking. The repository is in English and private; the licence is not decided (#18).
+
+## Rules
+
+- **Pull requests** are squash-merged. Nothing on GitHub enforces them on this private repository;
+  `.githooks/pre-push` refuses pushes to `main` (`git config core.hooksPath .githooks` once per clone).
+- **Each property has one means of expression** (Gunnar, 2026-12-27): colour = decay mode, switchable; height in 3D = half-life,
+  switchable; divided tile = several decay modes by share; glowing lines = the chosen nuclide's decay chain.
+- **Extras are switches**, and where there are fundamentally different ways to show something, both exist and the visitor
+  chooses (Gunnar, 2026-12-27).
+- **Colours** come from [design](https://github.com/guhilling/design): the page by role (`--color-<role>`, theme `hilling`), the tiles
+  by palette step. Never a value of our own.
+- **Never correct data silently**: see `doc/data.md`.
+- **Every text exists in both languages**; a test fails otherwise. Statements of fact in the texts are checked against a source.
+- Infrastructure is applied by Gunnar only.
+
+## Commands
+
+`npm run dev`, `npm test`, `npm run check`, `npm run build`, `npm run test:e2e` (against the build, in Chrome),
+`npm run data` (after changing anything in `data/`).

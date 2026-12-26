@@ -1,0 +1,12 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "description": "The shared policy comes from guhilling/conventions.",
+  "extends": ["github>guhilling/conventions#v2.6.0"],
+  "packageRules": [
+    {
+      "description": "A new version of the shared preset waits for a human: no check here exercises it.",
+      "matchManagers": ["renovate-config"],
+      "automerge": false
+    }
+  ]
+}
