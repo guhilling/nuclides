@@ -1,0 +1,62 @@
+name: OpenTofu
+
+# Everything here runs without AWS credentials: formatting, `validate` against the provider's
+# schemas, and Trivy's misconfiguration scan. There is deliberately no `plan`: it needs
+# credentials, and no credential in GitHub may touch the infrastructure.
+
+on:
+  pull_request:
+    paths:
+      - 'deployment/aws-tofu/**'
+      - '.github/workflows/tofu-ci.yml'
+  push:
+    branches:
+      - main
+    paths:
+      - 'deployment/aws-tofu/**'
+      - '.github/workflows/tofu-ci.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  tofu:
+    name: Format, validate and scan
+    runs-on: ubuntu-26.04
+    defaults:
+      run:
+        working-directory: deployment/aws-tofu
+    steps:
+      - uses: actions/checkout@v7
+      - uses: opentofu/setup-opentofu@a1320f892987e89d278cc92dc5adc984fb93aca4 # v2.0.2
+        with:
+          # Pinned, and the same as installed locally, so a formatting or validation difference is
+          # never just a version difference.
+          tofu_version: 'v1.13.12'
+          # The wrapper swallows exit codes inside the loop below.
+          tofu_wrapper: false
+
+      - name: Check formatting
+        run: tofu fmt -recursive -check -diff
+
+      - name: Scan for misconfigurations
+        # Fails on any finding: each is fixed, or excused with `#trivy:ignore:<ID>` above the
+        # resource and a comment saying why. --skip-check-update uses the checks in this pinned
+        # image, so new checks never fail an unrelated change.
+        uses: docker://aquasec/trivy:0.76.2
+        with:
+          args: config --skip-check-update --exit-code 1 deployment/aws-tofu
+
+      - name: Lint the scripts
+        run: shellcheck tofu.sh ../../scripts/publish-site.sh
+
+      - name: Validate the roots
+        # -backend=false skips the S3 backend, which would need credentials; the provider is
+        # still downloaded, so resources are checked against its real schemas.
+        run: |
+          for root in bootstrap site; do
+            echo "::group::${root}"
+            tofu -chdir="${root}" init -backend=false -input=false
+            tofu -chdir="${root}" validate
+            echo "::endgroup::"
+          done

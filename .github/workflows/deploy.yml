@@ -1,0 +1,63 @@
+name: Deploy
+
+# Builds the site with Vite on every push to main and publishes dist/ to the site bucket
+# (doc/deployment.md). Until deployment/aws-tofu is applied and the repository variables
+# AWS_DEPLOY_ROLE_ARN and SITE_BUCKET are set, a push only builds.
+
+on:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+# One run at a time, in the order of the pushes, so deploys cannot overtake each other; a run
+# waiting for another is dropped when a newer one arrives.
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npm run build
+      - name: Keep the build for the deploy
+        if: vars.AWS_DEPLOY_ROLE_ARN != '' && vars.SITE_BUCKET != ''
+        uses: actions/upload-artifact@v7
+        with:
+          name: site
+          path: dist/
+          include-hidden-files: true
+          retention-days: 7
+
+  deploy:
+    name: Deploy
+    needs: build
+    if: vars.AWS_DEPLOY_ROLE_ARN != '' && vars.SITE_BUCKET != ''
+    runs-on: ubuntu-26.04
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      BUCKET: ${{ vars.SITE_BUCKET }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: site
+          path: dist/
+      - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: eu-central-1
+      - name: Publish the site
+        run: scripts/publish-site.sh dist "$BUCKET"
