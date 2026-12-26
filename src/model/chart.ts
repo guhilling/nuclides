@@ -27,7 +27,12 @@ export interface Flow {
   reached: Map<Nuclide, number>;
 }
 
-const known = (decay: Decay) => decay.share !== null && decay.relation !== '<';
+const isMeasured = (decay: Decay) => decay.share !== null && decay.share > 0 && decay.relation !== '<';
+
+const PARTS_OF_BETA_PLUS = new Set(['EC', 'e+', 'EC+B+']);
+
+/** Shares, in percent, that are missing from 100 only because the others are rounded or limits. */
+const ROUNDING = 3;
 
 export class Chart {
   readonly all: Nuclide[];
@@ -68,25 +73,40 @@ export class Chart {
   }
 
   #findBranches(nuclide: Nuclide): Branch[] {
-    if (nuclide.stable || !nuclide.decays.length) return [];
-    const measured = nuclide.decays.filter(known);
-    const assumed = !measured.length;
-    // Without any measured share, the evaluators' first guess has to do.
-    const decays = assumed ? [{ ...nuclide.decays[0]!, share: 100 }] : measured;
-    const modes = new Set(decays.map((decay) => decay.mode));
-    const raw: Branch[] = [];
-    for (const { mode, share } of decays) {
-      const whole = containedIn(mode);
+    if (nuclide.stable) return [];
+    const measured = nuclide.decays.filter(isMeasured);
+    const modes = new Set(measured.map((decay) => decay.mode));
+    const own: { mode: string; share: number; assumed: boolean }[] = [];
+    for (const { mode, share } of measured) {
       // Capture and positron emission are the two parts of B+, and lead to the same nuclide.
-      if (whole && modes.has(whole) && ['EC', 'e+', 'EC+B+'].includes(mode)) continue;
-      const parts = decays
-        .filter((other) => containedIn(other.mode) === mode && !['EC', 'e+', 'EC+B+'].includes(other.mode))
+      if (PARTS_OF_BETA_PLUS.has(mode) && modes.has('B+')) continue;
+      const parts = measured
+        .filter((other) => containedIn(other.mode) === mode && !PARTS_OF_BETA_PLUS.has(other.mode))
         .reduce((sum, other) => sum + other.share!, 0);
-      const own = Math.max(0, share! - parts);
-      if (own > 0) raw.push(...this.#daughters(nuclide, mode).map(([to, part]) => ({ mode, to, share: own * part, assumed })));
+      if (share! > parts) own.push({ mode, share: share! - parts, assumed: false });
     }
-    const sum = raw.reduce((total, branch) => total + branch.share, 0);
-    return raw.map((branch) => ({ ...branch, share: branch.share / sum })).sort((a, b) => b.share - a.share);
+    const rest = 100 - own.reduce((sum, { share }) => sum + share, 0);
+    if (rest > ROUNDING) {
+      // Nobody has measured where the rest goes. The evaluators list the likeliest mode first.
+      const open = nuclide.decays.filter((decay) => !modes.has(decay.mode) && decay.share !== 0);
+      const likely = open.filter((decay) => decay.share === null && this.#allowed(nuclide, decay.mode));
+      const guess = likely[0] ?? open.find((decay) => decay.share !== null) ?? open[0];
+      if (guess) own.push({ mode: guess.mode, share: rest, assumed: true });
+    }
+    const sum = own.reduce((total, { share }) => total + share, 0);
+    return own
+      .flatMap(({ mode, share, assumed }) =>
+        this.#daughters(nuclide, mode).map(([to, part]) => ({ mode, to, share: (share * part) / sum, assumed })),
+      )
+      .sort((a, b) => b.share - a.share);
+  }
+
+  /** Whether a beta or isomeric decay goes downhill in energy; other modes are taken as listed. */
+  #allowed(nuclide: Nuclide, mode: string): boolean {
+    if (!['B-', 'B+', 'EC', 'IT'].includes(mode)) return true;
+    const daughter = this.#daughters(nuclide, mode)[0]?.[0];
+    if (!daughter || daughter.massExcess === null || nuclide.massExcess === null) return true;
+    return daughter.massExcess < nuclide.massExcess;
   }
 
   #daughters(nuclide: Nuclide, mode: string): [Nuclide | null, number][] {

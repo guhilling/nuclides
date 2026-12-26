@@ -8,6 +8,20 @@
       "reason": "Radioactivity was discovered in 1896; NUBASE2016 and the discovery lists of M. Thoennessen have 1902."
     }
   ],
+  "modes": [
+    {
+      "id": "Pd-126p",
+      "from": "B",
+      "to": "B-",
+      "reason": "Misprint: `B=72;IT=28`. Palladium-126 has far too many neutrons for any other beta decay."
+    },
+    {
+      "id": "Ho-164",
+      "from": "B+",
+      "to": "B-",
+      "reason": "Misprint: `EC=61;B+=39` would make the part larger than the whole. ENSDF has capture to Dy-164 and beta minus to Er-164, about 60 to 40."
+    }
+  ],
   "feeding": [
     {
       "id": "Th-234",

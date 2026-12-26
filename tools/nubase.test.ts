@@ -45,10 +45,29 @@ describe('NUBASE2020', () => {
     expect(get('Ne-24').feeding).toEqual({ 'B-': { gs: 0, m: 100 } });
   });
 
+  it('reads isomers beyond the second', () => {
+    // Usually called Lu-177m; NUBASE counts two shorter-lived levels before it.
+    expect(get('Lu-177p').nuclide.halfLife).toMatchObject({ value: '160.4', unit: 'd' });
+  });
+
+  it('leaves out isomers the evaluators refuted', () => {
+    expect(get('Pm-152m')).toBeDefined();
+    expect(get('Pm-152n')).toBeUndefined();
+  });
+
+  it('reads a half-life of which only a limit is known', () => {
+    expect(get('B-18').nuclide.halfLife).toMatchObject({ value: '26', unit: 'ns', relation: '<' });
+    expect(get('Cl-30').nuclide.halfLife).toMatchObject({ value: '100', unit: 'ns', relation: '>' });
+  });
+
+  it('knows nuclides that do not hold together', () => {
+    expect(get('Li-3').nuclide).toMatchObject({ unbound: true, stable: false, halfLife: null });
+  });
+
   it('refuses what it does not know', () => {
     const line = '238 0920   238U    47307.7        1.5                                   4.463 Gy 0.003  0+            15          1896 A=100';
     expect(readLine(line)!.nuclide.id).toBe('U-238');
-    expect(() => readLine(line.replace('A=100', 'Q=100'))).toThrow('Unknown decay mode');
+    expect(() => readLine(line.replace('A=100', '=100'))).toThrow('Unreadable decay');
     expect(() => readLine(line.replace('Gy', 'Qy'))).toThrow('Unknown half-life unit');
   });
 });

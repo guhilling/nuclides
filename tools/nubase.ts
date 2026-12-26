@@ -1,5 +1,4 @@
 import { SYMBOLS } from '../src/model/elements.ts';
-import { stepOf } from '../src/model/decay.ts';
 import { SECONDS } from '../src/model/units.ts';
 import { idOf, type Decay, type HalfLife, type Level, type Nuclide, type Relation } from '../src/model/nuclide.ts';
 
@@ -25,12 +24,20 @@ export interface Record_ {
   feeding: Record<string, Partial<Record<'gs' | Level, number>>>;
 }
 
-/** Reads one line of the file; `null` for levels that are neither ground state nor isomer. */
+const LEVELS = ['m', 'n', 'p', 'q', 'r', 'x'];
+
+/**
+ * Reads one line of the file; `null` for isobaric analogue states and for isomers the evaluators
+ * marked as refuted. The digits 3 to 6 stand for isomers where a nuclide has more than two, and
+ * otherwise for short-lived levels, which the build's limit on the half-life leaves out.
+ */
 export function readLine(line: string): Record_ | null {
   const padded = line.padEnd(120);
   const kind = padded[7]!;
-  if (!'012'.includes(kind)) return null;
-  const level = (['', 'm', 'n'] as const)[Number(kind) as 0 | 1 | 2];
+  if (!'0123456'.includes(kind) || padded.slice(42, 54).includes('non-exist')) return null;
+  const letter = padded[16]!.trim();
+  if (letter && !LEVELS.includes(letter)) throw new Error(`Unknown level "${letter}": ${line}`);
+  const level = letter as Level;
   const a = Number(padded.slice(0, 3));
   const z = Number(padded.slice(4, 7));
   const symbol = SYMBOLS[z];
@@ -38,7 +45,12 @@ export function readLine(line: string): Record_ | null {
 
   const time = padded.slice(69, 78).trim();
   const stable = time === 'stbl';
-  const halfLife = !time || stable || time === 'p-unst' ? null : readHalfLife(time, padded.slice(78, 80).trim());
+  const unbound = time === 'p-unst';
+  // Where only a limit is known, it stands in the column of the uncertainty: "<26 ns".
+  const limit = /^([<>][\d.]+)\s*([a-zA-Z]+)$/.exec(padded.slice(80, 88).trim());
+  let halfLife: HalfLife | null = null;
+  if (time && !stable && !unbound) halfLife = readHalfLife(time, padded.slice(78, 80).trim());
+  else if (!time && limit) halfLife = readHalfLife(limit[1]!, limit[2]!);
   const mass = padded.slice(18, 31).trim();
   const year = padded.slice(114, 118).trim();
 
@@ -58,7 +70,6 @@ export function readLine(line: string): Record_ | null {
       abundance = share;
       continue;
     }
-    stepOf(mode); // throws on a mode the site could not show
     decays.push({
       mode,
       share,
@@ -79,6 +90,7 @@ export function readLine(line: string): Record_ | null {
       symbol,
       level,
       stable,
+      unbound,
       halfLife,
       spin: padded.slice(88, 102).trim().replace(/[*#]/g, '').replace(/T=.*/, '').trim(),
       abundance,

@@ -20,7 +20,8 @@ export interface HalfLife {
   estimated: boolean;
 }
 
-export type Level = '' | 'm' | 'n';
+/** The ground state, or an isomer with NUBASE's letter for it. */
+export type Level = '' | 'm' | 'n' | 'p' | 'q' | 'r' | 'x';
 
 export interface Nuclide {
   id: string;
@@ -28,9 +29,10 @@ export interface Nuclide {
   n: number;
   a: number;
   symbol: string;
-  /** `m` and `n` are long-lived excited states (isomers) of the ground state. */
   level: Level;
   stable: boolean;
+  /** Holds together for no measurable time: a proton or neutron leaves at once. */
+  unbound: boolean;
   halfLife: HalfLife | null;
   spin: string;
   /** Share of the element's atoms found on Earth, in percent. */

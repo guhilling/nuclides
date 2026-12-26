@@ -22,7 +22,8 @@ describes that chart; it is not a table of data, and nothing here is taken from 
 
 - All 3558 ground states. 218 of them have no year of discovery: they have **never been observed**, and their
   properties are predicted. The site says so.
-- Isomers that live for at least a millisecond.
+- Isomers that live for at least a millisecond, with NUBASE's letters: `m` and `n`, and `p`, `q`, `r`, `x` where there are
+  more. What medicine calls Lu-177m is Lu-177p there. Isomers marked `non-exist`, which later work refuted, are left out.
 - `<`, `>`, `~`, `#` (from systematics) and `?` (expected, never measured), so that an estimate stays recognisable.
 
 ## How shares are read
@@ -31,8 +32,10 @@ describes that chart; it is not a table of data, and nothing here is taken from 
 
 - NUBASE counts what follows a beta decay twice: in `B-=100;B-n=7.1`, the 7.1 % are part of the 100 %. `EC` and `e+`
   are the two parts of `B+`.
-- An upper limit (`<`) is no branch.
-- Where nobody has measured any share, the first mode listed is taken as the only one and marked as assumed.
+- What is missing from 100 % goes to the first mode without a measured share, and is marked as **assumed**: Ir-170 has
+  5.2 % alpha decay measured, so the other 94.8 % are assumed to be beta plus. A beta decay is assumed only if it goes
+  downhill in energy.
+- An upper limit (`<`) counts only where nothing else explains the rest.
 
 ## Corrections
 

@@ -6,7 +6,8 @@ export type Row = [
   z: number,
   a: number,
   level: Level,
-  stable: 0 | 1,
+  /** 0 decays, 1 is stable, 2 is unbound. */
+  state: 0 | 1 | 2,
   halfLife: [value: string, unit: string, relation: Relation, estimated: 0 | 1] | null,
   spin: string,
   abundance: number | null,
@@ -23,14 +24,15 @@ export interface NuclideFile {
   feeding: Feeding;
 }
 
-export const nuclideOf = ([z, a, level, stable, life, spin, abundance, year, massExcess, decays]: Row): Nuclide => ({
+export const nuclideOf = ([z, a, level, state, life, spin, abundance, year, massExcess, decays]: Row): Nuclide => ({
   id: idOf(SYMBOLS[z]!, a, level),
   z,
   n: a - z,
   a,
   symbol: SYMBOLS[z]!,
   level,
-  stable: stable === 1,
+  stable: state === 1,
+  unbound: state === 2,
   halfLife: life && {
     seconds: Number(life[0]) * SECONDS[life[1]]!,
     value: life[0],

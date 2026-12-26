@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import file from '../data/nuclides.json';
 import { build } from '../../tools/build-data.ts';
-import { stepOf } from './decay.ts';
+import { containedIn, stepOf } from './decay.ts';
 import { Chart } from './chart.ts';
 import type { NuclideFile } from './load.ts';
 
@@ -50,6 +50,35 @@ describe('branches', () => {
     expect(branches('Fm-258')[0]).toEqual(['SF', null, 1]);
   });
 
+  it('leaves the unmeasured rest open instead of blowing up a small measured share', () => {
+    expect(chart.branches(get('Ir-170'))).toMatchObject([
+      { mode: 'B+', share: expect.closeTo(0.948), assumed: true },
+      { mode: 'A', share: expect.closeTo(0.052), assumed: false },
+    ]);
+    expect(chart.branches(get('Re-169'))[0]).toMatchObject({ mode: 'B+', assumed: true });
+  });
+
+  it('uses both of a pair of limits', () => {
+    expect(chart.branches(get('Np-230')).map(({ mode, assumed }) => [mode, assumed])).toEqual([['B+', true], ['A', false]]);
+  });
+
+  it('does not take a share of zero for a measured way', () => {
+    expect(chart.branches(get('O-28'))).toMatchObject([{ mode: '2n', assumed: true }]);
+  });
+
+  it('assumes no beta decay that would go uphill in energy', () => {
+    expect(chart.branches(get('Bi-214m'))).toMatchObject([{ mode: 'IT', to: get('Bi-214'), assumed: true }]);
+  });
+
+  it('knows both ways of holmium-164, which NUBASE misprints', () => {
+    expect(chart.branches(get('Ho-164')).map(({ to }) => to?.id)).toEqual(['Dy-164', 'Er-164']);
+  });
+
+  it('finds a way for everything that decays, except where NUBASE lists none', () => {
+    const none = chart.all.filter((nuclide) => !nuclide.stable && !chart.branches(nuclide).length);
+    expect(none.filter((nuclide) => nuclide.decays.some((decay) => decay.share !== 0)).map(({ id }) => id)).toEqual([]);
+  });
+
   it('marks an assumed way', () => {
     const guess = chart.ground.find((nuclide) => nuclide.decays.length && nuclide.decays.every((decay) => decay.share === null))!;
     expect(chart.branches(guess)).toMatchObject([{ share: 1, assumed: true }]);
@@ -78,6 +107,16 @@ describe('flow', () => {
       for (const amount of reached.values()) expect(amount).toBeLessThanOrEqual(1 + 1e-9);
     }
   });
+});
+
+it('no part of a decay is larger than the whole', () => {
+  const wrong = chart.all.filter(({ decays }) =>
+    decays.some(({ mode, share }) => {
+      const whole = decays.find((other) => other.mode === containedIn(mode));
+      return share !== null && whole?.relation === '=' && whole.share !== null && share > whole.share * 1.001;
+    }),
+  );
+  expect(wrong.map(({ id }) => id)).toEqual([]);
 });
 
 it('every measured decay leads to a nuclide in the data', () => {
