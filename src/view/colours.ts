@@ -1,0 +1,127 @@
+import type { Chart } from '../model/chart.ts';
+import { familyOf, type Family } from '../model/decay.ts';
+import type { Nuclide } from '../model/nuclide.ts';
+import { bindingEnergy, lifeScale } from '../model/scale.ts';
+import type { Settings } from '../settings.ts';
+
+/** Which step of the shared palette a tile gets. */
+export const TILES: Record<Settings['tiles'], Record<Family, string>> = {
+  classic: {
+    alpha: 'yellow-light',
+    'beta-minus': 'blue-soft',
+    'beta-plus': 'red-soft',
+    fission: 'green-soft',
+    proton: 'orange-soft',
+    neutron: 'violet-soft',
+    cluster: 'magenta-strong',
+    isomeric: 'teal-light',
+  },
+  // Apart in lightness as well, so that they stay apart without red and green (colours.test.ts).
+  contrast: {
+    alpha: 'yellow-light',
+    'beta-minus': 'blue-strong',
+    'beta-plus': 'orange-soft',
+    fission: 'magenta-deep',
+    proton: 'teal-soft',
+    neutron: 'violet-light',
+    cluster: 'red-strong',
+    isomeric: 'emerald-tint',
+  },
+};
+
+export const RAMP = ['yellow-tint', 'yellow-light', 'orange-soft', 'magenta-soft', 'magenta-strong', 'violet-strong', 'violet-deep', 'blue-deep'];
+
+export interface Colours {
+  dark: boolean;
+  background: string;
+  surface: string;
+  text: string;
+  muted: string;
+  accent: string;
+  /** Around lines and labels, to set them off from the tiles. */
+  halo: string;
+  stable: string;
+  unknown: string;
+  family: Record<Family, string>;
+  ramp: string[];
+}
+
+export function readColours({ tiles }: Settings, stage: boolean): Colours {
+  const style = getComputedStyle(document.documentElement);
+  const role = (name: string) => style.getPropertyValue(`--color-${name}`).trim();
+  const step = (name: string) => style.getPropertyValue(`--palette-${name}`).trim();
+  const dark = stage || luminance(role('background')) < 0.3;
+  const family = Object.fromEntries(Object.entries(TILES[tiles]).map(([key, name]) => [key, step(name)])) as Colours['family'];
+  return {
+    dark,
+    background: stage ? step('black') : role('background'),
+    surface: stage ? step('charcoal') : role('surface'),
+    text: stage ? step('light-grey') : role('text'),
+    muted: stage ? step('mid-grey') : role('text-muted'),
+    accent: stage ? step('light-blue') : role('accent'),
+    halo: step(dark ? 'black' : 'white'),
+    stable: step(dark ? 'white' : 'black'),
+    unknown: step(dark ? 'grey-strong' : 'grey-light'),
+    family,
+    ramp: RAMP.map(step),
+  };
+}
+
+export const rgb = (hex: string): [number, number, number] => {
+  const full = hex.length === 4 ? hex.replace(/[^#]/g, '$&$&') : hex;
+  return [1, 3, 5].map((i) => parseInt(full.slice(i, i + 2), 16)) as [number, number, number];
+};
+
+/** WCAG's relative luminance, from 0 to 1. */
+export function luminance(hex: string): number {
+  const [r, g, b] = rgb(hex).map((value) => {
+    const c = value / 255;
+    return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  }) as [number, number, number];
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+/** Black or white, whichever is easier to read on this colour. */
+export const inkOn = (hex: string): string => (luminance(hex) > 0.179 ? '#000000' : '#ffffff');
+
+const mixed = new Map<string, string>();
+/** `amount` of the first colour, the rest of the second. */
+export function mix(first: string, second: string, amount: number): string {
+  const part = Math.round(amount * 100) / 100;
+  const key = first + second + part;
+  let result = mixed.get(key);
+  if (!result) {
+    const [a, b] = [rgb(first), rgb(second)];
+    result = '#' + a.map((value, i) => Math.round(value * part + b[i]! * (1 - part)).toString(16).padStart(2, '0')).join('');
+    mixed.set(key, result);
+  }
+  return result;
+}
+
+const step = (value: number) => Math.min(7, Math.max(0, Math.floor(value * 8)));
+
+/** A tile's colour, by what the colours show. */
+export function colourOf(nuclide: Nuclide, chart: Chart, by: Settings['colour'], colours: Colours): string {
+  if (by === 'year') return nuclide.year ? colours.ramp[step((nuclide.year - 1896) / 125)]! : colours.unknown;
+  if (by === 'binding') {
+    // Almost all lie between 7 and 8.8 MeV; the light ones below share the palest colour.
+    const energy = bindingEnergy(nuclide);
+    return energy === null ? colours.unknown : colours.ramp[step((energy - 7) / 1.8)]!;
+  }
+  if (nuclide.stable) return colours.stable;
+  if (by === 'life') return nuclide.halfLife ? colours.ramp[step(lifeScale(nuclide) / 0.92)]! : colours.unknown;
+  const main = chart.branches(nuclide)[0];
+  return main ? colours.family[familyOf(main.mode)] : colours.unknown;
+}
+
+export type Band = [colour: string, share: number];
+
+/** The parts of a divided tile, the largest first: every kind of decay with at least 3 %. */
+export function bandsOf(nuclide: Nuclide, chart: Chart, colours: Colours): Band[] | null {
+  const shares = new Map<Family, number>();
+  for (const { mode, share } of chart.branches(nuclide)) shares.set(familyOf(mode), (shares.get(familyOf(mode)) ?? 0) + share);
+  const large = [...shares].filter(([, share]) => share >= 0.03).sort((a, b) => b[1] - a[1]);
+  if (large.length < 2) return null;
+  const sum = large.reduce((total, [, share]) => total + share, 0);
+  return large.map(([family, share]) => [colours.family[family], share / sum]);
+}

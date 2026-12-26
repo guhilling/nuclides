@@ -1,0 +1,1224 @@
+[
+ {
+  "year": 1661,
+  "kind": "science",
+  "de": {
+   "title": "Boyle zweifelt an den alten Elementen",
+   "text": "Robert Boyle veröffentlicht „The Sceptical Chymist“. Er fordert, dass Chemiker Behauptungen durch Experimente prüfen."
+  },
+  "en": {
+   "title": "Boyle doubts the old elements",
+   "text": "Robert Boyle publishes \"The Sceptical Chymist\". He asks chemists to test their claims with experiments."
+  },
+  "source": "https://en.wikipedia.org/wiki/Timeline_of_chemistry"
+ },
+ {
+  "year": 1669,
+  "kind": "science",
+  "de": {
+   "title": "Brand entdeckt den Phosphor",
+   "text": "Der Kaufmann Hennig Brand kocht Urin ein und gewinnt dabei ein neues Element: den Phosphor."
+  },
+  "en": {
+   "title": "Brand discovers phosphorus",
+   "text": "The merchant Hennig Brand boils down urine and obtains a new element: phosphorus."
+  },
+  "source": "https://en.wikipedia.org/wiki/Timeline_of_chemical_element_discoveries"
+ },
+ {
+  "year": 1712,
+  "kind": "world",
+  "de": {
+   "title": "Die erste brauchbare Dampfmaschine",
+   "text": "Thomas Newcomen baut bei Dudley eine Dampfmaschine, die Wasser aus Kohlebergwerken pumpt."
+  },
+  "en": {
+   "title": "The first useful steam engine",
+   "text": "Thomas Newcomen builds a steam engine near Dudley that pumps water out of coal mines."
+  },
+  "source": "https://en.wikipedia.org/wiki/Newcomen_atmospheric_engine"
+ },
+ {
+  "year": 1766,
+  "kind": "science",
+  "de": {
+   "title": "Cavendish beschreibt den Wasserstoff",
+   "text": "Henry Cavendish erkennt ein brennbares Gas, das beim Auflösen von Metallen in Säure entsteht: den Wasserstoff."
+  },
+  "en": {
+   "title": "Cavendish describes hydrogen",
+   "text": "Henry Cavendish identifies a flammable gas that forms when metals dissolve in acid: hydrogen."
+  },
+  "source": "https://en.wikipedia.org/wiki/Timeline_of_chemical_element_discoveries"
+ },
+ {
+  "year": 1769,
+  "kind": "world",
+  "de": {
+   "title": "Watts bessere Dampfmaschine",
+   "text": "James Watt erhält ein Patent auf den getrennten Kondensator. Seine Maschinen brauchen viel weniger Kohle."
+  },
+  "en": {
+   "title": "Watt's better steam engine",
+   "text": "James Watt patents the separate condenser. His engines use much less coal."
+  },
+  "source": "https://en.wikipedia.org/wiki/James_Watt"
+ },
+ {
+  "year": 1774,
+  "kind": "science",
+  "de": {
+   "title": "Priestley stellt Sauerstoff her",
+   "text": "Joseph Priestley gewinnt ein Gas, in dem Kerzen heller brennen. Es ist der Sauerstoff."
+  },
+  "en": {
+   "title": "Priestley makes oxygen",
+   "text": "Joseph Priestley prepares a gas in which candles burn more brightly. It is oxygen."
+  },
+  "source": "https://en.wikipedia.org/wiki/Timeline_of_chemical_element_discoveries"
+ },
+ {
+  "year": 1789,
+  "kind": "science",
+  "de": {
+   "title": "Lavoisiers Lehrbuch der Chemie",
+   "text": "Antoine Lavoisier zeigt, dass bei Reaktionen nichts verloren geht: Die Gesamtmasse bleibt gleich."
+  },
+  "en": {
+   "title": "Lavoisier's chemistry textbook",
+   "text": "Antoine Lavoisier shows that nothing is lost in reactions: the total mass stays the same."
+  },
+  "source": "https://en.wikipedia.org/wiki/Timeline_of_chemistry"
+ },
+ {
+  "year": 1789,
+  "kind": "science",
+  "de": {
+   "title": "Klaproth entdeckt das Uran",
+   "text": "Martin Klaproth findet in einem Erz ein neues Element und nennt es Uran. Später zeigt sich, dass es radioaktiv ist."
+  },
+  "en": {
+   "title": "Klaproth discovers uranium",
+   "text": "Martin Klaproth finds a new element in an ore and names it uranium. It later proves to be radioactive."
+  },
+  "source": "https://en.wikipedia.org/wiki/Timeline_of_chemical_element_discoveries"
+ },
+ {
+  "year": 1794,
+  "kind": "world",
+  "de": {
+   "title": "Lavoisier wird hingerichtet",
+   "text": "Während der Französischen Revolution wird der große Chemiker in Paris mit der Guillotine hingerichtet."
+  },
+  "en": {
+   "title": "Lavoisier is executed",
+   "text": "During the French Revolution the great chemist is executed by guillotine in Paris."
+  },
+  "source": "https://en.wikipedia.org/wiki/Antoine_Lavoisier"
+ },
+ {
+  "year": 1800,
+  "kind": "world",
+  "de": {
+   "title": "Voltas Batterie",
+   "text": "Alessandro Volta beschreibt die Säule aus Kupfer- und Zinkscheiben. Sie liefert zum ersten Mal dauerhaft Strom."
+  },
+  "en": {
+   "title": "Volta's battery",
+   "text": "Alessandro Volta describes his pile of copper and zinc discs. It gives a steady electric current for the first time."
+  },
+  "source": "https://en.wikipedia.org/wiki/Voltaic_pile"
+ },
+ {
+  "year": 1808,
+  "kind": "science",
+  "de": {
+   "title": "Daltons Atomtheorie",
+   "text": "John Dalton lehrt: Jedes Element besteht aus Atomen mit eigener Masse, und Verbindungen entstehen aus festen Atomzahlen."
+  },
+  "en": {
+   "title": "Dalton's atomic theory",
+   "text": "John Dalton teaches that each element is made of atoms with their own mass, and compounds combine atoms in fixed numbers."
+  },
+  "source": "https://en.wikipedia.org/wiki/Timeline_of_chemistry"
+ },
+ {
+  "year": 1811,
+  "kind": "science",
+  "de": {
+   "title": "Avogadros Gasgesetz",
+   "text": "Amedeo Avogadro schlägt vor: Gleiche Gasvolumen enthalten bei gleicher Temperatur und gleichem Druck gleich viele Teilchen."
+  },
+  "en": {
+   "title": "Avogadro's law for gases",
+   "text": "Amedeo Avogadro proposes that equal volumes of gas at the same temperature and pressure hold the same number of particles."
+  },
+  "source": "https://en.wikipedia.org/wiki/Timeline_of_chemistry"
+ },
+ {
+  "year": 1825,
+  "kind": "world",
+  "de": {
+   "title": "Die erste öffentliche Dampfeisenbahn",
+   "text": "In England eröffnet die Stockton-and-Darlington-Bahn. Dampflokomotiven ziehen dort Kohle und Güter."
+  },
+  "en": {
+   "title": "The first public steam railway",
+   "text": "The Stockton and Darlington Railway opens in England. Steam locomotives haul coal and goods."
+  },
+  "source": "https://en.wikipedia.org/wiki/Stockton_and_Darlington_Railway"
+ },
+ {
+  "year": 1828,
+  "kind": "science",
+  "de": {
+   "title": "Wöhler stellt Harnstoff her",
+   "text": "Friedrich Wöhler erzeugt Harnstoff aus Stoffen ohne Leben. Man glaubte bis dahin, dafür sei eine „Lebenskraft“ nötig."
+  },
+  "en": {
+   "title": "Wöhler makes urea",
+   "text": "Friedrich Wöhler makes urea from non-living chemicals. Many people had thought a \"life force\" was needed for that."
+  },
+  "source": "https://en.wikipedia.org/wiki/Timeline_of_chemistry"
+ },
+ {
+  "year": 1844,
+  "kind": "world",
+  "de": {
+   "title": "Die erste Nachricht per Telegraf",
+   "text": "Samuel Morse sendet eine Nachricht von Washington nach Baltimore. Botschaften reisen nun in Sekunden."
+  },
+  "en": {
+   "title": "The first message by telegraph",
+   "text": "Samuel Morse sends a message from Washington to Baltimore. News can now travel in seconds."
+  },
+  "source": "https://en.wikipedia.org/wiki/Electrical_telegraph"
+ },
+ {
+  "year": 1860,
+  "kind": "science",
+  "de": {
+   "title": "Bunsen und Kirchhoff finden Caesium",
+   "text": "Mit dem Spektroskop entdecken sie ein neues Element an einer blauen Linie im Licht: Caesium."
+  },
+  "en": {
+   "title": "Bunsen and Kirchhoff find caesium",
+   "text": "Using the spectroscope, they spot a new element by a blue line in its light: caesium."
+  },
+  "source": "https://sciencehistory.org/education/scientific-biographies/robert-bunsen-and-gustav-kirchhoff/"
+ },
+ {
+  "year": 1868,
+  "kind": "science",
+  "de": {
+   "title": "Helium zuerst auf der Sonne",
+   "text": "Im Licht der Sonne finden Forscher eine Linie, die kein bekanntes Element erklärt. Lockyer folgert: ein neues Element, Helium."
+  },
+  "en": {
+   "title": "Helium first found on the Sun",
+   "text": "Astronomers see a line in sunlight that no known element explains. Lockyer concludes it is a new element, helium."
+  },
+  "source": "https://en.wikipedia.org/wiki/Timeline_of_chemical_element_discoveries"
+ },
+ {
+  "year": 1869,
+  "kind": "science",
+  "de": {
+   "title": "Mendelejews Periodensystem",
+   "text": "Dmitri Mendelejew ordnet die damals 66 bekannten Elemente nach ihrer Masse und ihren Eigenschaften in einer Tabelle."
+  },
+  "en": {
+   "title": "Mendeleev's periodic table",
+   "text": "Dmitri Mendeleev arranges the 66 elements then known in a table by their mass and properties."
+  },
+  "source": "https://en.wikipedia.org/wiki/Timeline_of_chemistry"
+ },
+ {
+  "year": 1879,
+  "kind": "world",
+  "de": {
+   "title": "Edisons Glühlampe",
+   "text": "Thomas Edison testet erfolgreich eine Glühlampe mit Kohlefaden. Bald wird elektrisches Licht alltäglich."
+  },
+  "en": {
+   "title": "Edison's light bulb",
+   "text": "Thomas Edison successfully tests a light bulb with a carbon filament. Electric light soon becomes everyday."
+  },
+  "source": "https://en.wikipedia.org/wiki/Incandescent_light_bulb"
+ },
+ {
+  "year": 1886,
+  "kind": "science",
+  "de": {
+   "title": "Moissan gewinnt reines Fluor",
+   "text": "Henri Moissan stellt das äußerst reaktive Gas Fluor erstmals rein her."
+  },
+  "en": {
+   "title": "Moissan isolates fluorine",
+   "text": "Henri Moissan prepares the extremely reactive gas fluorine in its pure form for the first time."
+  },
+  "source": "https://en.wikipedia.org/wiki/Timeline_of_chemical_element_discoveries"
+ },
+ {
+  "year": 1894,
+  "kind": "science",
+  "de": {
+   "title": "Argon, das träge Gas",
+   "text": "Lord Rayleigh und William Ramsay finden in der Luft das Gas Argon. Es geht fast keine Reaktionen ein."
+  },
+  "en": {
+   "title": "Argon, the lazy gas",
+   "text": "Lord Rayleigh and William Ramsay find the gas argon in air. It hardly reacts with anything."
+  },
+  "source": "https://en.wikipedia.org/wiki/Timeline_of_chemical_element_discoveries"
+ },
+ {
+  "year": 1895,
+  "kind": "science",
+  "de": {
+   "title": "Röntgen entdeckt die X-Strahlen",
+   "text": "Wilhelm Röntgen sieht eine neue Strahlung, die durch Haut dringt. Sein Bild einer Hand zeigt die Knochen."
+  },
+  "en": {
+   "title": "Röntgen discovers X-rays",
+   "text": "Wilhelm Röntgen finds a new kind of ray that passes through skin. His picture of a hand shows the bones."
+  },
+  "source": "https://en.wikipedia.org/wiki/X-ray"
+ },
+ {
+  "year": 1896,
+  "kind": "science",
+  "de": {
+   "title": "Becquerel entdeckt die Radioaktivität",
+   "text": "Henri Becquerel merkt, dass Uransalze auch im Dunkeln strahlen und Fotoplatten schwärzen."
+  },
+  "en": {
+   "title": "Becquerel discovers radioactivity",
+   "text": "Henri Becquerel finds that uranium salts give off rays even in the dark and fog photographic plates."
+  },
+  "source": "https://en.wikipedia.org/wiki/Henri_Becquerel"
+ },
+ {
+  "year": 1897,
+  "kind": "science",
+  "de": {
+   "title": "J. J. Thomson entdeckt das Elektron",
+   "text": "Thomson zeigt, dass Kathodenstrahlen aus winzigen Teilchen bestehen, viel leichter als ein Atom."
+  },
+  "en": {
+   "title": "J. J. Thomson discovers the electron",
+   "text": "Thomson shows that cathode rays are made of tiny particles, much lighter than an atom."
+  },
+  "source": "https://en.wikipedia.org/wiki/Timeline_of_particle_discoveries"
+ },
+ {
+  "year": 1898,
+  "kind": "science",
+  "de": {
+   "title": "Die Curies entdecken Polonium und Radium",
+   "text": "Marie und Pierre Curie finden in Uranerz zwei neue, stark strahlende Elemente."
+  },
+  "en": {
+   "title": "The Curies discover polonium and radium",
+   "text": "Marie and Pierre Curie find two new, strongly radiating elements in uranium ore."
+  },
+  "source": "https://en.wikipedia.org/wiki/Timeline_of_chemical_element_discoveries"
+ },
+ {
+  "year": 1899,
+  "kind": "science",
+  "de": {
+   "title": "Alpha- und Betastrahlen",
+   "text": "Ernest Rutherford unterscheidet zwei Arten radioaktiver Strahlung und nennt sie Alpha und Beta."
+  },
+  "en": {
+   "title": "Alpha and beta rays",
+   "text": "Ernest Rutherford tells two kinds of radioactive rays apart and calls them alpha and beta."
+  },
+  "source": "https://en.wikipedia.org/wiki/Ernest_Rutherford"
+ },
+ {
+  "year": 1901,
+  "kind": "nobel",
+  "de": {
+   "title": "Nobelpreis Physik: Röntgen",
+   "text": "Wilhelm Röntgen erhält den ersten Physik-Nobelpreis für die Entdeckung der später nach ihm benannten Strahlen."
+  },
+  "en": {
+   "title": "Nobel Prize in Physics: Röntgen",
+   "text": "Wilhelm Röntgen receives the first physics Nobel Prize for discovering the rays later named after him."
+  },
+  "source": "https://en.wikipedia.org/wiki/List_of_Nobel_laureates_in_Physics"
+ },
+ {
+  "year": 1903,
+  "kind": "world",
+  "de": {
+   "title": "Der erste Motorflug",
+   "text": "Die Brüder Wright fliegen bei Kitty Hawk zwölf Sekunden lang mit einem Motorflugzeug."
+  },
+  "en": {
+   "title": "The first powered flight",
+   "text": "The Wright brothers fly a powered aeroplane for twelve seconds at Kitty Hawk."
+  },
+  "source": "https://en.wikipedia.org/wiki/Wright_brothers"
+ },
+ {
+  "year": 1903,
+  "kind": "nobel",
+  "de": {
+   "title": "Nobelpreis Physik: Becquerel und die Curies",
+   "text": "Henri Becquerel, Pierre Curie und Marie Curie werden für die Erforschung der Radioaktivität geehrt."
+  },
+  "en": {
+   "title": "Nobel Prize in Physics: Becquerel and the Curies",
+   "text": "Henri Becquerel, Pierre Curie and Marie Curie are honoured for their work on radioactivity."
+  },
+  "source": "https://en.wikipedia.org/wiki/List_of_Nobel_laureates_in_Physics"
+ },
+ {
+  "year": 1905,
+  "kind": "science",
+  "de": {
+   "title": "Einstein verknüpft Masse und Energie",
+   "text": "Albert Einstein schreibt: Ein Körper mit weniger Energie hat auch weniger Masse. Daraus wird E = mc²."
+  },
+  "en": {
+   "title": "Einstein links mass and energy",
+   "text": "Albert Einstein writes that a body that gives off energy loses mass. This leads to E = mc²."
+  },
+  "source": "https://en.wikipedia.org/wiki/Mass%E2%80%93energy_equivalence"
+ },
+ {
+  "year": 1908,
+  "kind": "nobel",
+  "de": {
+   "title": "Nobelpreis Chemie: Rutherford",
+   "text": "Ernest Rutherford bekommt den Preis für seine Forschung zum Zerfall der Elemente und zur Chemie radioaktiver Stoffe."
+  },
+  "en": {
+   "title": "Nobel Prize in Chemistry: Rutherford",
+   "text": "Ernest Rutherford wins for his research on the breakdown of elements and the chemistry of radioactive substances."
+  },
+  "source": "https://en.wikipedia.org/wiki/List_of_Nobel_laureates_in_Chemistry"
+ },
+ {
+  "year": 1911,
+  "kind": "science",
+  "de": {
+   "title": "Rutherford entdeckt den Atomkern",
+   "text": "Aus Versuchen mit Goldfolie folgert Rutherford: Fast die ganze Masse des Atoms sitzt in einem winzigen Kern."
+  },
+  "en": {
+   "title": "Rutherford discovers the nucleus",
+   "text": "From gold foil experiments Rutherford concludes that nearly all of an atom's mass sits in a tiny nucleus."
+  },
+  "source": "https://en.wikipedia.org/wiki/Ernest_Rutherford"
+ },
+ {
+  "year": 1911,
+  "kind": "nobel",
+  "de": {
+   "title": "Nobelpreis Chemie: Marie Curie",
+   "text": "Marie Curie erhält ihren zweiten Nobelpreis, diesmal für die Entdeckung von Radium und Polonium."
+  },
+  "en": {
+   "title": "Nobel Prize in Chemistry: Marie Curie",
+   "text": "Marie Curie receives her second Nobel Prize, this time for discovering radium and polonium."
+  },
+  "source": "https://en.wikipedia.org/wiki/List_of_Nobel_laureates_in_Chemistry"
+ },
+ {
+  "year": 1913,
+  "kind": "science",
+  "de": {
+   "title": "Das Wort „Isotop“ entsteht",
+   "text": "Frederick Soddy erkennt Atome desselben Elements mit verschiedener Masse. Das Wort „Isotop“ bedeutet „am gleichen Ort“."
+  },
+  "en": {
+   "title": "The word \"isotope\" is born",
+   "text": "Frederick Soddy recognises atoms of one element with different masses. \"Isotope\" means \"at the same place\"."
+  },
+  "source": "https://en.wikipedia.org/wiki/Isotope"
+ },
+ {
+  "year": 1913,
+  "kind": "science",
+  "de": {
+   "title": "Moseley und die Ordnungszahl",
+   "text": "Henry Moseley führt die Ordnungszahl ein. Sie ordnet die Elemente im Periodensystem genauer als die Masse."
+  },
+  "en": {
+   "title": "Moseley and the atomic number",
+   "text": "Henry Moseley introduces the atomic number. It orders the elements in the periodic table better than mass does."
+  },
+  "source": "https://en.wikipedia.org/wiki/Timeline_of_chemistry"
+ },
+ {
+  "year": 1913,
+  "kind": "science",
+  "de": {
+   "title": "Bohrs Atommodell",
+   "text": "Niels Bohr lässt Elektronen auf festen Bahnen um den Kern kreisen. Das erklärt die Farben des Wasserstoffs."
+  },
+  "en": {
+   "title": "Bohr's atom model",
+   "text": "Niels Bohr lets electrons circle the nucleus on fixed paths. This explains the colours of hydrogen light."
+  },
+  "source": "https://en.wikipedia.org/wiki/Bohr_model"
+ },
+ {
+  "year": 1919,
+  "kind": "science",
+  "de": {
+   "title": "Rutherford findet das Proton",
+   "text": "Beim Beschuss von Stickstoff schlägt Rutherford Wasserstoffkerne heraus. Das ist das Proton."
+  },
+  "en": {
+   "title": "Rutherford finds the proton",
+   "text": "Firing alpha particles at nitrogen, Rutherford knocks out hydrogen nuclei. This is the proton."
+  },
+  "source": "https://en.wikipedia.org/wiki/Timeline_of_particle_discoveries"
+ },
+ {
+  "year": 1919,
+  "kind": "science",
+  "de": {
+   "title": "Aston zeigt: Neon hat zwei Sorten",
+   "text": "Mit seinem Massenspektrographen findet Francis Aston bei Neon Atome mit den Massen 20 und 22."
+  },
+  "en": {
+   "title": "Aston shows neon has two kinds",
+   "text": "With his mass spectrograph Francis Aston finds neon atoms with masses of 20 and 22."
+  },
+  "source": "https://en.wikipedia.org/wiki/Isotope"
+ },
+ {
+  "year": 1921,
+  "kind": "nobel",
+  "de": {
+   "title": "Nobelpreis Chemie: Soddy",
+   "text": "Frederick Soddy wird für sein Wissen über die Chemie radioaktiver Stoffe und über Isotope geehrt."
+  },
+  "en": {
+   "title": "Nobel Prize in Chemistry: Soddy",
+   "text": "Frederick Soddy is honoured for his knowledge of the chemistry of radioactive substances and of isotopes."
+  },
+  "source": "https://en.wikipedia.org/wiki/List_of_Nobel_laureates_in_Chemistry"
+ },
+ {
+  "year": 1922,
+  "kind": "nobel",
+  "de": {
+   "title": "Nobelpreis Chemie: Aston",
+   "text": "Francis Aston bekommt den Preis für die Entdeckung vieler Isotope mit seinem Massenspektrographen."
+  },
+  "en": {
+   "title": "Nobel Prize in Chemistry: Aston",
+   "text": "Francis Aston wins for discovering many isotopes with his mass spectrograph."
+  },
+  "source": "https://en.wikipedia.org/wiki/List_of_Nobel_laureates_in_Chemistry"
+ },
+ {
+  "year": 1922,
+  "kind": "nobel",
+  "de": {
+   "title": "Nobelpreis Physik: Bohr",
+   "text": "Niels Bohr wird für seine Forschung zum Aufbau der Atome und ihrer Strahlung ausgezeichnet."
+  },
+  "en": {
+   "title": "Nobel Prize in Physics: Bohr",
+   "text": "Niels Bohr is awarded for his work on the structure of atoms and the radiation they give off."
+  },
+  "source": "https://en.wikipedia.org/wiki/List_of_Nobel_laureates_in_Physics"
+ },
+ {
+  "year": 1927,
+  "kind": "nobel",
+  "de": {
+   "title": "Nobelpreis Physik: Compton und Wilson",
+   "text": "C. T. R. Wilson erhält den Preis für die Nebelkammer, die Teilchenspuren sichtbar macht. Arthur Compton für den Compton-Effekt."
+  },
+  "en": {
+   "title": "Nobel Prize in Physics: Compton and Wilson",
+   "text": "C. T. R. Wilson wins for the cloud chamber, which makes particle tracks visible. Arthur Compton wins for the Compton effect."
+  },
+  "source": "https://en.wikipedia.org/wiki/List_of_Nobel_laureates_in_Physics"
+ },
+ {
+  "year": 1928,
+  "kind": "science",
+  "de": {
+   "title": "Alpha-Zerfall durch Tunneln",
+   "text": "George Gamow und andere erklären, wie Alphateilchen den Kern verlassen: Sie „tunneln“ durch eine Energiebarriere."
+  },
+  "en": {
+   "title": "Alpha decay by tunnelling",
+   "text": "George Gamow and others explain how alpha particles leave the nucleus: they \"tunnel\" through an energy barrier."
+  },
+  "source": "https://en.wikipedia.org/wiki/Alpha_decay"
+ },
+ {
+  "year": 1928,
+  "kind": "world",
+  "de": {
+   "title": "Fleming entdeckt das Penicillin",
+   "text": "Alexander Fleming bemerkt, dass ein Schimmelpilz Bakterien abtötet. Daraus werden später Antibiotika."
+  },
+  "en": {
+   "title": "Fleming discovers penicillin",
+   "text": "Alexander Fleming notices that a mould kills bacteria. This later leads to antibiotics."
+  },
+  "source": "https://en.wikipedia.org/wiki/Penicillin"
+ },
+ {
+  "year": 1930,
+  "kind": "science",
+  "de": {
+   "title": "Pauli sagt das Neutrino voraus",
+   "text": "Wolfgang Pauli nimmt ein winziges, ungeladenes Teilchen an, damit beim Betazerfall keine Energie verloren geht."
+  },
+  "en": {
+   "title": "Pauli predicts the neutrino",
+   "text": "Wolfgang Pauli suggests a tiny uncharged particle so that no energy goes missing in beta decay."
+  },
+  "source": "https://en.wikipedia.org/wiki/Neutrino"
+ },
+ {
+  "year": 1931,
+  "kind": "science",
+  "de": {
+   "title": "Das erste Zyklotron läuft",
+   "text": "Ernest Lawrence beschleunigt mit seinem Zyklotron Teilchen auf einer Spirale. Es wird zum Vorbild großer Beschleuniger."
+  },
+  "en": {
+   "title": "The first cyclotron runs",
+   "text": "Ernest Lawrence speeds up particles on a spiral path in his cyclotron. It is the model for large accelerators."
+  },
+  "source": "https://en.wikipedia.org/wiki/Cyclotron"
+ },
+ {
+  "year": 1932,
+  "kind": "science",
+  "de": {
+   "title": "Chadwick entdeckt das Neutron",
+   "text": "James Chadwick findet das ungeladene Teilchen im Atomkern. Nun ist klar, woraus der Kern besteht."
+  },
+  "en": {
+   "title": "Chadwick discovers the neutron",
+   "text": "James Chadwick finds the uncharged particle in the nucleus. Now it is clear what a nucleus is made of."
+  },
+  "source": "https://en.wikipedia.org/wiki/Timeline_of_particle_discoveries"
+ },
+ {
+  "year": 1932,
+  "kind": "science",
+  "de": {
+   "title": "Anderson entdeckt das Positron",
+   "text": "Carl Anderson findet das Antiteilchen des Elektrons. Es ist das erste Stück Antimaterie."
+  },
+  "en": {
+   "title": "Anderson discovers the positron",
+   "text": "Carl Anderson finds the antiparticle of the electron. It is the first piece of antimatter."
+  },
+  "source": "https://en.wikipedia.org/wiki/Timeline_of_particle_discoveries"
+ },
+ {
+  "year": 1932,
+  "kind": "science",
+  "de": {
+   "title": "Protonen aus dem Beschleuniger spalten Atomkerne",
+   "text": "Cockcroft und Walton lassen Protonen auf Atomkerne prallen. Zum ersten Mal zerlegt ein Beschleuniger einen Kern."
+  },
+  "en": {
+   "title": "Accelerated protons split atomic nuclei",
+   "text": "Cockcroft and Walton fire protons at atomic nuclei. For the first time an accelerator takes a nucleus apart."
+  },
+  "source": "https://en.wikipedia.org/wiki/Cockcroft%E2%80%93Walton_generator"
+ },
+ {
+  "year": 1934,
+  "kind": "science",
+  "de": {
+   "title": "Künstliche Radioaktivität",
+   "text": "Irène und Frédéric Joliot-Curie machen Aluminium radioaktiv. Es entsteht ein Phosphor, den es in der Natur nicht gibt."
+  },
+  "en": {
+   "title": "Artificial radioactivity",
+   "text": "Irène and Frédéric Joliot-Curie make aluminium radioactive. It turns into a kind of phosphorus not found in nature."
+  },
+  "source": "https://en.wikipedia.org/wiki/Ir%C3%A8ne_Joliot-Curie"
+ },
+ {
+  "year": 1935,
+  "kind": "nobel",
+  "de": {
+   "title": "Nobelpreis Physik: Chadwick",
+   "text": "James Chadwick erhält den Preis für die Entdeckung des Neutrons."
+  },
+  "en": {
+   "title": "Nobel Prize in Physics: Chadwick",
+   "text": "James Chadwick receives the prize for discovering the neutron."
+  },
+  "source": "https://en.wikipedia.org/wiki/List_of_Nobel_laureates_in_Physics"
+ },
+ {
+  "year": 1935,
+  "kind": "nobel",
+  "de": {
+   "title": "Nobelpreis Chemie: Irène und Frédéric Joliot-Curie",
+   "text": "Das Ehepaar wird für die Herstellung neuer radioaktiver Elemente geehrt."
+  },
+  "en": {
+   "title": "Nobel Prize in Chemistry: Irène and Frédéric Joliot-Curie",
+   "text": "The couple are honoured for making new radioactive elements."
+  },
+  "source": "https://en.wikipedia.org/wiki/List_of_Nobel_laureates_in_Chemistry"
+ },
+ {
+  "year": 1937,
+  "kind": "science",
+  "de": {
+   "title": "Technetium, das erste künstliche Element",
+   "text": "Perrier und Segrè finden Technetium. Es ist das erste Element, das Menschen künstlich herstellen."
+  },
+  "en": {
+   "title": "Technetium, the first artificial element",
+   "text": "Perrier and Segrè find technetium. It is the first element that humans make artificially."
+  },
+  "source": "https://en.wikipedia.org/wiki/Timeline_of_chemical_element_discoveries"
+ },
+ {
+  "year": 1938,
+  "kind": "science",
+  "de": {
+   "title": "Hahn und Strassmann spalten Uran",
+   "text": "Berliner Chemiker finden bei Uran nach Neutronenbeschuss das leichtere Barium. Der Kern ist zerplatzt."
+  },
+  "en": {
+   "title": "Hahn and Strassmann split uranium",
+   "text": "Chemists in Berlin find the lighter element barium after bombarding uranium with neutrons. The nucleus has split."
+  },
+  "source": "https://en.wikipedia.org/wiki/Nuclear_fission"
+ },
+ {
+  "year": 1938,
+  "kind": "nobel",
+  "de": {
+   "title": "Nobelpreis Physik: Fermi",
+   "text": "Enrico Fermi wird für den Nachweis neuer radioaktiver Elemente geehrt, die durch Neutronenbeschuss entstehen."
+  },
+  "en": {
+   "title": "Nobel Prize in Physics: Fermi",
+   "text": "Enrico Fermi is honoured for showing new radioactive elements made by bombarding nuclei with neutrons."
+  },
+  "source": "https://en.wikipedia.org/wiki/List_of_Nobel_laureates_in_Physics"
+ },
+ {
+  "year": 1939,
+  "kind": "nobel",
+  "de": {
+   "title": "Nobelpreis Physik: Lawrence",
+   "text": "Ernest Lawrence erhält den Preis für Erfindung und Ausbau des Zyklotrons."
+  },
+  "en": {
+   "title": "Nobel Prize in Physics: Lawrence",
+   "text": "Ernest Lawrence receives the prize for inventing and developing the cyclotron."
+  },
+  "source": "https://en.wikipedia.org/wiki/List_of_Nobel_laureates_in_Physics"
+ },
+ {
+  "year": 1940,
+  "kind": "science",
+  "de": {
+   "title": "Neptunium, das erste Element nach Uran",
+   "text": "McMillan und Abelson stellen Element 93 her, Neptunium. Es steht im Periodensystem hinter dem Uran."
+  },
+  "en": {
+   "title": "Neptunium, the first element beyond uranium",
+   "text": "McMillan and Abelson make element 93, neptunium. It comes after uranium in the periodic table."
+  },
+  "source": "https://en.wikipedia.org/wiki/Timeline_of_chemical_element_discoveries"
+ },
+ {
+  "year": 1942,
+  "kind": "world",
+  "de": {
+   "title": "Der erste Kernreaktor läuft",
+   "text": "Unter Enrico Fermi läuft in Chicago die erste selbsterhaltende Kettenreaktion."
+  },
+  "en": {
+   "title": "The first nuclear reactor runs",
+   "text": "Led by Enrico Fermi, the first self-sustaining chain reaction runs in Chicago."
+  },
+  "source": "https://en.wikipedia.org/wiki/Chicago_Pile-1"
+ },
+ {
+  "year": 1944,
+  "kind": "nobel",
+  "de": {
+   "title": "Nobelpreis Chemie: Hahn",
+   "text": "Otto Hahn bekommt den Preis für die Entdeckung der Spaltung schwerer Atomkerne. Verliehen wird er erst 1945."
+  },
+  "en": {
+   "title": "Nobel Prize in Chemistry: Hahn",
+   "text": "Otto Hahn wins the prize for discovering the fission of heavy atomic nuclei. It is only awarded in 1945."
+  },
+  "source": "https://en.wikipedia.org/wiki/List_of_Nobel_laureates_in_Chemistry"
+ },
+ {
+  "year": 1945,
+  "kind": "science",
+  "de": {
+   "title": "Promethium wird gefunden",
+   "text": "Forscher weisen das Element 61 nach, Promethium. In der Natur gibt es davon fast nichts."
+  },
+  "en": {
+   "title": "Promethium is found",
+   "text": "Researchers show element 61, promethium, exists. Almost none of it is found in nature."
+  },
+  "source": "https://en.wikipedia.org/wiki/Timeline_of_chemical_element_discoveries"
+ },
+ {
+  "year": 1945,
+  "kind": "world",
+  "de": {
+   "title": "Trinity: der erste Kernwaffentest",
+   "text": "Am 16. Juli wird in New Mexico die erste Kernwaffe der Welt getestet."
+  },
+  "en": {
+   "title": "Trinity: the first nuclear weapon test",
+   "text": "On 16 July the first nuclear weapon in the world is tested in New Mexico."
+  },
+  "source": "https://en.wikipedia.org/wiki/Trinity_(nuclear_test)"
+ },
+ {
+  "year": 1945,
+  "kind": "world",
+  "de": {
+   "title": "Hiroshima und Nagasaki",
+   "text": "Am 6. und 9. August setzen die USA zwei Atombomben in Japan ein. Der Zweite Weltkrieg endet kurz darauf."
+  },
+  "en": {
+   "title": "Hiroshima and Nagasaki",
+   "text": "On 6 and 9 August the USA uses two atomic bombs in Japan. The Second World War ends soon after."
+  },
+  "source": "https://en.wikipedia.org/wiki/Trinity_(nuclear_test)"
+ },
+ {
+  "year": 1947,
+  "kind": "world",
+  "de": {
+   "title": "Der Transistor",
+   "text": "Bei Bell Labs zeigen Bardeen, Brattain und Shockley den Transistor. Er macht kleine Computer möglich."
+  },
+  "en": {
+   "title": "The transistor",
+   "text": "At Bell Labs, Bardeen, Brattain and Shockley demonstrate the transistor. It makes small computers possible."
+  },
+  "source": "https://en.wikipedia.org/wiki/Transistor"
+ },
+ {
+  "year": 1949,
+  "kind": "world",
+  "de": {
+   "title": "Die Radiokarbonmethode",
+   "text": "Willard Libby datiert Funde mit Kohlenstoff-14, dessen Halbwertszeit etwa 5700 Jahre beträgt."
+  },
+  "en": {
+   "title": "Radiocarbon dating",
+   "text": "Willard Libby dates finds with carbon-14, which has a half-life of about 5,700 years."
+  },
+  "source": "https://en.wikipedia.org/wiki/Radiocarbon_dating"
+ },
+ {
+  "year": 1951,
+  "kind": "nobel",
+  "de": {
+   "title": "Nobelpreis Chemie: McMillan und Seaborg",
+   "text": "Edwin McMillan und Glenn Seaborg werden für ihre Entdeckungen bei den Transuranen geehrt, den Elementen nach dem Uran."
+  },
+  "en": {
+   "title": "Nobel Prize in Chemistry: McMillan and Seaborg",
+   "text": "Edwin McMillan and Glenn Seaborg are honoured for discoveries about the transuranium elements, those beyond uranium."
+  },
+  "source": "https://en.wikipedia.org/wiki/List_of_Nobel_laureates_in_Chemistry"
+ },
+ {
+  "year": 1951,
+  "kind": "nobel",
+  "de": {
+   "title": "Nobelpreis Physik: Cockcroft und Walton",
+   "text": "John Cockcroft und Ernest Walton erhalten ihn für die Umwandlung von Atomkernen mit beschleunigten Teilchen."
+  },
+  "en": {
+   "title": "Nobel Prize in Physics: Cockcroft and Walton",
+   "text": "John Cockcroft and Ernest Walton win for changing atomic nuclei with accelerated particles."
+  },
+  "source": "https://en.wikipedia.org/wiki/List_of_Nobel_laureates_in_Physics"
+ },
+ {
+  "year": 1952,
+  "kind": "science",
+  "de": {
+   "title": "Einsteinium",
+   "text": "Forscher finden im Staub einer Wasserstoffbomben-Testexplosion das neue Element 99, Einsteinium."
+  },
+  "en": {
+   "title": "Einsteinium",
+   "text": "Researchers find the new element 99, einsteinium, in debris from a hydrogen bomb test."
+  },
+  "source": "https://en.wikipedia.org/wiki/Timeline_of_chemical_element_discoveries"
+ },
+ {
+  "year": 1954,
+  "kind": "world",
+  "de": {
+   "title": "Obninsk: Strom aus Kernenergie",
+   "text": "Bei Moskau liefert das erste Kernkraftwerk der Welt Strom ins Netz."
+  },
+  "en": {
+   "title": "Obninsk: nuclear electricity",
+   "text": "Near Moscow, the first nuclear power station in the world feeds electricity into a grid."
+  },
+  "source": "https://en.wikipedia.org/wiki/Nuclear_power_plant"
+ },
+ {
+  "year": 1954,
+  "kind": "world",
+  "de": {
+   "title": "CERN wird gegründet",
+   "text": "In Genf entsteht das europäische Labor für Teilchenphysik."
+  },
+  "en": {
+   "title": "CERN is founded",
+   "text": "The European particle physics laboratory is set up in Geneva."
+  },
+  "source": "https://en.wikipedia.org/wiki/CERN"
+ },
+ {
+  "year": 1956,
+  "kind": "science",
+  "de": {
+   "title": "Das Neutrino wird nachgewiesen",
+   "text": "Cowan und Reines weisen Neutrinos eines Kernreaktors nach. Das Teilchen fast ohne Wechselwirkung ist real."
+  },
+  "en": {
+   "title": "The neutrino is detected",
+   "text": "Cowan and Reines detect neutrinos from a nuclear reactor. The particle that barely interacts is real."
+  },
+  "source": "https://en.wikipedia.org/wiki/Timeline_of_particle_discoveries"
+ },
+ {
+  "year": 1956,
+  "kind": "world",
+  "de": {
+   "title": "Calder Hall in England",
+   "text": "Das Kraftwerk geht in Betrieb und ist das erste Kernkraftwerk im großen Maßstab."
+  },
+  "en": {
+   "title": "Calder Hall in England",
+   "text": "The station opens as the first full-scale nuclear power station."
+  },
+  "source": "https://en.wikipedia.org/wiki/Nuclear_power_plant"
+ },
+ {
+  "year": 1957,
+  "kind": "world",
+  "de": {
+   "title": "Sputnik im Weltall",
+   "text": "Die Sowjetunion startet den ersten künstlichen Erdsatelliten. Das Wettrennen ins All beginnt."
+  },
+  "en": {
+   "title": "Sputnik in space",
+   "text": "The Soviet Union launches the first artificial Earth satellite. The Space Race begins."
+  },
+  "source": "https://en.wikipedia.org/wiki/Sputnik_1"
+ },
+ {
+  "year": 1957,
+  "kind": "world",
+  "de": {
+   "title": "Shippingport: Kernkraftwerk in den USA",
+   "text": "In Pennsylvania geht das erste US-Kernkraftwerk ans Netz, das nur Strom erzeugt."
+  },
+  "en": {
+   "title": "Shippingport: nuclear power in the USA",
+   "text": "In Pennsylvania, the first US nuclear station built only for electricity joins the grid."
+  },
+  "source": "https://en.wikipedia.org/wiki/Nuclear_power_plant"
+ },
+ {
+  "year": 1960,
+  "kind": "nobel",
+  "de": {
+   "title": "Nobelpreis Chemie: Libby",
+   "text": "Willard Libby erhält den Preis für die Altersbestimmung mit Kohlenstoff-14."
+  },
+  "en": {
+   "title": "Nobel Prize in Chemistry: Libby",
+   "text": "Willard Libby wins for his method of dating with carbon-14."
+  },
+  "source": "https://en.wikipedia.org/wiki/List_of_Nobel_laureates_in_Chemistry"
+ },
+ {
+  "year": 1963,
+  "kind": "nobel",
+  "de": {
+   "title": "Nobelpreis Physik: Wigner, Goeppert Mayer, Jensen",
+   "text": "Maria Goeppert Mayer und Hans Jensen werden für das Schalenmodell des Atomkerns geehrt, Eugene Wigner für die Theorie des Kerns."
+  },
+  "en": {
+   "title": "Nobel Prize in Physics: Wigner, Goeppert Mayer, Jensen",
+   "text": "Maria Goeppert Mayer and Hans Jensen are honoured for the nuclear shell model; Eugene Wigner for nuclear theory."
+  },
+  "source": "https://en.wikipedia.org/wiki/List_of_Nobel_laureates_in_Physics"
+ },
+ {
+  "year": 1966,
+  "kind": "science",
+  "de": {
+   "title": "Die Idee der Insel der Stabilität",
+   "text": "Myers und Swiatecki zeigen mit Rechnungen: Sehr schwere Kerne könnten wieder länger leben."
+  },
+  "en": {
+   "title": "The idea of the island of stability",
+   "text": "Myers and Swiatecki's calculations suggest that very heavy nuclei might live longer again."
+  },
+  "source": "https://en.wikipedia.org/wiki/Island_of_stability"
+ },
+ {
+  "year": 1969,
+  "kind": "science",
+  "de": {
+   "title": "Quarks in Protonen",
+   "text": "Streuversuche in Kalifornien zeigen, dass das Proton aus kleineren Teilchen besteht, den Quarks."
+  },
+  "en": {
+   "title": "Quarks inside protons",
+   "text": "Scattering experiments in California show that the proton is built of smaller particles, the quarks."
+  },
+  "source": "https://en.wikipedia.org/wiki/Timeline_of_particle_discoveries"
+ },
+ {
+  "year": 1969,
+  "kind": "world",
+  "de": {
+   "title": "Menschen auf dem Mond",
+   "text": "Neil Armstrong und Buzz Aldrin betreten bei Apollo 11 als Erste den Mond."
+  },
+  "en": {
+   "title": "People on the Moon",
+   "text": "On Apollo 11, Neil Armstrong and Buzz Aldrin become the first people to walk on the Moon."
+  },
+  "source": "https://en.wikipedia.org/wiki/Apollo_11"
+ },
+ {
+  "year": 1974,
+  "kind": "science",
+  "de": {
+   "title": "Seaborgium",
+   "text": "In Berkeley entsteht Element 106. Später wird es nach Glenn Seaborg benannt, noch zu seinen Lebzeiten."
+  },
+  "en": {
+   "title": "Seaborgium",
+   "text": "Element 106 is made in Berkeley. It is later named after Glenn Seaborg, while he is still alive."
+  },
+  "source": "https://en.wikipedia.org/wiki/Timeline_of_chemical_element_discoveries"
+ },
+ {
+  "year": 1974,
+  "kind": "world",
+  "de": {
+   "title": "PET-Scanner für die Medizin",
+   "text": "In St. Louis wird einer der ersten PET-Scanner fertig. Er macht Stoffwechsel mit Positronen-Strahlern sichtbar."
+  },
+  "en": {
+   "title": "PET scanners for medicine",
+   "text": "One of the first PET scanners is completed in St. Louis. It shows body chemistry using positron emitters."
+  },
+  "source": "https://en.wikipedia.org/wiki/Positron_emission_tomography"
+ },
+ {
+  "year": 1983,
+  "kind": "science",
+  "de": {
+   "title": "W- und Z-Teilchen am CERN",
+   "text": "CERN weist die Teilchen nach, die die schwache Kraft übertragen. Sie ist für den Betazerfall zuständig."
+  },
+  "en": {
+   "title": "W and Z particles at CERN",
+   "text": "CERN detects the particles that carry the weak force. This force causes beta decay."
+  },
+  "source": "https://en.wikipedia.org/wiki/Timeline_of_particle_discoveries"
+ },
+ {
+  "year": 1986,
+  "kind": "world",
+  "de": {
+   "title": "Unfall in Tschernobyl",
+   "text": "Am 26. April zerstören Explosionen Block 4 des Kernkraftwerks. Radioaktive Stoffe verteilen sich über Europa."
+  },
+  "en": {
+   "title": "Accident at Chernobyl",
+   "text": "On 26 April explosions destroy unit 4 of the nuclear power plant. Radioactive material spreads across Europe."
+  },
+  "source": "https://en.wikipedia.org/wiki/Chernobyl_disaster"
+ },
+ {
+  "year": 1989,
+  "kind": "world",
+  "de": {
+   "title": "Das World Wide Web entsteht",
+   "text": "Tim Berners-Lee schlägt am CERN ein System aus verlinkten Seiten vor."
+  },
+  "en": {
+   "title": "The World Wide Web is born",
+   "text": "Tim Berners-Lee proposes a system of linked pages at CERN."
+  },
+  "source": "https://en.wikipedia.org/wiki/World_Wide_Web"
+ },
+ {
+  "year": 1993,
+  "kind": "world",
+  "de": {
+   "title": "Das Web wird frei",
+   "text": "Das CERN gibt die Technik des Web für alle frei. Sie darf ohne Gebühren genutzt werden."
+  },
+  "en": {
+   "title": "The Web is made free",
+   "text": "CERN releases the Web technology for everyone. It may be used without fees."
+  },
+  "source": "https://en.wikipedia.org/wiki/World_Wide_Web"
+ },
+ {
+  "year": 1995,
+  "kind": "science",
+  "de": {
+   "title": "Das Top-Quark",
+   "text": "Am Fermilab wird das schwerste bekannte Quark nachgewiesen."
+  },
+  "en": {
+   "title": "The top quark",
+   "text": "The heaviest known quark is detected at Fermilab."
+  },
+  "source": "https://en.wikipedia.org/wiki/Timeline_of_particle_discoveries"
+ },
+ {
+  "year": 1995,
+  "kind": "nobel",
+  "de": {
+   "title": "Nobelpreis Physik: Perl und Reines",
+   "text": "Frederick Reines erhält ihn für den Nachweis des Neutrinos, Martin Perl für die Entdeckung des Tau-Teilchens."
+  },
+  "en": {
+   "title": "Nobel Prize in Physics: Perl and Reines",
+   "text": "Frederick Reines wins for detecting the neutrino, and Martin Perl for discovering the tau particle."
+  },
+  "source": "https://en.wikipedia.org/wiki/List_of_Nobel_laureates_in_Physics"
+ },
+ {
+  "year": 1998,
+  "kind": "science",
+  "de": {
+   "title": "Neutrinos haben Masse",
+   "text": "Super-Kamiokande in Japan zeigt: Neutrinos verwandeln sich ineinander. Das geht nur mit einer kleinen Masse."
+  },
+  "en": {
+   "title": "Neutrinos have mass",
+   "text": "Super-Kamiokande in Japan shows that neutrinos change into one another. That is only possible with a small mass."
+  },
+  "source": "https://en.wikipedia.org/wiki/Neutrino"
+ },
+ {
+  "year": 2002,
+  "kind": "science",
+  "de": {
+   "title": "Oganesson, das schwerste Element",
+   "text": "In Dubna wird Element 118 erzeugt. Nur wenige Atome sind sehr kurz zu beobachten."
+  },
+  "en": {
+   "title": "Oganesson, the heaviest element",
+   "text": "Element 118 is made in Dubna. Only a few atoms are seen, and only for a moment."
+  },
+  "source": "https://en.wikipedia.org/wiki/Timeline_of_chemical_element_discoveries"
+ },
+ {
+  "year": 2002,
+  "kind": "nobel",
+  "de": {
+   "title": "Nobelpreis Physik: Davis, Koshiba, Giacconi",
+   "text": "Raymond Davis und Masatoshi Koshiba werden für den Nachweis kosmischer Neutrinos geehrt."
+  },
+  "en": {
+   "title": "Nobel Prize in Physics: Davis, Koshiba, Giacconi",
+   "text": "Raymond Davis and Masatoshi Koshiba are honoured for detecting cosmic neutrinos."
+  },
+  "source": "https://en.wikipedia.org/wiki/List_of_Nobel_laureates_in_Physics"
+ },
+ {
+  "year": 2008,
+  "kind": "world",
+  "de": {
+   "title": "Der Large Hadron Collider startet",
+   "text": "Am CERN läuft der erste Strahl durch den Ring des größten Teilchenbeschleunigers."
+  },
+  "en": {
+   "title": "The Large Hadron Collider starts",
+   "text": "At CERN the first beam goes round the ring of the largest particle accelerator."
+  },
+  "source": "https://en.wikipedia.org/wiki/CERN"
+ },
+ {
+  "year": 2011,
+  "kind": "world",
+  "de": {
+   "title": "Fukushima",
+   "text": "Ein Erdbeben und ein Tsunami zerstören die Notstromversorgung des Kraftwerks Fukushima Daiichi in Japan. In drei Reaktoren schmilzt der Kern."
+  },
+  "en": {
+   "title": "Fukushima",
+   "text": "An earthquake and a tsunami knock out the emergency power of the Fukushima Daiichi plant in Japan. The cores of three reactors melt."
+  },
+  "source": "https://en.wikipedia.org/wiki/Fukushima_nuclear_accident"
+ },
+ {
+  "year": 2012,
+  "kind": "science",
+  "de": {
+   "title": "Das Higgs-Teilchen",
+   "text": "ATLAS und CMS am CERN melden ein neues Teilchen. Es passt zum Higgs-Mechanismus, der Teilchen Masse gibt."
+  },
+  "en": {
+   "title": "The Higgs particle",
+   "text": "ATLAS and CMS at CERN report a new particle. It fits the Higgs mechanism, which gives particles their mass."
+  },
+  "source": "https://en.wikipedia.org/wiki/Timeline_of_particle_discoveries"
+ },
+ {
+  "year": 2013,
+  "kind": "nobel",
+  "de": {
+   "title": "Nobelpreis Physik: Englert und Higgs",
+   "text": "François Englert und Peter Higgs erhalten ihn für die Theorie, die erklärt, woher Teilchen ihre Masse haben."
+  },
+  "en": {
+   "title": "Nobel Prize in Physics: Englert and Higgs",
+   "text": "François Englert and Peter Higgs win for the theory that explains where particles get their mass."
+  },
+  "source": "https://en.wikipedia.org/wiki/List_of_Nobel_laureates_in_Physics"
+ },
+ {
+  "year": 2015,
+  "kind": "nobel",
+  "de": {
+   "title": "Nobelpreis Physik: Kajita und McDonald",
+   "text": "Takaaki Kajita und Arthur McDonald werden für den Nachweis geehrt, dass Neutrinos sich verwandeln und Masse haben."
+  },
+  "en": {
+   "title": "Nobel Prize in Physics: Kajita and McDonald",
+   "text": "Takaaki Kajita and Arthur McDonald are honoured for showing that neutrinos change type and have mass."
+  },
+  "source": "https://en.wikipedia.org/wiki/List_of_Nobel_laureates_in_Physics"
+ }
+]

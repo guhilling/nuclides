@@ -13,8 +13,12 @@ export interface Branch {
   assumed: boolean;
 }
 
-export interface FlowEdge extends Branch {
+/** A branch, with the nuclide it leaves. */
+export interface Origin extends Branch {
   from: Nuclide;
+}
+
+export interface FlowEdge extends Origin {
   /** Of all decays of the nuclide the flow starts with, from 0 to 1. */
   probability: number;
 }
@@ -132,6 +136,30 @@ export class Chart {
       if (!next || chain.includes(next)) return chain;
       chain.push(next);
     }
+  }
+
+  #parents: Map<Nuclide, Origin[]> | undefined;
+  /** What decays straight into a nuclide, the most certain way first. */
+  parents(nuclide: Nuclide): Origin[] {
+    if (!this.#parents) {
+      this.#parents = new Map();
+      for (const from of this.all) {
+        for (const branch of this.branches(from)) {
+          if (branch.to) this.#parents.set(branch.to, [...(this.#parents.get(branch.to) ?? []), { ...branch, from }]);
+        }
+      }
+      for (const list of this.#parents.values()) list.sort((a, b) => b.share - a.share);
+    }
+    return this.#parents.get(nuclide) ?? [];
+  }
+
+  /** All nuclides whose most frequent way down leads through this one, and itself. */
+  basin(nuclide: Nuclide): Set<Nuclide> {
+    const found = new Set([nuclide]);
+    for (const item of found) {
+      for (const { from } of this.parents(item)) if (this.branches(from)[0]!.to === item) found.add(from);
+    }
+    return found;
   }
 
   /** Every way down that at least `least` of the atoms take. */

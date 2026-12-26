@@ -1,0 +1,87 @@
+import type { Chart, Flow } from '../model/chart.ts';
+import { formatShare, lifeOf, signOf, type Lang } from '../model/format.ts';
+import type { Nuclide } from '../model/nuclide.ts';
+import type { Texts } from '../content/texts.ts';
+import { inkOn } from './colours.ts';
+import { s } from './dom.ts';
+import { lineStyle } from './overlay.ts';
+import type { Look } from './scene.ts';
+
+/**
+ * Where each nuclide of a chain goes: the main chain in one row, side ways in rows above and below.
+ * The column is the longest way from the start, so every line leads to the right.
+ */
+export function arrange(chart: Chart, flow: Flow): Map<Nuclide, [column: number, row: number]> {
+  const columns = new Map<Nuclide, number>();
+  for (const x of flow.nuclides) columns.set(x, 0);
+  for (const { from, to } of flow.edges) if (to) columns.set(to, Math.max(columns.get(to)!, columns.get(from)! + 1));
+  const main = new Set(chart.mainChain(flow.nuclides[0]!));
+  const places = new Map<Nuclide, [number, number]>();
+  const taken = new Set<string>();
+  // A main chain line that skips columns crosses them in the middle row; side ways never use that row.
+  for (const x of flow.nuclides) {
+    const column = columns.get(x)!;
+    let row = 0;
+    if (!main.has(x)) for (row = -1; taken.has(`${column},${row}`); row = row < 0 ? -row : -row - 1);
+    taken.add(`${column},${row}`);
+    places.set(x, [column, row]);
+  }
+  return places;
+}
+
+const TILE = 46;
+
+export function drawChain(chart: Chart, flow: Flow, look: Look, texts: Texts, lang: Lang, width: number): SVGSVGElement {
+  const places = arrange(chart, flow);
+  const all = [...places.values()];
+  const columns = Math.max(...all.map(([column]) => column)) + 1;
+  const rows = all.map(([, row]) => row);
+  const [top, bottom] = [Math.min(...rows), Math.max(...rows)];
+  const across = Math.max(74, Math.min(130, (width - 8) / columns));
+  const down = 86;
+  const at = (x: Nuclide): [number, number] => {
+    const [column, row] = places.get(x)!;
+    return [across * (column + 0.5), 28 + (row - top) * down];
+  };
+  const [w, h] = [across * columns, (bottom - top + 1) * down + 4];
+  const lines = [];
+  const signs = [];
+  for (const edge of [...flow.edges].sort((a, b) => a.probability - b.probability)) {
+    const [x1, y1] = at(edge.from);
+    const { width: thick, colour } = lineStyle(edge, look, 12);
+    if (!edge.to) {
+      signs.push(s('text', { x: x1 + TILE / 2 + 3, y: y1 - 14, class: 'sign' }, `${signOf(edge.mode)} → ${texts.fissionTo}`));
+      continue;
+    }
+    const [x2, y2] = at(edge.to);
+    const middle = (x1 + x2) / 2;
+    lines.push(s('path', { d: `M${x1},${y1}C${middle},${y1} ${middle},${y2} ${x2},${y2}`, stroke: colour, 'stroke-width': thick, fill: 'none', 'data-to': edge.to.id }));
+    const share = edge.share < 0.995 ? ` ${formatShare(edge.share * 100, lang)}` : '';
+    // On the side of a slanting line where no other line runs.
+    const side = y1 === y2 ? 0 : (y2 < y1 ? -1 : 1) * (Math.abs(places.get(edge.to)![1]) > Math.abs(places.get(edge.from)![1]) ? 1 : -1) * (y2 < y1 ? 1 : -1);
+    const anchor = side < 0 ? 'end' : side > 0 ? 'start' : 'middle';
+    signs.push(s('text', { x: middle + side * 9, y: (y1 + y2) / 2 + (side ? 4 : -9), class: 'sign', 'text-anchor': anchor }, signOf(edge.mode) + share));
+  }
+  const tiles = flow.nuclides.map((x) => {
+    const [cx, cy] = at(x);
+    const fill = look.fill(x);
+    return s(
+      'a',
+      { href: `#${x.id}`, 'data-id': x.id },
+      s('rect', { x: cx - TILE / 2, y: cy - TILE / 2, width: TILE, height: TILE, rx: 9, class: 'under' }),
+      s('rect', { x: cx - TILE / 2, y: cy - TILE / 2, width: TILE, height: TILE, rx: 9, fill, stroke: look.colours.muted, 'stroke-width': 0.5 }),
+      s('text', { x: cx, y: cy - 6, style: `fill:${inkOn(fill)}`, class: 'mass' }, `${x.a}${x.level}`),
+      ' ',
+      s('text', { x: cx, y: cy + 13, style: `fill:${inkOn(fill)}`, class: 'symbol' }, x.symbol),
+      ' ',
+      s('text', { x: cx, y: cy + TILE / 2 + 15, class: 'life' }, short(lifeOf(x, lang), lang)),
+    );
+  });
+  return s('svg', { viewBox: `0 0 ${w} ${h}`, width: w, height: h, class: 'chain' }, lines, signs, tiles);
+}
+
+/** Long units cut to what fits below a tile. */
+const short = (text: string, lang: Lang): string =>
+  lang === 'de'
+    ? text.replace(/Milliarden/, 'Mrd.').replace(/Millionen/, 'Mio.').replace(/Billionen/, 'Bio.').replace('Sekunden', 's').replace('Minuten', 'min').replace('Stunden', 'h')
+    : text.replace(/billion/, 'bn').replace(/million/, 'm').replace('seconds', 's').replace('minutes', 'min').replace('hours', 'h');

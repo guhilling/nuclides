@@ -1,0 +1,557 @@
+import '@fontsource-variable/inter-tight';
+import '@fontsource-variable/source-sans-3';
+import '@guhilling/design/palette.css';
+import '@guhilling/design/themes.css';
+import '@guhilling/design/layout.css';
+import './style.css';
+import { ELEMENTS } from './content/elements.ts';
+import { TEXTS } from './content/texts.ts';
+import file from './data/nuclides.json';
+import { Chart } from './model/chart.ts';
+import { familyOf, type Family } from './model/decay.ts';
+import { lifeOf } from './model/format.ts';
+import { History, LAST_YEAR } from './model/history.ts';
+import type { NuclideFile } from './model/load.ts';
+import type { Nuclide } from './model/nuclide.ts';
+import { find as findNuclide } from './model/search.ts';
+import { load, OPTIONS, readSettings, save, type Settings } from './settings.ts';
+import { drawAmounts } from './view/amounts-chart.ts';
+import { ChartScene } from './view/chart-scene.ts';
+import { bandsOf, colourOf, inkOn, readColours, type Band, type Colours } from './view/colours.ts';
+import { describe } from './view/details.ts';
+import { find, h } from './view/dom.ts';
+import { icon } from './view/icons.ts';
+import { drawOverlay, type Focus } from './view/overlay.ts';
+import { helpPanel, settingsPanel } from './view/panels.ts';
+import { Clicker, Player } from './view/player.ts';
+import { START, type Camera, type Look, type Scene } from './view/scene.ts';
+import { drawChain } from './view/strip.ts';
+import { TableScene } from './view/table-scene.ts';
+import { Timeline } from './view/timeline.ts';
+
+const chart = new Chart(file as unknown as NuclideFile);
+const root = document.documentElement;
+const flatScene = new ChartScene(chart);
+const tableScene = new TableScene(chart);
+const clicker = new Clicker();
+const names = { de: ELEMENTS.map(({ name }) => name.de), en: ELEMENTS.map(({ name }) => name.en) };
+const elementYears = ELEMENTS.map(({ year }) => year);
+const [base, over] = [find<HTMLCanvasElement>('#base'), find<HTMLCanvasElement>('#over')];
+const [map, strip, details, playerBox] = [find('#map'), find('#strip'), find('#details'), find('#player')];
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
+
+let settings = load();
+let selected = chart.get(decodeURIComponent(location.hash.slice(1))) ?? chart.get('U-238')!;
+let hovered: Nuclide | null = null;
+let family: Family | null = null;
+let player: Player | null = null;
+let history = new History(chart.ground, elementYears, settings.history);
+let camera: Camera = { ...START, tilt: settings.view === 'space' ? 1 : 0 };
+/** Where the camera was before it moved closer to a chain. */
+let away: Camera | null = null;
+/** Of the page; the map has its own when it is a dark stage. */
+let pageColours: Colours;
+let look: Look;
+let basin: Set<Nuclide> | null = null;
+
+const texts = () => TEXTS[settings.lang];
+const scene = (): Scene => (settings.view === 'table' ? tableScene : flatScene);
+const focused = () => (player ? selected : (hovered ?? selected));
+
+/** The finest ways are left out of the drawing; the list of decays names them all. */
+const LEAST = 1e-3;
+const focusCache = new Map<Nuclide, Focus>();
+function focusOn(nuclide: Nuclide): Focus {
+  let focus = focusCache.get(nuclide);
+  if (!focus) {
+    const origins = chart.parents(nuclide).filter(({ from, share }) => from.year && share > 0.05);
+    focus = { nuclide, flow: chart.flow(nuclide, LEAST), origins };
+    focusCache.set(nuclide, focus);
+  }
+  return focus;
+}
+
+// ---- Drawing ----
+
+function prepare(): void {
+  const stage = settings.view === 'space' && settings.stage;
+  map.classList.toggle('stage', stage);
+  map.classList.toggle('table', settings.view === 'table');
+  pageColours = readColours(settings, false);
+  const colours = stage ? readColours(settings, true) : pageColours;
+  const fills = new Map<Nuclide, string>();
+  const bands = new Map<Nuclide, Band[] | null>();
+  const fill = (nuclide: Nuclide) => {
+    let result = fills.get(nuclide);
+    if (!result) fills.set(nuclide, (result = colourOf(nuclide, chart, settings.colour, colours)));
+    return result;
+  };
+  look = {
+    colours,
+    settings,
+    texts: texts(),
+    names: names[settings.lang],
+    fill,
+    ink: (nuclide) => inkOn(fill(nuclide)),
+    bands(nuclide) {
+      if (!bands.has(nuclide)) bands.set(nuclide, bandsOf(nuclide, chart, colours));
+      return bands.get(nuclide)!;
+    },
+    opacity(nuclide) {
+      if (nuclide.year === null) {
+        if (!settings.predicted || timeline.year < LAST_YEAR) return 0;
+      } else if (!history.isKnown(nuclide, timeline.year)) return 0.1;
+      if (family && !chart.branches(nuclide).some(({ mode, share }) => share >= 0.03 && familyOf(mode) === family)) return 0.12;
+      if (basin && !basin.has(nuclide)) return 0.14;
+      return nuclide.year === null ? 0.4 : 1;
+    },
+  };
+}
+
+/** For the parts of the page outside the map. */
+const pageLook = (): Look => ({
+  ...look,
+  colours: pageColours,
+  fill: (nuclide) => colourOf(nuclide, chart, settings.colour, pageColours),
+});
+
+let dirty = { base: true, over: true };
+let frame = 0;
+let last = 0;
+function redraw(what: 'base' | 'over' = 'base'): void {
+  dirty.over = true;
+  if (what === 'base') dirty.base = true;
+  frame ||= requestAnimationFrame(tick);
+}
+
+function context(canvas: HTMLCanvasElement): CanvasRenderingContext2D {
+  const ratio = devicePixelRatio || 1;
+  const [width, height] = [Math.round(map.clientWidth * ratio), Math.round(map.clientHeight * ratio)];
+  if (canvas.width !== width || canvas.height !== height) [canvas.width, canvas.height] = [width, height];
+  const g = canvas.getContext('2d')!;
+  g.setTransform(ratio, 0, 0, ratio, 0, 0);
+  g.clearRect(0, 0, map.clientWidth, map.clientHeight);
+  return g;
+}
+
+function tick(now: number): void {
+  frame = 0;
+  const passed = Math.min(100, now - last);
+  last = now;
+  if (player?.running) {
+    const decayed = player.advance(passed * Number(settings.pace));
+    if (decayed && settings.clicks) clicker.click(decayed);
+    if (player.isDone) player.running = false;
+    showPlayer();
+    redraw('over');
+  }
+  if (dirty.base) {
+    scene().layout(map.clientWidth, map.clientHeight, camera, look);
+    scene().draw(context(base), look);
+  }
+  if (dirty.over) {
+    const g = context(over);
+    const focus = focusOn(focused());
+    if (settings.view === 'table' && timeline.year === LAST_YEAR) {
+      for (const z of new Set([focus.nuclide, ...focus.flow.nuclides].map((x) => x.z))) tableScene.outline(g, z, look.colours.accent, 2);
+    }
+    // While the past is shown, a chain nobody knew yet would give things away.
+    if (look.opacity(chart.at(focus.nuclide.z, focus.nuclide.n)[0]!) > 0.1 || timeline.year === LAST_YEAR) drawOverlay(g, scene(), focus, look, player);
+  }
+  dirty = { base: false, over: Boolean(player?.running) };
+}
+
+/** Turns one view into another; at once for those who prefer less motion. */
+function moveTo(target: Partial<Camera>): void {
+  const from = { ...camera };
+  const to = { ...camera, ...target };
+  const begin = performance.now();
+  const move = (now: number) => {
+    const t = calm.matches ? 1 : Math.max(0, Math.min(1, (now - begin) / 650));
+    const k = t * t * (3 - 2 * t);
+    camera = Object.fromEntries(Object.entries(to).map(([key, value]) => [key, from[key as keyof Camera] * (1 - k) + value * k])) as unknown as Camera;
+    redraw();
+    if (t < 1) requestAnimationFrame(move);
+  };
+  requestAnimationFrame(move);
+}
+
+// ---- Parts of the page ----
+
+function showTop(): void {
+  const t = texts();
+  const choice = <K extends 'view'>(key: K, label: string, options: Record<string, string>) =>
+    h('div', { class: 'nav', role: 'group', 'aria-label': label }, Object.entries(options).map(([value, name]) => h('button', { 'data-value': value, 'aria-pressed': String(settings[key] === value), onclick: () => change({ [key]: value }) }, name)));
+  const search = h('input', { type: 'search', class: 'search', id: 'search', placeholder: t.search, 'aria-label': t.searchLabel, list: 'names', autocomplete: 'off' });
+  search.addEventListener('change', () => {
+    const query = search.value.trim();
+    if (!query) return;
+    const found = findNuclide(chart, query, [names.de, names.en]);
+    search.setCustomValidity(found ? '' : t.notFound(query));
+    if (!found) search.reportValidity();
+    else {
+      search.value = '';
+      select(found);
+    }
+  });
+  search.addEventListener('input', () => search.setCustomValidity(''));
+  const button = (name: string, label: string, action: () => void) => h('button', { class: 'icon', 'aria-label': label, title: label, onclick: action }, icon(name));
+  find('#top').replaceChildren(
+    h('span', { class: 'name', 'aria-hidden': 'true' }, t.title),
+    choice('view', t.viewLabel, t.views),
+    h('label', { class: 'pick' }, t.colourLabel, h('select', { id: 'colour', onchange: (event: Event) => change({ colour: (event.target as HTMLSelectElement).value as Settings['colour'] }) }, OPTIONS.colour.map((value) => h('option', { value, selected: settings.colour === value }, t.colours[value])))),
+    search,
+    h('datalist', { id: 'names' }, names[settings.lang].slice(1).map((name) => h('option', { value: name }))),
+    h(
+      'div',
+      { class: 'end' },
+      button('dice', t.surprise, surprise),
+      button('help', t.helpLabel, () => openPanel('help')),
+      button('settings', t.settingsLabel, () => openPanel('settings')),
+      h('button', { class: 'quiet', lang: settings.lang === 'de' ? 'en' : 'de', onclick: () => change({ lang: settings.lang === 'de' ? 'en' : 'de' }) }, t.otherLang),
+    ),
+  );
+  find('#skip').textContent = t.skip;
+  find('#title').textContent = t.title;
+  over.setAttribute('aria-label', t.mapLabel);
+  find('#zoom').replaceChildren(
+    button('plus', t.zoomIn, () => zoom(1.6)),
+    button('minus', t.zoomOut, () => zoom(1 / 1.6)),
+    button('all', t.zoomReset, () => moveTo({ ...START, tilt: camera.tilt })),
+  );
+}
+
+function showLegend(): void {
+  const t = texts();
+  const colours = pageColours;
+  const square = (colour: string) => h('i', { style: `background:${colour}` });
+  const items: Node[] = [];
+  if (settings.colour === 'decay') {
+    items.push(h('span', {}, square(colours.stable), t.stable));
+    for (const key of ['beta-minus', 'beta-plus', 'alpha', 'fission', 'proton', 'neutron'] as const) {
+      items.push(h('button', { 'aria-pressed': String(family === key), onclick: () => filterBy(family === key ? null : key) }, square(colours.family[key]), t.families[key]));
+    }
+    if (family) items.push(h('button', { onclick: () => filterBy(null) }, t.legendAll));
+  } else {
+    const [first, , , end] = t.ramp[settings.colour];
+    if (settings.colour === 'life') items.push(h('span', {}, square(colours.stable), t.stable));
+    const inner = t.ramp[settings.colour].slice(1, 3).filter(Boolean);
+    items.push(h('span', {}, first!, h('span', { class: 'ramp', title: inner.join(' · ') }, colours.ramp.map(square)), end!));
+  }
+  items.push(h('span', {}, square(colours.unknown), t.unknown));
+  find('#legend').replaceChildren(...items);
+}
+
+function filterBy(next: Family | null): void {
+  family = next;
+  showLegend();
+  redraw();
+}
+
+function showDetails(): void {
+  details.replaceChildren(...describe(focused(), chart, texts(), settings.lang, pageColours, play));
+}
+
+function showStrip(): void {
+  const t = texts();
+  const { flow } = focusOn(selected);
+  const chain = settings.strip === 'chain';
+  const decays = flow.edges.length > 0;
+  const title = !decays ? t.noDecay(selected.id) : chain ? t.chainOf(selected.id) : t.amountsOf(selected.id);
+  const width = strip.clientWidth - 40;
+  strip.replaceChildren(
+    h(
+      'div',
+      { class: 'head' },
+      h('h2', {}, title),
+      h('div', { class: 'nav', role: 'group', 'aria-label': t.stripLabel }, OPTIONS.strip.map((value) => h('button', { 'aria-pressed': String(settings.strip === value), onclick: () => change({ strip: value }) }, t.strips[value]))),
+    ),
+    ...(decays ? [chain ? drawChain(chart, flow, pageLook(), t, settings.lang, width) : drawAmounts(chart, selected, t, settings.lang, width)] : []),
+  );
+}
+
+function showPlayer(): void {
+  if (!player) {
+    playerBox.replaceChildren();
+    for (const node of strip.querySelectorAll('.here, .waiting')) node.classList.remove('here', 'waiting');
+    return;
+  }
+  const t = texts();
+  const { flow } = focusOn(selected);
+  const current = player.current(flow);
+  const swarming = player.atoms.length > 0;
+  const text = player.isDone && swarming ? t.finished : swarming ? t.atomsLeft(player.atomsLeft) : t.playing(current.id, lifeOf(current, settings.lang));
+  if (!playerBox.children.length) {
+    const button = (id: string, action: () => void) => h('button', { class: id === 'toggle' ? 'round' : 'icon', id, onclick: action });
+    playerBox.append(
+      button('toggle', () => {
+        if (player!.isDone) return play();
+        player!.running = !player!.running;
+        showPlayer();
+        redraw('over');
+      }),
+      button('step', () => {
+        const decayed = player!.step();
+        if (decayed && settings.clicks) clicker.click(decayed);
+        showPlayer();
+        redraw('over');
+      }),
+      button('stop', stop),
+      h('output', {}),
+    );
+  }
+  const set = (id: string, name: string, label: string) => {
+    const button = find(`#${id}`);
+    if (button.dataset.icon === name + label) return;
+    button.dataset.icon = name + label;
+    button.replaceChildren(icon(name));
+    button.setAttribute('aria-label', label);
+    button.title = label;
+  };
+  set('toggle', player.running ? 'pause' : 'play', player.running ? t.pause : player.isDone ? t.play : t.resume);
+  set('step', 'step', t.step);
+  set('stop', 'stop', t.stop);
+  const output = find('#player output');
+  if (output.textContent !== text) output.textContent = text;
+  for (const line of strip.querySelectorAll<SVGElement>('path[data-to]')) line.classList.toggle('waiting', !swarming && (player.schedule.arrivals.get(chart.get(line.dataset.to!)!) ?? 0) > player.time);
+  for (const node of strip.querySelectorAll<SVGElement>('a[data-id]')) {
+    const nuclide = chart.get(node.dataset.id!)!;
+    node.classList.toggle('here', !swarming && nuclide === current);
+    node.classList.toggle('waiting', !swarming && (player.schedule.arrivals.get(nuclide) ?? 0) > player.time);
+  }
+}
+
+let panel: 'settings' | 'help' | null = null;
+let opener: HTMLElement | null = null;
+const panelBox = h('dialog', { class: 'panel', id: 'panel' });
+document.body.append(panelBox);
+panelBox.addEventListener('close', () => {
+  panel = null;
+  opener?.focus();
+});
+function openPanel(which: 'settings' | 'help'): void {
+  if (panel === which) return panelBox.close();
+  panel = which;
+  opener = document.activeElement as HTMLElement;
+  showPanel();
+  if (!panelBox.open) panelBox.show();
+}
+function showPanel(): void {
+  const close = () => panelBox.close();
+  const reset = () => {
+    localStorage.clear();
+    change(readSettings(null, '', navigator.languages));
+    showPanel();
+  };
+  if (panel) panelBox.replaceChildren(...(panel === 'help' ? helpPanel(texts(), close) : settingsPanel(settings, texts(), change, reset, close)));
+}
+
+const timeline = new Timeline(find('#timeline'), find('#cards'), {
+  settings: () => settings,
+  texts,
+  history: () => history,
+  change: (part) => {
+    change(part);
+    showPanel();
+  },
+  onYear: () => redraw(),
+});
+
+// ---- What visitors do ----
+
+function change(part: Partial<Settings>): void {
+  const before = settings;
+  settings = { ...settings, ...part };
+  save(settings);
+  const changed = (...keys: (keyof Settings)[]) => keys.some((key) => before[key] !== settings[key]);
+  if (changed('playback')) stop();
+  if (changed('history')) history = new History(chart.ground, elementYears, settings.history);
+  if (changed('view')) {
+    hovered = null;
+    // From and to the table there is nothing to turn.
+    if (before.view === 'table' || settings.view === 'table') camera = { ...START, tilt: settings.view === 'space' ? 1 : 0 };
+    else moveTo({ ...START, tilt: settings.view === 'space' ? 1 : 0 });
+  }
+  if (changed('colour')) family = null;
+  if (changed('lang')) timeline.clear();
+  if (changed('lang') && panel) queueMicrotask(showPanel);
+  showAll();
+}
+
+function showAll(): void {
+  root.lang = settings.lang;
+  root.dataset.theme = 'hilling';
+  if (settings.scheme === 'auto') delete root.dataset.scheme;
+  else root.dataset.scheme = settings.scheme;
+  document.title = `${selected.id} · ${texts().title}`;
+  basin = settings.basin ? chart.basin(selected) : null;
+  const active = document.activeElement?.closest('#top')?.querySelector('[data-value]:focus')?.getAttribute('data-value');
+  prepare();
+  showTop();
+  if (active) find(`#top [data-value="${active}"]`).focus();
+  showLegend();
+  showDetails();
+  showStrip();
+  showPlayer();
+  timeline.render();
+  redraw();
+}
+
+function select(nuclide: Nuclide): void {
+  stop();
+  selected = nuclide;
+  hovered = null;
+  if (location.hash.slice(1) !== nuclide.id) window.history.replaceState(null, '', `#${nuclide.id}`);
+  document.title = `${nuclide.id} · ${texts().title}`;
+  find('#status').textContent = `${nuclide.id}, ${lifeOf(nuclide, settings.lang)}`;
+  basin = settings.basin ? chart.basin(selected) : null;
+  details.scrollTop = 0;
+  showDetails();
+  showStrip();
+  redraw();
+}
+
+function play(): void {
+  const { flow } = focusOn(selected);
+  if (!flow.edges.length) return;
+  if (timeline.year < LAST_YEAR) timeline.stop();
+  hovered = null;
+  if (settings.follow && !away) {
+    away = camera;
+    moveTo(closeTo(flow.nuclides));
+  }
+  player = new Player(chart, selected, flow, settings.playback === 'swarm');
+  last = performance.now();
+  showDetails();
+  showPlayer();
+  redraw('over');
+}
+
+function stop(): void {
+  if (!player) return;
+  player = null;
+  if (away) moveTo(away);
+  away = null;
+  showPlayer();
+  redraw('over');
+}
+
+/** The camera that shows these nuclides as large as sensible. */
+function closeTo(nuclides: Nuclide[]): Partial<Camera> {
+  const { clientWidth: w, clientHeight: h } = map;
+  // Both scenes grow around the middle of the map.
+  const points = nuclides.map((x) => scene().centre(x)).map(([x, y]) => [(x - w / 2 - camera.x) / camera.zoom, (y - h / 2 - camera.y) / camera.zoom] as const);
+  const [xs, ys] = [points.map(([x]) => x), points.map(([, y]) => y)];
+  const [left, right, top, bottom] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+  const largest = settings.view === 'table' ? 2.5 : (48 * camera.zoom) / scene().unit;
+  const next = Math.max(1, Math.min(largest, (w * 0.62) / (right - left || 1), (h * 0.5) / (bottom - top || 1)));
+  return next === 1 ? { zoom: 1, x: 0, y: 0 } : { zoom: next, x: (-(left + right) / 2) * next, y: (-(top + bottom) / 2) * next };
+}
+
+function surprise(): void {
+  // Something to see: known, and with a few steps to go.
+  const good = chart.ground.filter((x) => x.year && focusOn(x).flow.edges.length > 3);
+  select(good[Math.floor(Math.random() * good.length)]!);
+  play();
+}
+
+function zoom(factor: number, x = map.clientWidth / 2, y = map.clientHeight / 2): void {
+  away = null;
+  const next = Math.max(1, Math.min(24, camera.zoom * factor));
+  const k = next / camera.zoom;
+  const [dx, dy] = [x - map.clientWidth / 2, y - map.clientHeight / 2];
+  camera = next === 1 ? { ...camera, zoom: 1, x: 0, y: 0 } : { ...camera, zoom: next, x: dx - (dx - camera.x) * k, y: dy - (dy - camera.y) * k };
+  redraw();
+}
+
+function hover(nuclide: Nuclide | null): void {
+  over.classList.toggle('over-nuclide', nuclide !== null);
+  if (nuclide === hovered || player) return;
+  hovered = nuclide;
+  showDetails();
+  redraw('over');
+}
+
+const visible = (nuclide: Nuclide | null) => (nuclide && look.opacity(nuclide) > 0.11 ? nuclide : null);
+const pointers = new Map<number, { x: number; y: number }>();
+let drag: { x: number; y: number; camera: Camera; moved: boolean; apart: number } | null = null;
+const apart = () => {
+  const [a, b] = [...pointers.values()];
+  return a && b ? Math.hypot(a.x - b.x, a.y - b.y) : 0;
+};
+over.addEventListener('pointerdown', (event) => {
+  over.setPointerCapture(event.pointerId);
+  pointers.set(event.pointerId, { x: event.offsetX, y: event.offsetY });
+  drag = { x: event.offsetX, y: event.offsetY, camera, moved: pointers.size > 1, apart: apart() };
+});
+over.addEventListener('pointermove', (event) => {
+  if (!drag || !pointers.has(event.pointerId)) return hover(visible(scene().hit(event.offsetX, event.offsetY)));
+  pointers.set(event.pointerId, { x: event.offsetX, y: event.offsetY });
+  if (pointers.size === 2) {
+    const now = apart();
+    if (drag.apart) zoom(now / drag.apart, event.offsetX, event.offsetY);
+    drag.apart = now;
+    return;
+  }
+  const [dx, dy] = [event.offsetX - drag.x, event.offsetY - drag.y];
+  if (!drag.moved && Math.hypot(dx, dy) < 5) return;
+  drag.moved = true;
+  away = null;
+  over.classList.add('dragging');
+  camera =
+    settings.view === 'space' && !event.shiftKey
+      ? { ...camera, yaw: drag.camera.yaw + dx / 260, pitch: Math.max(0.15, Math.min(1.35, drag.camera.pitch - dy / 260)) }
+      : { ...camera, x: drag.camera.x + dx, y: drag.camera.y + dy };
+  redraw();
+});
+const release = (event: PointerEvent) => {
+  pointers.delete(event.pointerId);
+  over.classList.remove('dragging');
+  const clicked = drag && !drag.moved && event.type === 'pointerup';
+  drag = null;
+  if (!clicked || timeline.skip()) return;
+  const nuclide = visible(scene().hit(event.offsetX, event.offsetY));
+  if (nuclide) select(nuclide);
+};
+over.addEventListener('pointerup', release);
+over.addEventListener('pointercancel', release);
+over.addEventListener('pointerleave', () => hover(null));
+over.addEventListener('wheel', (event) => {
+  event.preventDefault();
+  zoom(Math.exp(-event.deltaY * 0.0016), event.offsetX, event.offsetY);
+}, { passive: false });
+over.addEventListener('keydown', (event) => {
+  const arrows: Record<string, [number, number]> = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] };
+  const arrow = arrows[event.key];
+  if (arrow) {
+    const next = scene().neighbour(selected, ...arrow);
+    if (next) select(next);
+  } else if (event.key === 'Enter' || event.key === ' ') play();
+  else if (event.key === '+') zoom(1.4);
+  else if (event.key === '-') zoom(1 / 1.4);
+  else if (event.key === '0') moveTo({ ...START, tilt: camera.tilt });
+  else return;
+  event.preventDefault();
+});
+addEventListener('keydown', (event) => {
+  if (event.key !== 'Escape') return;
+  if (panelBox.open) panelBox.close();
+  else if (player) stop();
+  else if (timeline.year < LAST_YEAR || timeline.isPlaying) timeline.stop();
+});
+addEventListener('hashchange', () => {
+  const nuclide = chart.get(decodeURIComponent(location.hash.slice(1)));
+  if (nuclide) select(nuclide);
+});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', showAll);
+matchMedia('(prefers-contrast: more)').addEventListener('change', showAll);
+new ResizeObserver(() => redraw()).observe(map);
+let width = 0;
+new ResizeObserver(() => {
+  if (strip.clientWidth === width) return;
+  width = strip.clientWidth;
+  showStrip();
+}).observe(strip);
+
+showAll();
+void document.fonts.ready.then(() => redraw());
