@@ -39,6 +39,10 @@ test('follows links, back and forth', async ({ page }) => {
   await expect(heading(page)).toHaveText('234Th');
   await page.goBack();
   await expect(heading(page)).toHaveText('238U');
+  await page.fill('#search', 'C-14');
+  await page.press('#search', 'Enter');
+  await page.goBack();
+  await expect(heading(page)).toHaveText('238U');
   await page.locator('#strip a[data-id="Rn-222"]').click();
   await expect(heading(page)).toHaveText('222Rn');
 });
@@ -63,6 +67,9 @@ for (const view of ['flat', 'space', 'table']) {
     await page.click('#step');
     await expect(page.locator('#player output')).toContainText('Rn-222');
     await expect(page.locator('#strip a.here')).toHaveAttribute('data-id', 'Rn-222');
+    await expect(page.locator('#player output')).toContainText('Heliumkern');
+    await page.click('#back');
+    await expect(page.locator('#player output')).toContainText('Ra-226');
     await page.keyboard.press('Escape');
     await expect(page.locator('#player')).toBeEmpty();
   });
@@ -119,6 +126,20 @@ test('every setting can be changed, is kept, and can be reset', async ({ page })
   expect(await read()).toEqual(changed);
   await page.getByRole('button', { name: 'Alles zurücksetzen' }).click();
   expect(await read()).not.toEqual(changed);
+});
+
+test('leads through every tour', async ({ page }) => {
+  await page.goto('/?pace=2');
+  for (let i = 0; i < 5; i++) {
+    await page.getByRole('button', { name: 'Touren' }).click();
+    await page.locator('.tours button').nth(i).click();
+    await expect(page.locator('.card.tour')).toContainText('Station 1 von');
+    while (await page.locator('.card.tour').getByRole('button', { name: 'Weiter' }).count()) await page.locator('.card.tour').getByRole('button', { name: 'Weiter' }).click();
+    await page.locator('.card.tour').getByRole('button', { name: 'Zurück' }).click();
+    await page.keyboard.press('Escape');
+    await page.keyboard.press('Escape');
+    await expect(page.locator('.card.tour')).toHaveCount(0);
+  }
 });
 
 test('speaks English', async ({ page }) => {

@@ -36,6 +36,12 @@ export class Player {
     return this.#decays.filter((at) => at > before && at <= this.time).length;
   }
 
+  /** Back to the arrival before, and rests there. */
+  back(): void {
+    this.running = false;
+    this.time = this.#decays.map((at) => at + TRAVEL).filter((at) => at < this.time - 1).at(-1) ?? 0;
+  }
+
   /** On to the next arrival, and rests there. */
   step(): number {
     this.running = false;

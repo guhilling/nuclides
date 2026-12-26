@@ -21,6 +21,7 @@ interface Host {
   texts(): Texts;
   history(): History;
   onYear(year: number): void;
+  onPlay(): void;
   change(settings: Partial<Settings>): void;
 }
 
@@ -43,6 +44,7 @@ export class Timeline {
     this.#cards = cards;
     this.#host = host;
     this.#slider.addEventListener('input', () => {
+      this.#host.onPlay();
       this.pause();
       this.#go(Number(this.#slider.value));
       this.#tell();
@@ -97,6 +99,7 @@ export class Timeline {
   }
 
   play(): void {
+    this.#host.onPlay();
     const first = firstYear(this.#host.settings().history);
     if (this.year >= LAST_YEAR) this.#enter(first);
     else this.#wait(0);

@@ -1,4 +1,6 @@
 import type { Texts } from '../content/texts.ts';
+import { TOURS, type Tour } from '../content/tours.ts';
+import type { Lang } from '../model/format.ts';
 import { OPTIONS, PANEL, type Key, type Settings } from '../settings.ts';
 import { h } from './dom.ts';
 import { icon } from './icons.ts';
@@ -24,6 +26,14 @@ export function settingsPanel(settings: Settings, texts: Texts, change: (setting
       ...keys.map((key) => h('label', {}, texts.settings[key], control(key))),
     ]),
     h('p', {}, h('button', { class: 'quiet', onclick: reset }, texts.reset)),
+  ];
+}
+
+export function toursPanel(texts: Texts, lang: Lang, start: (tour: Tour) => void, close: () => void): Node[] {
+  return [
+    head(texts.tours, texts, close),
+    h('p', {}, texts.toursIntro),
+    h('ul', { class: 'tours' }, TOURS.map((tour) => h('li', {}, h('button', { onclick: () => start(tour) }, h('strong', {}, tour.title[lang]), h('small', {}, texts.steps(tour.steps.length)))))),
   ];
 }
 

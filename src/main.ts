@@ -9,7 +9,7 @@ import { TEXTS } from './content/texts.ts';
 import file from './data/nuclides.json';
 import { Chart } from './model/chart.ts';
 import { familyOf, type Family } from './model/decay.ts';
-import { lifeOf } from './model/format.ts';
+import { formatShare, lifeOf, signOf } from './model/format.ts';
 import { History, LAST_YEAR } from './model/history.ts';
 import type { NuclideFile } from './model/load.ts';
 import type { Nuclide } from './model/nuclide.ts';
@@ -20,9 +20,10 @@ import { ChartScene } from './view/chart-scene.ts';
 import { bandsOf, colourOf, inkOn, readColours, type Band, type Colours } from './view/colours.ts';
 import { describe } from './view/details.ts';
 import { find, h } from './view/dom.ts';
+import { Guide } from './view/guide.ts';
 import { icon } from './view/icons.ts';
 import { drawOverlay, type Focus } from './view/overlay.ts';
-import { helpPanel, settingsPanel } from './view/panels.ts';
+import { helpPanel, settingsPanel, toursPanel } from './view/panels.ts';
 import { Clicker, Player } from './view/player.ts';
 import { START, type Camera, type Look, type Scene } from './view/scene.ts';
 import { drawChain } from './view/strip.ts';
@@ -136,7 +137,8 @@ function context(canvas: HTMLCanvasElement): CanvasRenderingContext2D {
 
 function tick(now: number): void {
   frame = 0;
-  const passed = Math.min(100, now - last);
+  // A frame can carry a time from just before the player was started.
+  const passed = Math.max(0, Math.min(100, now - last));
   last = now;
   if (player?.running) {
     const decayed = player.advance(passed * Number(settings.pace));
@@ -155,23 +157,29 @@ function tick(now: number): void {
     if (settings.view === 'table' && timeline.year === LAST_YEAR) {
       for (const z of new Set([focus.nuclide, ...focus.flow.nuclides].map((x) => x.z))) tableScene.outline(g, z, look.colours.accent, 2);
     }
-    // While the past is shown, a chain nobody knew yet would give things away.
-    if (look.opacity(chart.at(focus.nuclide.z, focus.nuclide.n)[0]!) > 0.1 || timeline.year === LAST_YEAR) drawOverlay(g, scene(), focus, look, player);
+    // While the past is shown, the last choice would only be in the way.
+    if (hovered || timeline.year === LAST_YEAR) drawOverlay(g, scene(), focus, look, player);
   }
   dirty = { base: false, over: Boolean(player?.running) };
 }
 
-/** Turns one view into another; at once for those who prefer less motion. */
+/** Where the camera is on its way to; `null` when it rests. */
+let heading: Camera | null = null;
+
+/** Turns one view into another; at once for those who prefer less motion. A new move replaces the one before. */
 function moveTo(target: Partial<Camera>): void {
   const from = { ...camera };
-  const to = { ...camera, ...target };
+  const to = { ...(heading ?? camera), ...target };
+  heading = to;
   const begin = performance.now();
   const move = (now: number) => {
+    if (heading !== to) return;
     const t = calm.matches ? 1 : Math.max(0, Math.min(1, (now - begin) / 650));
     const k = t * t * (3 - 2 * t);
     camera = Object.fromEntries(Object.entries(to).map(([key, value]) => [key, from[key as keyof Camera] * (1 - k) + value * k])) as unknown as Camera;
     redraw();
     if (t < 1) requestAnimationFrame(move);
+    else heading = null;
   };
   requestAnimationFrame(move);
 }
@@ -205,6 +213,7 @@ function showTop(): void {
     h(
       'div',
       { class: 'end' },
+      h('button', { class: 'quiet', onclick: () => openPanel('tours') }, t.tours),
       button('dice', t.surprise, surprise),
       button('help', t.helpLabel, () => openPanel('help')),
       button('settings', t.settingsLabel, () => openPanel('settings')),
@@ -229,7 +238,7 @@ function showLegend(): void {
   if (settings.colour === 'decay') {
     items.push(h('span', {}, square(colours.stable), t.stable));
     for (const key of ['beta-minus', 'beta-plus', 'alpha', 'fission', 'proton', 'neutron'] as const) {
-      items.push(h('button', { 'aria-pressed': String(family === key), onclick: () => filterBy(family === key ? null : key) }, square(colours.family[key]), t.families[key]));
+      items.push(h('button', { 'aria-pressed': String(family === key), title: t.emits[key], onclick: () => filterBy(family === key ? null : key) }, square(colours.family[key]), t.families[key]));
     }
     if (family) items.push(h('button', { onclick: () => filterBy(null) }, t.legendAll));
   } else {
@@ -280,13 +289,21 @@ function showPlayer(): void {
   const { flow } = focusOn(selected);
   const current = player.current(flow);
   const swarming = player.atoms.length > 0;
+  const ways = chart.branches(current).filter(({ share }) => share >= LEAST);
   const text = player.isDone && swarming ? t.finished : swarming ? t.atomsLeft(player.atomsLeft) : t.playing(current.id, lifeOf(current, settings.lang));
+  // One way out is explained; of several, each is named with its share.
+  const more = swarming ? '' : ways.length === 1 ? t.emits[familyOf(ways[0]!.mode)] : ways.map(({ mode, to, share }) => `${signOf(mode)} ${formatShare(share * 100, settings.lang)} → ${to?.id ?? t.fissionTo}`).join(', ');
   if (!playerBox.children.length) {
     const button = (id: string, action: () => void) => h('button', { class: id === 'toggle' ? 'round' : 'icon', id, onclick: action });
     playerBox.append(
       button('toggle', () => {
         if (player!.isDone) return play();
         player!.running = !player!.running;
+        showPlayer();
+        redraw('over');
+      }),
+      button('back', () => {
+        player!.back();
         showPlayer();
         redraw('over');
       }),
@@ -309,10 +326,11 @@ function showPlayer(): void {
     button.title = label;
   };
   set('toggle', player.running ? 'pause' : 'play', player.running ? t.pause : player.isDone ? t.play : t.resume);
+  set('back', 'back', t.back);
   set('step', 'step', t.step);
   set('stop', 'stop', t.stop);
   const output = find('#player output');
-  if (output.textContent !== text) output.textContent = text;
+  if (output.textContent !== text + more) output.replaceChildren(text, h('small', {}, more));
   for (const line of strip.querySelectorAll<SVGElement>('path[data-to]')) line.classList.toggle('waiting', !swarming && (player.schedule.arrivals.get(chart.get(line.dataset.to!)!) ?? 0) > player.time);
   for (const node of strip.querySelectorAll<SVGElement>('a[data-id]')) {
     const nuclide = chart.get(node.dataset.id!)!;
@@ -321,7 +339,8 @@ function showPlayer(): void {
   }
 }
 
-let panel: 'settings' | 'help' | null = null;
+type PanelName = 'settings' | 'help' | 'tours';
+let panel: PanelName | null = null;
 let opener: HTMLElement | null = null;
 const panelBox = h('dialog', { class: 'panel', id: 'panel' });
 document.body.append(panelBox);
@@ -329,7 +348,7 @@ panelBox.addEventListener('close', () => {
   panel = null;
   opener?.focus();
 });
-function openPanel(which: 'settings' | 'help'): void {
+function openPanel(which: PanelName): void {
   if (panel === which) return panelBox.close();
   panel = which;
   opener = document.activeElement as HTMLElement;
@@ -343,8 +362,25 @@ function showPanel(): void {
     change(readSettings(null, '', navigator.languages));
     showPanel();
   };
-  if (panel) panelBox.replaceChildren(...(panel === 'help' ? helpPanel(texts(), close) : settingsPanel(settings, texts(), change, reset, close)));
+  if (!panel) return;
+  const contents = {
+    help: () => helpPanel(texts(), close),
+    settings: () => settingsPanel(settings, texts(), change, reset, close),
+    tours: () => toursPanel(texts(), settings.lang, (tour) => { close(); guide.start(tour); }, close),
+  };
+  panelBox.replaceChildren(...contents[panel]());
 }
+
+const guide = new Guide(find('#cards'), {
+  texts,
+  lang: () => settings.lang,
+  show(step) {
+    if (timeline.year < LAST_YEAR || timeline.isPlaying) timeline.stop();
+    change({ strip: 'chain', ...step.settings });
+    select(chart.get(step.id)!);
+    if (step.play) play();
+  },
+});
 
 const timeline = new Timeline(find('#timeline'), find('#cards'), {
   settings: () => settings,
@@ -355,6 +391,7 @@ const timeline = new Timeline(find('#timeline'), find('#cards'), {
     showPanel();
   },
   onYear: () => redraw(),
+  onPlay: () => guide.end(),
 });
 
 // ---- What visitors do ----
@@ -369,11 +406,15 @@ function change(part: Partial<Settings>): void {
   if (changed('view')) {
     hovered = null;
     // From and to the table there is nothing to turn.
-    if (before.view === 'table' || settings.view === 'table') camera = { ...START, tilt: settings.view === 'space' ? 1 : 0 };
+    away = null;
+    if (before.view === 'table' || settings.view === 'table') [heading, camera] = [null, { ...START, tilt: settings.view === 'space' ? 1 : 0 }];
     else moveTo({ ...START, tilt: settings.view === 'space' ? 1 : 0 });
   }
   if (changed('colour')) family = null;
-  if (changed('lang')) timeline.clear();
+  if (changed('lang')) {
+    timeline.clear();
+    guide.render();
+  }
   if (changed('lang') && panel) queueMicrotask(showPanel);
   showAll();
 }
@@ -397,11 +438,11 @@ function showAll(): void {
   redraw();
 }
 
-function select(nuclide: Nuclide): void {
+function select(nuclide: Nuclide, trace: 'push' | 'replace' = 'push'): void {
   stop();
   selected = nuclide;
   hovered = null;
-  if (location.hash.slice(1) !== nuclide.id) window.history.replaceState(null, '', `#${nuclide.id}`);
+  if (location.hash.slice(1) !== nuclide.id) window.history[`${trace}State`](null, '', `#${nuclide.id}`);
   document.title = `${nuclide.id} · ${texts().title}`;
   find('#status').textContent = `${nuclide.id}, ${lifeOf(nuclide, settings.lang)}`;
   basin = settings.basin ? chart.basin(selected) : null;
@@ -417,7 +458,7 @@ function play(): void {
   if (timeline.year < LAST_YEAR) timeline.stop();
   hovered = null;
   if (settings.follow && !away) {
-    away = camera;
+    away = heading ?? camera;
     moveTo(closeTo(flow.nuclides));
   }
   player = new Player(chart, selected, flow, settings.playback === 'swarm');
@@ -440,10 +481,11 @@ function stop(): void {
 function closeTo(nuclides: Nuclide[]): Partial<Camera> {
   const { clientWidth: w, clientHeight: h } = map;
   // Both scenes grow around the middle of the map.
-  const points = nuclides.map((x) => scene().centre(x)).map(([x, y]) => [(x - w / 2 - camera.x) / camera.zoom, (y - h / 2 - camera.y) / camera.zoom] as const);
+  scene().layout(w, h, { ...(heading ?? camera), zoom: 1, x: 0, y: 0 }, look);
+  const points = nuclides.map((x) => scene().centre(x)).map(([x, y]) => [x - w / 2, y - h / 2] as const);
   const [xs, ys] = [points.map(([x]) => x), points.map(([, y]) => y)];
   const [left, right, top, bottom] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
-  const largest = settings.view === 'table' ? 2.5 : (48 * camera.zoom) / scene().unit;
+  const largest = settings.view === 'table' ? 2.5 : 48 / scene().unit;
   const next = Math.max(1, Math.min(largest, (w * 0.62) / (right - left || 1), (h * 0.5) / (bottom - top || 1)));
   return next === 1 ? { zoom: 1, x: 0, y: 0 } : { zoom: next, x: (-(left + right) / 2) * next, y: (-(top + bottom) / 2) * next };
 }
@@ -456,6 +498,7 @@ function surprise(): void {
 }
 
 function zoom(factor: number, x = map.clientWidth / 2, y = map.clientHeight / 2): void {
+  heading = null;
   away = null;
   const next = Math.max(1, Math.min(24, camera.zoom * factor));
   const k = next / camera.zoom;
@@ -496,6 +539,7 @@ over.addEventListener('pointermove', (event) => {
   const [dx, dy] = [event.offsetX - drag.x, event.offsetY - drag.y];
   if (!drag.moved && Math.hypot(dx, dy) < 5) return;
   drag.moved = true;
+  heading = null;
   away = null;
   over.classList.add('dragging');
   camera =
@@ -525,7 +569,8 @@ over.addEventListener('keydown', (event) => {
   const arrow = arrows[event.key];
   if (arrow) {
     const next = scene().neighbour(selected, ...arrow);
-    if (next) select(next);
+    // Not every tile on the way is worth a step back in the browser.
+    if (next) select(next, 'replace');
   } else if (event.key === 'Enter' || event.key === ' ') play();
   else if (event.key === '+') zoom(1.4);
   else if (event.key === '-') zoom(1 / 1.4);
@@ -537,6 +582,7 @@ addEventListener('keydown', (event) => {
   if (event.key !== 'Escape') return;
   if (panelBox.open) panelBox.close();
   else if (player) stop();
+  else if (guide.isOpen) guide.end();
   else if (timeline.year < LAST_YEAR || timeline.isPlaying) timeline.stop();
 });
 addEventListener('hashchange', () => {

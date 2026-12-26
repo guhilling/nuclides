@@ -13,6 +13,7 @@ const SOLID: Record<string, string> = {
   play: 'M8 5.500v13l11-6.500z',
   pause: 'M7 5h3.500v14H7zM13.500 5H17v14h-3.500z',
   step: 'M5 5.500v13l9-6.500zM16 5.500h3v13h-3z',
+  back: 'M19 5.500v13l-9-6.500zM5 5.500h3v13H5z',
   stop: 'M6.500 6.500h11v11h-11z',
 };
 
