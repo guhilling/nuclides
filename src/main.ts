@@ -673,7 +673,7 @@ function showStripLater(): void {
 /** What the chain may have of the page's height, so that nothing scrolls: the map gives way down to 40 percent. */
 function roomForChain(): number {
   const { clientHeight } = find('main');
-  return Math.max(120, clientHeight - find('#area').offsetHeight - Math.max(220, 0.4 * clientHeight) - 60);
+  return Math.max(80, clientHeight - find('#area').offsetHeight - Math.max(220, 0.4 * clientHeight) - 60);
 }
 
 function showStrip(): void {
@@ -752,13 +752,19 @@ panelBox.addEventListener('close', () => {
   panel = null;
   opener?.focus();
 });
-const aboutBox = h('dialog', { class: 'panel about', id: 'about-box', 'aria-labelledby': 'about-title', onclick: (event: Event) => event.target === aboutBox && aboutBox.close() });
+const aboutBox = h('dialog', { class: 'panel about', id: 'about-box', 'aria-labelledby': 'about-title' });
+// A press beside the window closes it; one that begins inside, such as to select text, does not.
+aboutBox.addEventListener('pointerdown', ({ clientX: x, clientY: y }) => {
+  const { left, right, top, bottom } = aboutBox.getBoundingClientRect();
+  if (x < left || x > right || y < top || y > bottom) aboutBox.close();
+});
 document.body.append(aboutBox);
 function openAbout(): void {
   const close = () => aboutBox.close();
   const show = () => {
     change({ footer: true });
     close();
+    find('#credits button').focus({ preventScroll: true });
   };
   panelBox.close();
   aboutBox.replaceChildren(...about(texts(), close, settings.footer ? null : show));
@@ -901,6 +907,14 @@ function showAll(): void {
 }
 
 /** `isPassing`: on the way with the arrow keys, where not every tile is worth a step back in the browser. */
+/** The address may have asked for an area; after a reload it would be back. */
+function forgetArea(): void {
+  const asked = new URLSearchParams(location.search);
+  if (!asked.has('area')) return;
+  asked.delete('area');
+  window.history.replaceState(window.history.state, '', location.pathname + (asked.size ? `?${asked}` : '') + location.hash);
+}
+
 /** An isomer belongs where its nuclide does. */
 const isInArea = ({ z, n }: Nuclide) => [...members!].some((x) => x.z === z && x.n === n);
 
@@ -910,6 +924,7 @@ function select(nuclide: Nuclide, isPassing = false): void {
   // Who goes elsewhere has done with the area. A tour goes where it likes, and the arrow keys pass over what is between.
   if (area && !isPassing && !guide.isOpen && !isInArea(nuclide)) {
     area = members = null;
+    forgetArea();
     showAll();
   }
   forgetPointer();

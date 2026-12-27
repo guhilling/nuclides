@@ -29,7 +29,7 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci --ignore-scripts
-      # The same checks as for a pull request: nothing on this private repository enforces those.
+      # The same checks as for a pull request: nothing on GitHub enforces those here.
       - run: npm test
       - run: npm run check
       - run: npm run build

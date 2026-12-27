@@ -28,7 +28,7 @@ button { cursor: pointer; }
 .skip:focus { top: 0.5rem; }
 
 /* What the chosen area is about: beside the details, above the map, so that it covers nothing. */
-.area { grid-area: 1 / 2; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr) auto; gap: 1.5rem; align-items: start; padding: 0.7rem 1rem 0.7rem 1.2rem; border-bottom: 1px solid var(--line); }
+.area { grid-area: 1 / 2; max-height: 32vh; overflow-y: auto; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr) auto; gap: 1.5rem; align-items: start; padding: 0.7rem 1rem 0.7rem 1.2rem; border-bottom: 1px solid var(--line); }
 .area:empty { display: none; }
 .area h2 { font-size: 1.15rem; }
 .area p { margin: 0.25rem 0 0; font-size: 0.92rem; }
@@ -105,7 +105,8 @@ select, .search, .pick-button {
 .main { padding: 0.5rem 1.2rem; border: 0; border-radius: 99px; font-weight: 600; }
 .quiet { padding: 0.3rem 0.8rem; border: 1px solid var(--color-text-muted); border-radius: 99px; background: none; }
 
-main { flex: 1; min-height: 0; display: grid; grid-template: auto minmax(0, 1fr) auto / clamp(17rem, 19vw, 24rem) minmax(0, 1fr); }
+/* In a very low window the map keeps a little, and the rest scrolls. */
+main { flex: 1; min-height: 0; overflow: auto; display: grid; grid-template: auto minmax(8rem, 1fr) auto / clamp(17rem, 19vw, 24rem) minmax(0, 1fr); }
 
 .details { grid-area: 1 / 1 / 3 / 2; overflow: auto; padding: 1rem var(--gutter) 1.5rem; background: var(--color-surface); }
 .details .big { display: flex; align-items: baseline; gap: 0.1rem; font: 700 3rem/1 var(--heading); color: var(--color-heading); }
@@ -194,8 +195,8 @@ canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .map.table .card.element dl { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
 @keyframes appear { from { opacity: 0; transform: translateY(-0.6rem); } }
 
-/* As high as the chain, which is drawn to fit: nothing scrolls (`roomForChain`). */
-.strip { grid-column: 1 / -1; overflow: hidden; padding: 0.5rem var(--gutter); border-top: 1px solid var(--line); }
+/* As high as the chain, which is drawn to fit (`roomForChain`); only a very low window has to scroll. */
+.strip { grid-column: 1 / -1; max-height: 55vh; overflow: auto; padding: 0.5rem var(--gutter); border-top: 1px solid var(--line); }
 .strip .head { position: sticky; left: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem 1rem; }
 #now { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 0.92rem; }
 .strip h2 { font-size: 1.05rem; }
@@ -302,11 +303,11 @@ svg text { fill: var(--color-text); font: 500 13px var(--heading); }
   .area > :nth-child(2) { grid-row: 2; }
   .area .remark { white-space: normal; }
   html, body { height: auto; }
-  main { display: flex; flex-direction: column; }
+  main { display: flex; flex-direction: column; overflow: visible; }
   .map { height: 68vh; order: -1; }
   .foot, .amounts { grid-template-columns: minmax(0, 1fr); }
   .timeline { flex-wrap: wrap; }
-  .strip { overflow-x: auto; }
+  .strip, .area { max-height: none; }
   .legal { flex-direction: row; gap: 1.2rem; }
   .legend, .map.table .legend { left: 0.5rem; top: 0.5rem; width: calc(100% - 4.5rem); max-height: calc(100% - 1rem); overflow-y: auto; }
   .map.table .cards { left: 0; width: 100%; flex-direction: column; }

@@ -344,6 +344,14 @@ test('says whose site it is, in a footer that can be hidden and in a window', as
   await box.getByRole('button', { name: 'Fußzeile wieder einblenden' }).click();
   await expect(box).toBeHidden();
   await expect(credits).toBeVisible();
+  await expect(credits.locator('button').first()).toBeFocused();
+  // A press beside the window closes it, one on its edge does not.
+  await page.getByRole('button', { name: 'Über diese Seite' }).first().click();
+  const at = (await box.boundingBox())!;
+  await page.mouse.click(at.x + 5, at.y + at.height / 2);
+  await expect(box).toBeVisible();
+  await page.mouse.click(at.x - 40, at.y);
+  await expect(box).toBeHidden();
 });
 
 test('fits every chain below the map, which gives way to it', async ({ page }) => {
@@ -361,6 +369,19 @@ test('fits every chain below the map, which gives way to it', async ({ page }) =
   }
 });
 
+test('leaves the map its room beside a long text, and scrolls what a low window cuts off', async ({ page }) => {
+  await page.setViewportSize({ width: 1000, height: 700 });
+  await page.goto('/?intro=false&area=gold&lang=de');
+  await expect(page.locator('#strip svg.chain')).toBeVisible();
+  expect((await page.locator('#map').boundingBox())!.height).toBeGreaterThan(120);
+  await page.setViewportSize({ width: 1280, height: 320 });
+  await page.goto('/nerd?intro=false&lang=de#U-238');
+  await page.getByRole('button', { name: 'Mengen über die Zeit' }).click();
+  const input = page.locator('#strip input');
+  await input.scrollIntoViewIfNeeded();
+  await expect(input).toBeInViewport();
+});
+
 test('goes back to all areas once a nuclide elsewhere is chosen', async ({ page }) => {
   await page.goto('/?intro=false&area=gold&lang=de');
   const area = page.locator('#area h2');
@@ -371,6 +392,9 @@ test('goes back to all areas once a nuclide elsewhere is chosen', async ({ page 
   await page.fill('#search', 'He-4');
   await page.press('#search', 'Enter');
   await expect(area).toHaveCount(0);
+  await expect(page.locator('#areas')).toContainText('Alle Bereiche');
+  // Nor does a reload bring it back.
+  await page.reload();
   await expect(page.locator('#areas')).toContainText('Alle Bereiche');
   await expect(heading(page)).toHaveAttribute('aria-label', 'Helium-4');
 });
