@@ -33,6 +33,9 @@ button { cursor: pointer; }
 .area h2 { font-size: 1.15rem; }
 .area p { margin: 0.25rem 0 0; font-size: 0.92rem; }
 /* On one line, so that the map keeps its size while the pointer moves over it. */
+.area .route { font-size: 0.85rem; }
+.area .route .falls { color: var(--color-accent); }
+.dashed { color: var(--color-text-muted); font-size: 0.9rem; }
 .area .remark { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .chips { display: flex; flex-wrap: wrap; gap: 0.35rem; margin: 0; padding: 0; list-style: none; font-size: 0.92rem; }
 .chips a { display: block; padding: 0.1rem 0.6rem; border-radius: 99px; color: var(--color-text); background: var(--color-surface); text-decoration: none; }

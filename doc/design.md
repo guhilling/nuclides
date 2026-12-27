@@ -56,7 +56,8 @@ settings with their values; each can also be set by the address, such as `?view=
   left and right go step by step, and Esc ends it.
 - **Areas:** a selection beside the colours highlights an area, such as an element group, a decay chain, medicine or
   halo nuclei, and moves closer to it. A bar above the map says what it is about and what each notable nuclide is there
-  for. The areas are in `src/content/areas.ts`; `?area=medicine` links to one.
+  for. Where an area is about reactions, such as fusion in the Sun, `route` draws them as arrows, as the chart's own lines
+  only know decays; they give way while a decay plays, and the dashed lines are left out there. The areas are in `src/content/areas.ts`; `?area=medicine` links to one.
 - **Periodic table:** each tile, backed in blue or grey and with a rim (`CARDS` in `src/view/colours.ts`), holds
   the element's isotopes, the lightest first. Decays to the right run above, those to the left below. The neutron is no element: it
   stands beside hydrogen, into which it decays, only while it is chosen.

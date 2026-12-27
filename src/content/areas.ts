@@ -9,6 +9,9 @@ export const GROUPS = ['elements', 'chains', 'uses', 'nature', 'nerdy'] as const
 /** A nuclide worth a remark: its id, and what it is there for. */
 type Item = [id: string, de: string, en: string];
 
+/** What the decays in the data do not show: from which nuclide to which a reaction leads, or a decay along the way. */
+export type Step = [from: string, to: string, kind: 'reaction' | 'decay'];
+
 export interface Area {
   id: string;
   group: (typeof GROUPS)[number];
@@ -21,6 +24,8 @@ export interface Area {
   /** Which nuclides belong to it: those with a remark, those of a decay chain, or those for which this holds. */
   items?: Item[];
   chain?: true;
+  /** Drawn as arrows; `reaction` says what the arrows that are no decay stand for. */
+  route?: { reaction: Record<Lang, string>; steps: Step[] };
   has?: (nuclide: Nuclide, chart: Chart) => boolean;
 }
 
@@ -304,16 +309,26 @@ export const AREAS: Area[] = [
     id: 'sun',
     group: 'nature',
     title: { de: 'Kernfusion in der Sonne', en: 'Nuclear fusion in the Sun' },
-    text: { de: 'Aus vier Wasserstoffkernen wird ein Heliumkern. Fast immer geschieht das direkt, etwa bei einem Prozent über Kohlenstoff, Stickstoff und Sauerstoff.', en: 'Four hydrogen nuclei become one helium nucleus. Almost always this happens directly; for about one per cent it goes via carbon, nitrogen and oxygen.' },
+    text: { de: 'Aus vier Wasserstoffkernen wird ein Heliumkern: fast immer Schritt für Schritt über Wasserstoff-2 und Helium-3, etwa bei einem Prozent im Kreislauf über Kohlenstoff, Stickstoff und Sauerstoff.', en: 'Four hydrogen nuclei become one helium nucleus: almost always step by step via hydrogen-2 and helium-3, for about one per cent in the cycle via carbon, nitrogen and oxygen.' },
+    route: {
+      reaction: { de: 'verschmilzt, meist mit einem Proton', en: 'fuses, mostly with a proton' },
+      steps: [
+        ['H-1', 'H-2', 'reaction'], ['H-2', 'He-3', 'reaction'], ['He-3', 'He-4', 'reaction'],
+        ['He-3', 'Be-7', 'reaction'], ['Be-7', 'Li-7', 'decay'], ['Li-7', 'He-4', 'reaction'],
+        ['Be-7', 'B-8', 'reaction'], ['B-8', 'Be-8', 'decay'], ['Be-8', 'He-4', 'decay'],
+        ['C-12', 'N-13', 'reaction'], ['N-13', 'C-13', 'decay'], ['C-13', 'N-14', 'reaction'],
+        ['N-14', 'O-15', 'reaction'], ['O-15', 'N-15', 'decay'], ['N-15', 'C-12', 'reaction'],
+      ],
+    },
     article: { de: 'Nukleosynthese', en: 'Stellar nucleosynthesis' },
     start: 'He-4',
     items: [
       ['H-1', 'der Brennstoff', 'the fuel'],
       ['H-2', 'erster Schritt: aus zwei Protonen', 'first step: made from two protons'],
-      ['He-3', 'zweiter Schritt', 'second step'],
+      ['He-3', 'zweiter Schritt; zwei davon ergeben Helium-4 und zwei Protonen', 'second step; two of them make helium-4 and two protons'],
       ['He-4', 'das Ergebnis', 'the result'],
-      ['Be-7', 'auf einem Nebenweg', 'on a side path'],
-      ['Li-7', 'auf einem Nebenweg', 'on a side path'],
+      ['Be-7', 'auf einem Nebenweg, aus Helium-3 und Helium-4', 'on a side path, from helium-3 and helium-4'],
+      ['Li-7', 'auf einem Nebenweg; mit einem Proton wird es zu zwei Heliumkernen', 'on a side path; with a proton it becomes two helium nuclei'],
       ['B-8', 'selten; seine energiereichen Neutrinos lassen sich gut messen', 'rare; its energetic neutrinos are easy to measure'],
       ['Be-8', 'zerfällt sofort in zwei Heliumkerne', 'falls apart at once into two helium nuclei'],
       ['C-12', 'Anfang und Ende des Kreislaufs', 'beginning and end of the cycle'],
@@ -328,9 +343,18 @@ export const AREAS: Area[] = [
     id: 'gold',
     group: 'nature',
     title: { de: 'Wo Gold entsteht', en: 'Where gold is made' },
-    text: { de: 'Verschmelzen Neutronensterne, fangen Kerne in Sekunden sehr viele Neutronen ein. An den magischen Zahlen 50 und 82 staut sich der Weg, danach zerfällt alles in Richtung der stabilen Nuklide.', en: 'When neutron stars merge, nuclei capture a great many neutrons within seconds. The path is held up at the magic numbers 50 and 82; then everything decays towards the stable nuclides.' },
+    text: { de: 'Verschmelzen Neutronensterne, fangen Kerne in Sekunden sehr viele Neutronen ein. An den magischen Zahlen 50, 82 und 126 staut sich der Weg. Danach wird durch Betazerfälle aus Kernen der Masse 197 Gold. Die allerschwersten spalten sich, und ihre Bruchstücke fangen wieder Neutronen ein.', en: 'When neutron stars merge, nuclei capture a great many neutrons within seconds. The path is held up at the magic numbers 50, 82 and 126. Then beta decays turn nuclei of mass 197 into gold. The very heaviest split, and their fragments capture neutrons again.' },
+    route: {
+      reaction: { de: 'fängt Neutronen ein, mit Betazerfällen dazwischen (vereinfacht; der wahre Weg liegt weiter rechts, meist außerhalb der Karte)', en: 'captures neutrons, with beta decays in between (simplified; the real path lies further to the right, mostly outside the chart)' },
+      steps: [
+        ['Ni-78', 'Cu-79', 'reaction'], ['Cu-79', 'Zn-80', 'reaction'], ['Zn-80', 'Ag-129', 'reaction'],
+        ['Ag-129', 'Cd-130', 'reaction'], ['Cd-130', 'In-131', 'reaction'], ['In-131', 'W-197', 'reaction'],
+        ['W-197', 'Re-197', 'decay'], ['Re-197', 'Os-197', 'decay'], ['Os-197', 'Ir-197', 'decay'],
+        ['Ir-197', 'Pt-197', 'decay'], ['Pt-197', 'Au-197', 'decay'],
+      ],
+    },
     article: { de: 'R-Prozess', en: 'R-process' },
-    start: 'Cd-130',
+    start: 'W-197',
     items: [
       ['Ni-78', 'Stau bei 50 Neutronen', 'held up at 50 neutrons'],
       ['Cu-79', 'Stau bei 50 Neutronen', 'held up at 50 neutrons'],
@@ -338,9 +362,14 @@ export const AREAS: Area[] = [
       ['Ag-129', 'Stau bei 82 Neutronen', 'held up at 82 neutrons'],
       ['Cd-130', 'Stau bei 82 Neutronen', 'held up at 82 neutrons'],
       ['In-131', 'Stau bei 82 Neutronen', 'held up at 82 neutrons'],
-      ['Eu-153', 'Europium stammt fast nur aus diesem Vorgang', 'almost all europium comes from this process'],
-      ['Pt-195', 'Platin entsteht größtenteils so', 'most platinum is made this way'],
+      ['W-197', 'der erste Kern der Masse 197 auf der Karte; spiele seinen Zerfall ab', 'the first nucleus of mass 197 on the chart; play its decay'],
+      ['Re-197', 'auf dem Weg zu Gold', 'on the way to gold'],
+      ['Os-197', 'auf dem Weg zu Gold', 'on the way to gold'],
+      ['Ir-197', 'auf dem Weg zu Gold', 'on the way to gold'],
+      ['Pt-197', 'die letzte Station vor Gold', 'the last stop before gold'],
       ['Au-197', 'Gold entsteht größtenteils so', 'most gold is made this way'],
+      ['Eu-153', 'Europium stammt fast nur aus diesem Vorgang', 'almost all europium comes from this process'],
+      ['Pt-195', 'Platin entsteht größtenteils so, aus Kernen der Masse 195', 'most platinum is made this way, from nuclei of mass 195'],
       ['U-238', 'Uran entsteht nur so', 'uranium is made only this way'],
     ],
   },
