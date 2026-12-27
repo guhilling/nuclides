@@ -1073,7 +1073,7 @@ const release = (event: PointerEvent) => {
   over.classList.remove('dragging');
   const clicked = drag && !drag.moved && event.type === 'pointerup';
   drag = null;
-  if (!clicked || timeline.skip()) return;
+  if (!clicked || timeline.skip() || timeline.dismiss()) return;
   const nuclide = visible(scene().hit(event.offsetX, event.offsetY, isPhone.matches && event.pointerType === 'touch'));
   if (nuclide) select(nuclide);
 };

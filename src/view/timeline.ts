@@ -40,6 +40,7 @@ export class Timeline {
   #label = h('b', {});
   #count = h('span', { class: 'count' });
   #button = h('button', { class: 'round' });
+  #today = h('button', { class: 'quiet today' });
 
   constructor(root: HTMLElement, cards: HTMLElement, host: Host) {
     this.#root = root;
@@ -53,6 +54,10 @@ export class Timeline {
       this.#tell();
     });
     this.#button.addEventListener('click', () => (this.isPlaying ? this.pause() : this.play()));
+    this.#today.addEventListener('click', () => {
+      this.stop();
+      this.#button.focus({ preventScroll: true });
+    });
   }
 
   get isPlaying(): boolean {
@@ -69,6 +74,8 @@ export class Timeline {
     this.#slider.min = String(first);
     this.#slider.max = String(LAST_YEAR);
     this.#slider.setAttribute('aria-label', texts.timeLabel);
+    this.#today.textContent = texts.today;
+    this.#today.title = texts.todayTip;
     const marks = events
       .filter(({ kind, year }) => settings[kind as Kind] && year >= first)
       .map(({ kind, year }) => {
@@ -78,6 +85,7 @@ export class Timeline {
     rebuild(this.#root, [
       this.#button,
       this.#label,
+      this.#today,
       h('div', { class: 'track' }, this.#slider, s('svg', { viewBox: '0 0 1000 9', preserveAspectRatio: 'none', class: 'marks', 'aria-hidden': 'true' }, marks)),
       this.#count,
     ]);
@@ -100,6 +108,7 @@ export class Timeline {
     this.#slider.value = String(year);
     this.#slider.setAttribute('aria-valuetext', name);
     this.#label.textContent = name;
+    this.#today.classList.toggle('away', year >= LAST_YEAR);
     this.#count.textContent = texts.counted(elements, nuclides);
     this.#host.onYear(year);
   }
@@ -168,17 +177,19 @@ export class Timeline {
       return false;
     }
     this.#cards.replaceChildren(
-      ...found.map((event) =>
-        h(
+      ...found.map((event) => {
+        const card = h(
           'article',
           { class: 'card', 'data-year': event.year },
+          this.#cross(() => card.remove()),
           h('span', { class: 'kind', style: `border-left:0.6rem solid var(--palette-${MARK[event.kind as Kind]});padding-left:0.5rem` }, `${event.year} · ${texts.kinds[event.kind as Kind]}`),
           h('h2', {}, event[lang].title),
           h('p', {}, event[lang].text),
           this.#preview(event.article),
           h('small', {}, h('a', { href: event.source, target: '_blank', rel: 'noreferrer' }, new URL(event.source).hostname.endsWith('wikipedia.org') ? 'Wikipedia' : texts.eventSource)),
-        ),
-      ),
+        );
+        return card;
+      }),
     );
     return true;
   }
@@ -197,6 +208,7 @@ export class Timeline {
     const card = h(
       'article',
       { class: 'card element' },
+      this.#cross(() => this.skip() || card.remove()),
       ...(z === null
         ? [h('h2', {}, texts.known), h('p', {}, ancient.map((item) => ELEMENTS[item]!.name[lang]).join(', '))]
         : [
@@ -205,11 +217,13 @@ export class Timeline {
             h('dl', {}, elementFacts(z, texts, lang)),
             this.#preview(articleOf(z)),
           ]),
-      h('small', {}, texts.skipStop),
-      ' ',
-      h('button', { class: 'quiet', onclick: (event: Event) => { event.stopPropagation(); this.#host.change({ stops: false }); this.skip(true); } }, texts.noStops),
+      h(
+        'div',
+        { class: 'row' },
+        h('button', { class: 'quiet', onclick: () => this.skip() || this.play() }, texts.goOn),
+        h('button', { class: 'quiet', onclick: () => { this.#host.change({ stops: false }); this.skip(true); } }, texts.noStops),
+      ),
     );
-    card.addEventListener('click', (event) => !(event.target as Element).closest('.preview') && (this.isPlaying ? this.skip() : this.play()));
     this.#cards.querySelector('.element')?.remove();
     this.#cards.prepend(card);
     this.#wait(PAUSE.element);
@@ -221,6 +235,20 @@ export class Timeline {
     if (all) this.#waiting = [];
     if (!this.#waiting.length) this.#cards.querySelector('.element')!.remove();
     if (this.isPlaying) this.#wait(0);
+    return true;
+  }
+
+  /** Closes one card; the year stays. */
+  #cross(onclick: () => void): HTMLElement {
+    return h('button', { class: 'icon shut', 'aria-label': this.#host.texts().close, onclick }, icon('close'));
+  }
+
+  /** While the years rest, takes all cards away, but stays at the year. Returns whether there were any. */
+  dismiss(): boolean {
+    const cards = this.#cards.querySelectorAll('.card:not(.tour)');
+    if (this.isPlaying || !cards.length) return false;
+    this.#waiting = [];
+    cards.forEach((card) => card.remove());
     return true;
   }
 
