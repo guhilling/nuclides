@@ -13,7 +13,7 @@ function headers(): Record<string, string> {
 
 export default defineConfig({
   // The data is most of it, and every visitor needs it.
-  build: { chunkSizeWarningLimit: 900 },
+  build: { chunkSizeWarningLimit: 900, rollupOptions: { input: ['index.html', 'datenschutz.html'] } },
   preview: { headers: headers() },
   test: { include: ['src/**/*.test.ts', 'tools/**/*.test.ts'] },
 });
