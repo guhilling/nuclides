@@ -18,12 +18,12 @@ import { find as findNuclide } from './model/search.ts';
 import { isNerd, load, OPTIONS, readSettings, save, saveMode, type Settings } from './settings.ts';
 import { drawAmounts } from './view/amounts-chart.ts';
 import { ChartScene } from './view/chart-scene.ts';
-import { colourOf, inkOn, mix, partsOf, readColours, type Band, type Colours } from './view/colours.ts';
+import { drawMark, colourOf, inkOn, mix, partsOf, readColours, type Band, type Colours } from './view/colours.ts';
 import { describe } from './view/details.ts';
 import { find, h, rebuild } from './view/dom.ts';
 import { Guide } from './view/guide.ts';
 import { icon } from './view/icons.ts';
-import { drawOverlay, type Focus } from './view/overlay.ts';
+import { drawGlow, drawHint, drawOverlay, type Focus } from './view/overlay.ts';
 import { helpPanel, settingsPanel, toursPanel } from './view/panels.ts';
 import { Clicker, Player } from './view/player.ts';
 import { explainOnHover } from './view/tips.ts';
@@ -67,6 +67,8 @@ const isOpening = !area && !asked() || window.history.state === 'opening';
 const hasIntro = isOpening && settings.intro && !calm.matches;
 let selected = (isOpening ? undefined : asked()) ?? (area && chart.get(area.start)) ?? chart.get(hasIntro ? SERIES[Math.floor(Math.random() * SERIES.length)]! : 'U-238')!;
 let hovered: Nuclide | null = null;
+/** The nuclide the pointer has rested on. */
+let settled: Nuclide | null = null;
 let family: Family | null = null;
 let player: Player | null = null;
 /** The series played at the start gives the map back by itself. */
@@ -82,7 +84,7 @@ let basin: Set<Nuclide> | null = null;
 
 const texts = () => TEXTS[settings.lang];
 const scene = (): Scene => (settings.view === 'table' ? tableScene : flatScene);
-const focused = () => (player ? selected : (hovered ?? selected));
+const focused = () => (player ? selected : (settled ?? selected));
 
 /** The finest ways are left out of the drawing; the list of decays names them all. */
 const LEAST = 1e-3;
@@ -182,6 +184,8 @@ function context(canvas: HTMLCanvasElement): CanvasRenderingContext2D {
   return g;
 }
 
+const isPresent = () => timeline.year === LAST_YEAR;
+
 function tick(now: number): void {
   frame = 0;
   // A frame can carry a time from just before the player was started.
@@ -199,7 +203,9 @@ function tick(now: number): void {
   tableScene.hasNeutron = selected.z === 0;
   if (dirty.base) {
     scene().layout(map.clientWidth, map.clientHeight, camera, look);
-    scene().draw(context(base), look);
+    const g = context(base);
+    if (isPresent()) drawGlow(g, scene(), selected, look);
+    scene().draw(g, look);
   }
   if (dirty.over) {
     const g = context(over);
@@ -208,9 +214,12 @@ function tick(now: number): void {
     if (settings.view === 'table' && !tableScene.hasNeutron) focus = { ...focus, origins: focus.origins.filter(({ from }) => from.z > 0) };
     if (settings.view === 'table' && timeline.year === LAST_YEAR) {
       for (const z of new Set([focus.nuclide, ...focus.flow.nuclides].map((x) => x.z))) tableScene.outline(g, z, look.colours.accent, 3.5);
+      if (selected.z || tableScene.hasNeutron) tableScene.outline(g, selected.z, look.colours.chosen, 4);
     }
+    if (isPresent()) drawMark(g, look.colours, scene().corners(selected), scene().unit, look.colours.chosen);
     // While the past is shown, the last choice would only be in the way.
-    if (hovered || timeline.year === LAST_YEAR) drawOverlay(g, scene(), focus, look, player);
+    if (settled || isPresent()) drawOverlay(g, scene(), focus, look, player, selected);
+    if (hovered && hovered !== focus.nuclide) drawHint(g, scene(), hovered, look);
   }
   dirty = { base: false, over: Boolean(player?.running) };
 }
@@ -260,7 +269,6 @@ function showTop(): void {
   rebuild(find('#top'), [
     h('span', { class: 'name', 'aria-hidden': 'true' }, t.title),
     choice('view', t.viewLabel, t.views),
-    ...(nerd ? [h('div', { class: 'pick' }, h('span', { 'aria-hidden': 'true' }, t.colourLabel), picker({ id: 'colour', label: t.colourLabel, tip: t.tips.colour, value: settings.colour, groups: [{ options: OPTIONS.colour.map((value) => [value, t.colours[value]]) }], onpick: (value) => change({ colour: value as Settings['colour'] }) }))] : []),
     picker({
       id: 'areas',
       label: t.areaLabel,
@@ -273,15 +281,16 @@ function showTop(): void {
       onpick: explore,
     }),
     search,
+    // What only the nerd mode has stands on the inside, so that nothing else moves.
+    ...(nerd ? [h('div', { class: 'pick' }, h('span', { 'aria-hidden': 'true' }, t.colourLabel), picker({ id: 'colour', label: t.colourLabel, tip: t.tips.colour, value: settings.colour, groups: [{ options: OPTIONS.colour.map((value) => [value, t.colours[value]]) }], onpick: (value) => change({ colour: value as Settings['colour'] }) }))] : []),
     h('datalist', { id: 'names' }, names[settings.lang].slice(1).map((name) => h('option', { value: name }))),
     h(
       'div',
       { class: 'end' },
+      nerd && button('settings', t.settingsLabel, () => openPanel('settings'), t.tips.settings),
       h('button', { class: 'quiet', ...told(t.tips.tours), onclick: () => openPanel('tours') }, t.tours),
-      button('dice', t.surprise, surprise, t.tips.surprise),
       h('button', { class: 'quiet', id: 'nerd', 'aria-pressed': String(nerd), ...told(nerd ? t.tips.nerdOff : t.tips.nerd), onclick: () => setMode(!nerd) }, t.nerdMode),
       button('help', t.helpLabel, () => openPanel('help'), t.tips.help),
-      nerd && button('settings', t.settingsLabel, () => openPanel('settings'), t.tips.settings),
       h('button', { class: 'quiet', lang: settings.lang === 'de' ? 'en' : 'de', ...told(t.tips.language), onclick: () => change({ lang: settings.lang === 'de' ? 'en' : 'de' }) }, t.otherLang),
     ),
   ]);
@@ -367,51 +376,47 @@ function explore(id: string): void {
 }
 
 /**
- * The article of the chosen element stands in the panel. Once the pointer rests on another nuclide, that one's article
- * takes over at the lower right of the map, and the panel has none until the next choice. It comes and goes with a
- * delay, so that nothing flickers on the way across the map or over to the panel.
+ * What the pointer is on gets its name at once. The panel, the chain and the article follow only once the pointer has
+ * rested there, and go back as slowly, so that nothing flickers while someone looks for a nuclide.
+ *
+ * The article of the chosen element stands in the panel until the pointer rests on another nuclide. Then that one's
+ * stands at the lower right of the map, and the panel has none until the next choice.
  */
-const APPEAR = 350;
-const LINGER = 1500;
+const REST = 1000;
 let isPinned = true;
-let glanced: Nuclide | null = null;
-let glancing = 0;
+let resting = 0;
 const glance = find('#glance');
 let pointer = { x: 0, y: 0 };
 
-/** Which article the pointer asks for: at once if one is there already, otherwise after a rest. */
-function glanceAt(nuclide: Nuclide | null): void {
-  if (isPinned && nuclide === selected) nuclide = null;
-  if (nuclide && glanced) {
-    clearTimeout(glancing);
-    glancing = 0;
-    glanced = nuclide;
-  } else if (nuclide) {
-    glancing ||= window.setTimeout(() => {
-      glancing = 0;
-      if (!hovered || !settings.previews) return;
-      glanced = hovered;
-      isPinned = false;
-      showDetails();
-    }, APPEAR);
-  } else {
-    clearTimeout(glancing);
-    glancing = glanced ? window.setTimeout(endGlance, LINGER) : 0;
-  }
+function hover(nuclide: Nuclide | null): void {
+  over.classList.toggle('over-nuclide', nuclide !== null);
+  if (nuclide === hovered || player) return;
+  hovered = nuclide;
+  clearTimeout(resting);
+  resting = window.setTimeout(settle, REST);
+  redraw('over');
 }
 
-function endGlance(): void {
-  clearTimeout(glancing);
-  glancing = 0;
-  glanced = null;
-  showGlance();
+function settle(): void {
+  if (hovered === settled) return;
+  settled = hovered;
+  if (settled && settled !== selected && settings.previews) isPinned = false;
+  showDetails();
+  redraw('over');
+}
+
+/** After a choice, only that counts. */
+function forgetPointer(): void {
+  clearTimeout(resting);
+  hovered = settled = null;
+  isPinned = true;
 }
 
 function showGlance(): void {
   const isNew = glance.hidden;
-  glance.hidden = !glanced || !settings.previews;
-  if (!glanced || glance.hidden) return;
-  const article = articleOf(glanced.z);
+  glance.hidden = !settled || isPinned || Boolean(player) || !settings.previews;
+  if (!settled || glance.hidden) return;
+  const article = articleOf(settled.z);
   if (glance.dataset.article !== article + settings.lang) {
     glance.dataset.article = article + settings.lang;
     glance.replaceChildren(preview(article, texts(), settings.lang, { caption: false }));
@@ -562,9 +567,7 @@ function change(part: Partial<Settings>, keep = true): void {
   if (changed('playback')) stop();
   if (changed('history')) history = new History(chart.ground, elementYears, settings.history);
   if (changed('view')) {
-    hovered = null;
-    isPinned = true;
-    endGlance();
+    forgetPointer();
     // From and to the table there is nothing to turn.
     away = null;
     if (before.view === 'table' || settings.view === 'table') [heading, camera] = [null, { ...START, tilt: settings.view === 'space' ? 1 : 0 }];
@@ -617,9 +620,7 @@ function showAll(): void {
 function select(nuclide: Nuclide, trace: 'push' | 'replace' = 'push'): void {
   stop();
   selected = nuclide;
-  hovered = null;
-  isPinned = true;
-  endGlance();
+  forgetPointer();
   if (location.hash.slice(1) !== nuclide.id) window.history[`${trace}State`](null, '', `#${nuclide.id}`);
   document.title = `${nuclide.id} · ${texts().title}`;
   find('#status').textContent = `${nuclide.id}, ${lifeOf(nuclide, settings.lang)}`;
@@ -658,9 +659,7 @@ function play(): void {
   const { flow } = focusOn(selected);
   if (!flow.edges.length) return;
   if (timeline.year < LAST_YEAR) timeline.stop();
-  hovered = null;
-  isPinned = true;
-  endGlance();
+  forgetPointer();
   if (settings.follow && !away) {
     away = heading ?? camera;
     moveTo(closeTo(flow.nuclides));
@@ -695,13 +694,6 @@ function closeTo(nuclides: Nuclide[]): Partial<Camera> {
   return next === 1 ? { zoom: 1, x: 0, y: 0 } : { zoom: next, x: (-(left + right) / 2) * next, y: (-(top + bottom) / 2) * next };
 }
 
-function surprise(): void {
-  // Something to see: known, and with a few steps to go.
-  const good = chart.ground.filter((x) => x.year && focusOn(x).flow.edges.length > 3);
-  select(good[Math.floor(Math.random() * good.length)]!);
-  play();
-}
-
 function zoom(factor: number, x = map.clientWidth / 2, y = map.clientHeight / 2): void {
   heading = null;
   away = null;
@@ -710,15 +702,6 @@ function zoom(factor: number, x = map.clientWidth / 2, y = map.clientHeight / 2)
   const [dx, dy] = [x - map.clientWidth / 2, y - map.clientHeight / 2];
   camera = next === 1 ? { ...camera, zoom: 1, x: 0, y: 0 } : { ...camera, zoom: next, x: dx - (dx - camera.x) * k, y: dy - (dy - camera.y) * k };
   redraw();
-}
-
-function hover(nuclide: Nuclide | null): void {
-  over.classList.toggle('over-nuclide', nuclide !== null);
-  if (nuclide === hovered || player) return;
-  hovered = nuclide;
-  glanceAt(nuclide);
-  showDetails();
-  redraw('over');
 }
 
 const visible = (nuclide: Nuclide | null) => (nuclide && look.opacity(nuclide) > FAINT ? nuclide : null);
@@ -774,7 +757,7 @@ over.addEventListener('pointerup', release);
 over.addEventListener('pointercancel', release);
 over.addEventListener('pointerleave', () => hover(null));
 // What was under the pointer may have moved away.
-for (const type of ['pointerdown', 'wheel']) over.addEventListener(type, () => glanceAt(null), { passive: true });
+for (const type of ['pointerdown', 'wheel']) over.addEventListener(type, () => hover(null), { passive: true });
 over.addEventListener('wheel', (event) => {
   event.preventDefault();
   zoom(Math.exp(-event.deltaY * 0.0016), event.offsetX, event.offsetY);

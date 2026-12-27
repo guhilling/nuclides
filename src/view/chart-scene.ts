@@ -260,6 +260,14 @@ export class ChartScene implements Scene {
     g.globalAlpha = 1;
   }
 
+  corners({ z, n }: Nuclide): Point[] {
+    return this.#polygons.get(this.#chart.at(z, n)[0]!) ?? [];
+  }
+
+  glow(nuclide: Nuclide): { at: Point; size: number } {
+    return { at: this.centre(nuclide), size: Math.max(45, this.unit * 2.5) };
+  }
+
   centre({ n, z, level }: Nuclide): Point {
     const ground = this.#chart.at(z, n)[0]!;
     // An isomer sits in the corner of its ground state's tile.

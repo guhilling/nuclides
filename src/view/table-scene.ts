@@ -155,8 +155,8 @@ export class TableScene implements Scene {
       }
     }
     g.globalAlpha = 1;
-    for (const [isotope, [cx, cy, cw, ch]] of this.#cells) {
-      if (look.isMarked(isotope)) drawMark(g, colours, [[cx, cy], [cx + cw, cy], [cx + cw, cy + ch], [cx, cy + ch]], cw);
+    for (const [isotope, [, , cw]] of this.#cells) {
+      if (look.isMarked(isotope)) drawMark(g, colours, this.corners(isotope), cw);
     }
   }
 
@@ -168,6 +168,16 @@ export class TableScene implements Scene {
     g.beginPath();
     g.roundRect(x, y, w, h, w * 0.07);
     g.stroke();
+  }
+
+  corners({ z, n }: Nuclide): Point[] {
+    const [x, y, w, h] = this.#cells.get(this.#chart.at(z, n)[0]!)!;
+    return [[x, y], [x + w, y], [x + w, y + h], [x, y + h]];
+  }
+
+  glow({ z }: Nuclide): { at: Point; size: number } {
+    const [x, y, w, h] = this.#tiles.get(z)!;
+    return { at: [x + w / 2, y + h / 2], size: w * 1.5 };
   }
 
   centre({ n, z, level }: Nuclide): Point {

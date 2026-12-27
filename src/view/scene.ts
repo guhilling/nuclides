@@ -47,6 +47,10 @@ export interface Scene {
   layout(width: number, height: number, camera: Camera, look: Look): void;
   draw(g: CanvasRenderingContext2D, look: Look): void;
   centre(nuclide: Nuclide): Point;
+  /** Around its tile. */
+  corners(nuclide: Nuclide): Point[];
+  /** The middle and the size of what a glow around it should show behind. */
+  glow(nuclide: Nuclide): { at: Point; size: number };
   /** The size of a tile in pixels. */
   readonly unit: number;
   /** How far lines between nuclides curve, as a part of their length. */

@@ -44,6 +44,8 @@ export interface Colours {
   halo: string;
   stable: string;
   unknown: string;
+  /** Around the nuclide that was chosen; nothing else has it. */
+  chosen: string;
   /** For what is not discovered yet. */
   dim: string;
   family: Record<Family, string>;
@@ -73,6 +75,7 @@ export function readColours({ tiles, cards }: Settings, stage: boolean): Colours
     halo: step(dark ? 'black' : 'white'),
     stable: step(dark ? 'white' : 'black'),
     unknown: step(dark ? 'grey-soft' : 'grey'),
+    chosen: step(dark ? 'orange-soft' : 'logo-dot-dark'),
     dim: step(dark ? 'charcoal' : 'grey-light'),
     family,
     ramp: RAMP.map(step),
@@ -181,8 +184,8 @@ function bandsOf(nuclide: Nuclide, chart: Chart, colours: Colours): Band[] | nul
   return large.map(([family, share]) => [colours.family[family], share / sum]);
 }
 
-/** The rim of a chosen nuclide: bright, and dark around it, to show on any neighbour. Inside, the tile keeps its colour. */
-export function drawMark(g: CanvasRenderingContext2D, colours: Colours, corners: readonly (readonly [number, number])[], size: number): void {
+/** A rim around a tile: bright, and dark around it, to show on any neighbour. Inside, the tile keeps its colour. */
+export function drawMark(g: CanvasRenderingContext2D, colours: Colours, corners: readonly (readonly [number, number])[], size: number, rim = colours.text): void {
   const width = Math.max(1.3, Math.min(3, size * 0.16));
   const tile = new Path2D();
   for (const [x, y] of corners) tile.lineTo(x, y);
@@ -192,7 +195,7 @@ export function drawMark(g: CanvasRenderingContext2D, colours: Colours, corners:
   g.save();
   g.clip(outside, 'evenodd');
   g.lineJoin = 'round';
-  for (const [colour, reach] of [[colours.background, 2], [colours.text, 1]] as const) {
+  for (const [colour, reach] of [[colours.background, 2], [rim, 1]] as const) {
     g.strokeStyle = colour;
     g.lineWidth = 2 * width * reach;
     g.stroke(tile);

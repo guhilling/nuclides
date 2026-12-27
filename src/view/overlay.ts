@@ -4,7 +4,7 @@ import { lifeOf } from '../model/format.ts';
 import type { Nuclide } from '../model/nuclide.ts';
 import { dwell, TRAVEL } from '../model/playback.ts';
 import { lifeScale } from '../model/scale.ts';
-import { mix } from './colours.ts';
+import { drawMark, mix } from './colours.ts';
 import type { Player } from './player.ts';
 import { FONT, type Look, type Point, type Scene } from './scene.ts';
 
@@ -51,8 +51,23 @@ export interface Focus {
   origins: Origin[];
 }
 
+/** A glow behind the tiles, so that it covers none of the neighbours: it shines through the gaps and over the background. */
+export function drawGlow(g: CanvasRenderingContext2D, scene: Scene, nuclide: Nuclide, { colours }: Look): void {
+  const { at: [x, y], size } = scene.glow(nuclide);
+  const light = g.createRadialGradient(x, y, 0, x, y, size);
+  for (const [stop, strength] of [[0, 'ff'], [0.45, 'cc'], [1, '00']] as const) light.addColorStop(stop, colours.chosen + strength);
+  g.fillStyle = light;
+  g.fillRect(x - size, y - size, 2 * size, 2 * size);
+}
+
+/** Says at once what the pointer is on; everything else waits until it rests. */
+export function drawHint(g: CanvasRenderingContext2D, scene: Scene, nuclide: Nuclide, look: Look): void {
+  drawMark(g, look.colours, scene.corners(nuclide), scene.unit);
+  drawLabels(g, scene, [{ nuclide, text: nuclide.id, strong: true }], look);
+}
+
 /** Draws the glowing decay chain over a scene, at rest or while it plays. */
-export function drawOverlay(g: CanvasRenderingContext2D, scene: Scene, focus: Focus | null, look: Look, player: Player | null): void {
+export function drawOverlay(g: CanvasRenderingContext2D, scene: Scene, focus: Focus | null, look: Look, player: Player | null, selected: Nuclide): void {
   if (!focus) return;
   const { colours, settings } = look;
   const { nuclide, flow, origins } = focus;
@@ -123,7 +138,8 @@ export function drawOverlay(g: CanvasRenderingContext2D, scene: Scene, focus: Fo
     }
   }
 
-  for (const x of flow.nuclides) {
+  // The first one last: an isomer lies almost on its ground state.
+  for (const x of [...flow.nuclides].reverse()) {
     const arrival = player?.schedule.arrivals.get(x) ?? 0;
     if (flowing && time < arrival) continue;
     const share = flow.reached.get(x)!;
@@ -132,7 +148,7 @@ export function drawOverlay(g: CanvasRenderingContext2D, scene: Scene, focus: Fo
     const [cx, cy] = scene.centre(x);
     g.beginPath();
     g.arc(cx, cy, size, 0, 7);
-    g.fillStyle = first ? colours.accent : colours.halo;
+    g.fillStyle = x === selected ? colours.chosen : first ? colours.accent : colours.halo;
     g.fill();
     g.strokeStyle = first ? colours.halo : colours.accent;
     g.lineWidth = share > 0.3 ? 2 : 1;

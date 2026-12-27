@@ -59,8 +59,11 @@ for (const view of ['flat', 'space', 'table']) {
     const box = (await page.locator('#over').boundingBox())!;
     // Somewhere on the way across the middle there is another nuclide.
     let found = '';
-    for (let x = 0.2; x < 0.8 && (!found || found === '226Ra'); x += 0.02) {
+    for (let x = 0.4; x < 0.8 && (!found || found === '226Ra'); x += 0.03) {
       await page.mouse.move(box.x + box.width * x, box.y + box.height * 0.5);
+      // Only a rest counts.
+      await expect(heading(page)).toHaveText('226Ra');
+      await page.waitForTimeout(1100);
       found = (await heading(page).textContent())!;
     }
     expect(found).not.toBe('226Ra');
@@ -136,7 +139,10 @@ test('previews Wikipedia with picture, author and licence, and asks nobody else 
   await expect(preview).toContainText('leuchtet in einer Gasentladungsröhre');
   const box = (await page.locator('#over').boundingBox())!;
   const glance = page.locator('#glance');
-  for (let x = 0.3; x < 0.7 && !(await glance.isVisible()); x += 0.02) await page.mouse.move(box.x + box.width * x, box.y + box.height * 0.5);
+  for (let x = 0.4; x < 0.7 && !(await glance.isVisible()); x += 0.03) {
+    await page.mouse.move(box.x + box.width * x, box.y + box.height * 0.5);
+    await page.waitForTimeout(1100);
+  }
   await expect(glance).toContainText('Wikipedia: ');
   await expect(glance.locator('figcaption')).toContainText('Bild: ');
   await expect(glance.locator('figcaption span')).toHaveCount(0);
