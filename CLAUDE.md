@@ -7,7 +7,8 @@ particular here, and wins where the two differ.
 ## About
 
 An interactive chart of nuclides for **nuclides.hilling.it**: a static site for curious people, schools and students, in
-German and English. No server, no tracking. The repository is in English and private; the licence is not decided (#18).
+German and English. No server, no tracking. The repository is in English and private; the licence is
+Apache-2.0, and `NOTICE` lists what keeps other terms.
 
 ## Rules
 
