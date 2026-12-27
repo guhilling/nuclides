@@ -389,7 +389,7 @@ function glanceAt(nuclide: Nuclide | null): void {
   } else if (nuclide) {
     glancing ||= window.setTimeout(() => {
       glancing = 0;
-      if (!hovered) return;
+      if (!hovered || !settings.previews) return;
       glanced = hovered;
       isPinned = false;
       showDetails();
@@ -563,6 +563,7 @@ function change(part: Partial<Settings>, keep = true): void {
   if (changed('history')) history = new History(chart.ground, elementYears, settings.history);
   if (changed('view')) {
     hovered = null;
+    isPinned = true;
     endGlance();
     // From and to the table there is nothing to turn.
     away = null;
@@ -658,6 +659,7 @@ function play(): void {
   if (!flow.edges.length) return;
   if (timeline.year < LAST_YEAR) timeline.stop();
   hovered = null;
+  isPinned = true;
   endGlance();
   if (settings.follow && !away) {
     away = heading ?? camera;
@@ -771,6 +773,8 @@ const release = (event: PointerEvent) => {
 over.addEventListener('pointerup', release);
 over.addEventListener('pointercancel', release);
 over.addEventListener('pointerleave', () => hover(null));
+// What was under the pointer may have moved away.
+for (const type of ['pointerdown', 'wheel']) over.addEventListener(type, () => glanceAt(null), { passive: true });
 over.addEventListener('wheel', (event) => {
   event.preventDefault();
   zoom(Math.exp(-event.deltaY * 0.0016), event.offsetX, event.offsetY);

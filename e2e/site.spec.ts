@@ -393,13 +393,19 @@ for (const lang of ['de', 'en']) {
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto(`/nerd?intro=false&lang=${lang}`);
     await page.evaluate(() => document.fonts.ready);
-    expect(await page.locator('#top').evaluate((top) => top.offsetHeight)).toBeLessThan(80);
+    expect(await page.locator('#top').evaluate((top) => top.getBoundingClientRect().height)).toBeLessThan(80);
   });
 }
 
 test('explains the buttons at the top after a rest', async ({ page }) => {
   await page.goto('/?intro=false');
   const tip = page.locator('.tip');
+  await page.focus('#search');
+  await page.keyboard.press('Shift+Tab');
+  await expect(tip).toHaveText(/Medizin/);
+  await page.keyboard.press('Enter');
+  await expect(tip).toBeHidden();
+  await page.keyboard.press('Escape');
   await page.hover('#nerd');
   await expect(tip).toBeHidden();
   await expect(tip).toHaveText(/Bindungsenergie/);

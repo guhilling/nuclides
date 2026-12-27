@@ -11,6 +11,8 @@ export function explainOnHover(): void {
   document.body.append(tip);
   let timer = 0;
   let owner: HTMLElement | null = null;
+  // A tapped text field counts as `:focus-visible` too.
+  let byKeyboard = false;
   const hide = () => {
     clearTimeout(timer);
     owner = null;
@@ -18,7 +20,7 @@ export function explainOnHover(): void {
   };
   const show = () => {
     // The header may have been drawn anew in the meantime.
-    if (!owner?.isConnected || owner.getAttribute('aria-expanded') === 'true') return;
+    if (!owner?.isConnected || document.querySelector('.menu:popover-open')) return;
     tip.textContent = owner.dataset.tip!;
     tip.showPopover();
     const box = owner.getBoundingClientRect();
@@ -35,9 +37,10 @@ export function explainOnHover(): void {
   };
   document.addEventListener('pointerover', (event) => event.pointerType === 'mouse' && enter(event.target));
   document.documentElement.addEventListener('pointerleave', hide);
-  document.addEventListener('focusin', (event) => (event.target as Element).matches(':focus-visible') && enter(event.target));
+  document.addEventListener('focusin', (event) => byKeyboard && enter(event.target));
   document.addEventListener('focusout', hide);
   for (const type of ['pointerdown', 'keydown', 'wheel']) document.addEventListener(type, () => {
+    byKeyboard = type === 'keydown';
     // Stays away until the pointer comes back.
     clearTimeout(timer);
     if (tip.matches(':popover-open')) tip.hidePopover();
