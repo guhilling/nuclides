@@ -112,18 +112,61 @@ test('tells the history: stops at an element, goes on by a click, and can do wit
     }, year);
   await at(1885);
   await expect(page.locator('#timeline b')).toHaveText('1885');
-  await page.click('#timeline button');
+  await page.locator('#timeline').getByRole('button', { name: 'Entdeckungsgeschichte abspielen' }).click();
   await expect(page.locator('.card.element h2')).toContainText('Fluor');
   await expect(page.locator('.card.element')).toContainText('Henri Moissan');
-  await page.locator('.card.element h2').click();
+  await page.locator('.card.element').getByRole('button', { name: 'Weiter' }).click();
   await expect(page.locator('.card.element h2')).toContainText('Germanium');
-  await page.locator('.card.element button').click();
+  await page.locator('.card.element').getByRole('button', { name: 'Nicht mehr anhalten' }).click();
   await expect(page.locator('.card.element')).toHaveCount(0);
   await expect(page.locator('#timeline b')).toHaveText('1896', { timeout: 10_000 });
   await expect(page.locator('.card')).toContainText('Radioaktivität');
   await expect(page.locator('.card.element')).toHaveCount(0);
   await page.keyboard.press('Escape');
   await expect(page.locator('#timeline b')).toHaveText('2020');
+});
+
+test('closes the cards of the timeline without a keyboard, and leads back to today', async ({ page }) => {
+  await page.goto('/?intro=false&lang=de');
+  const bar = page.locator('#timeline');
+  const year = bar.locator('b');
+  const today = bar.getByRole('button', { name: 'Heute' });
+  const cards = page.locator('#cards .card');
+  const cross = (card: ReturnType<Page['locator']>) => card.getByRole('button', { name: 'Schließen' });
+  const pauseAtHydrogen = async () => {
+    await bar.locator('input').fill('1765');
+    await bar.getByRole('button', { name: 'Entdeckungsgeschichte abspielen' }).click();
+    await expect(page.locator('.card.element h2')).toContainText('Wasserstoff');
+    await bar.getByRole('button', { name: 'Entdeckungsgeschichte anhalten' }).click();
+    await expect(cards).toHaveCount(2);
+  };
+  await expect(today).toBeHidden();
+  // Each by its own cross; pressing the text does nothing.
+  await pauseAtHydrogen();
+  await page.locator('.card.element h2').click();
+  await expect(cards).toHaveCount(2);
+  await cross(page.locator('.card.element')).click();
+  await expect(cards).toHaveCount(1);
+  await cross(cards).click();
+  await expect(cards).toHaveCount(0);
+  await expect(year).toHaveText('1766');
+  // All by a press on the map, which chooses nothing yet.
+  await pauseAtHydrogen();
+  const chosen = await heading(page).getAttribute('aria-label');
+  const map = (await page.locator('#over').boundingBox())!;
+  await page.mouse.click(map.x + map.width * 0.8, map.y + map.height * 0.5);
+  await expect(cards).toHaveCount(0);
+  await expect(year).toHaveText('1766');
+  await expect(heading(page)).toHaveAttribute('aria-label', chosen!);
+  await today.click();
+  await expect(year).toHaveText('2020');
+  await expect(today).toBeHidden();
+  // While the years pass, the cross goes on.
+  await bar.locator('input').fill('1765');
+  await bar.getByRole('button', { name: 'Entdeckungsgeschichte abspielen' }).click();
+  await cross(page.locator('.card.element')).click();
+  await expect(year).not.toHaveText('1766');
+  await expect(bar.getByRole('button', { name: 'Entdeckungsgeschichte anhalten' })).toBeVisible();
 });
 
 test('previews Wikipedia with picture, author and licence, and asks nobody else for it', async ({ page }) => {

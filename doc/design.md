@@ -25,7 +25,8 @@ settings with their values; each can also be set by the address, such as `?view=
   lives, on a logarithmic scale between the shortest and the longest half-life of the chain, so that the quicker of two
   branches is quicker; *swarm* lets 100 atoms decay by chance.
 - **Timeline:** stable nuclides, and those as old as the Earth such as uranium-238, come up *with their element* (from 1650) or *in the year they were told apart* (from
-  1896). It stops at each element that has stable nuclides, 80 in all, until a click or six seconds have passed.
+  1896). It stops at each element that has stable nuclides, 80 in all, until *Continue* is pressed or six seconds have passed. Every card has a
+  cross; while the years rest, a press on the map takes all cards away. Both keep the year; *Today* beside it shows everything again.
 - **Tours:** short stories (`src/content/tours.ts`). Each stop selects a nuclide and can change settings and play the
   decay. Its last stop names the sources; numbers without one come from the chart's own data.
 - **Wikipedia:** the panel shows a picture and the first sentences of the element's article. Once the
