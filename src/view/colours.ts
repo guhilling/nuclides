@@ -35,6 +35,8 @@ export interface Colours {
   dark: boolean;
   background: string;
   surface: string;
+  /** Behind an element's isotopes in the periodic table, and around them. */
+  card: { fill: string; rim: string };
   text: string;
   muted: string;
   accent: string;
@@ -46,7 +48,13 @@ export interface Colours {
   ramp: string[];
 }
 
-export function readColours({ tiles }: Settings, stage: boolean): Colours {
+/** Steps of the palette; each rim has at least three times the contrast to the page (colours.test.ts). */
+export const CARDS: Record<Settings['cards'], Record<'light' | 'dark', [fill: string, rim: string]>> = {
+  blue: { light: ['blue-tint', 'blue-strong'], dark: ['blue-deep', 'blue-soft'] },
+  grey: { light: ['light-grey', 'grey'], dark: ['charcoal', 'grey-soft'] },
+};
+
+export function readColours({ tiles, cards }: Settings, stage: boolean): Colours {
   const style = getComputedStyle(document.documentElement);
   const role = (name: string) => style.getPropertyValue(`--color-${name}`).trim();
   const step = (name: string) => style.getPropertyValue(`--palette-${name}`).trim();
@@ -55,6 +63,7 @@ export function readColours({ tiles }: Settings, stage: boolean): Colours {
   return {
     dark,
     background: stage ? step('black') : role('background'),
+    card: { fill: step(CARDS[cards][dark ? 'dark' : 'light'][0]), rim: step(CARDS[cards][dark ? 'dark' : 'light'][1]) },
     surface: stage ? step('charcoal') : role('surface'),
     text: stage ? step('light-grey') : role('text'),
     muted: stage ? step('mid-grey') : role('text-muted'),

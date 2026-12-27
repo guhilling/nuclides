@@ -49,16 +49,14 @@ done). All commands run from the repository root.
    deployment/aws-tofu/tofu.sh bootstrap apply
    ```
 
-3. **Add the maintainer profile** to `~/.aws/config`. `<account>` is the 12-digit account ID;
-   `mfa_serial` and `source_profile` are the same as in hilling-it-website's profile:
+3. **Add the maintainer profile** to `~/.aws/config`; everything but the role is the same as in
+   hilling-it-website's profile:
 
-   ```ini
-   [profile nuclides-maintainer]
-   role_arn         = arn:aws:iam::<account>:role/nuclides-maintainer
-   source_profile   = hilling-it
-   mfa_serial       = arn:aws:iam::<account>:mfa/gunnar
-   duration_seconds = 43200
-   region           = eu-central-1
+   ```sh
+   aws configure set role_arn "$(deployment/aws-tofu/tofu.sh bootstrap output -raw maintainer_role_arn)" --profile nuclides-maintainer
+   for key in source_profile mfa_serial duration_seconds region; do
+     aws configure set $key "$(aws configure get $key --profile hilling-it-maintainer)" --profile nuclides-maintainer
+   done
    ```
 
 4. **Apply `site/`**:

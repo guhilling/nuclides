@@ -20,7 +20,7 @@ const coloursOf = (page: Page, canvas: string) =>
   });
 
 test('finds a nuclide, and its address leads back to it', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/?intro=false');
   await page.fill('#search', 'Blei-214');
   await page.press('#search', 'Enter');
   await expect(heading(page)).toHaveText('214Pb');
@@ -76,7 +76,7 @@ for (const view of ['flat', 'space', 'table']) {
 }
 
 test('works by keyboard', async ({ page }) => {
-  await page.goto('/#C-14');
+  await page.goto('/?view=flat#C-14');
   await page.focus('#over');
   await page.keyboard.press('ArrowLeft');
   await expect(heading(page)).toHaveText('13C');
@@ -92,7 +92,7 @@ test('plays a swarm of 100 atoms to the end', async ({ page }) => {
 });
 
 test('tells the history: stops at an element, goes on by a click, and can do without', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/?intro=false');
   const at = (year: number) =>
     page.locator('#timeline input').evaluate((input: HTMLInputElement, value) => {
       input.value = String(value);
@@ -152,8 +152,31 @@ test('previews Wikipedia with picture, author and licence, and asks nobody else 
   expect(elsewhere).toEqual([]);
 });
 
-test('every setting can be changed, is kept, and can be reset', async ({ page }) => {
+test('opens dark, with the periodic table and one of the long decay series', async ({ page }) => {
+  await page.goto('/?pace=2');
+  await expect(page.locator('html')).toHaveAttribute('data-scheme', 'dark');
+  await expect(page.locator('#top [data-value="table"]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(heading(page)).toHaveText(/^(238U|235U|232Th|237Np)$/);
+  await expect(page.locator('#player output')).toBeVisible();
+  // A reload is a new visit, a link is not.
+  await page.reload();
+  await expect(page.locator('#player output')).toBeVisible();
+  // At its end the map is free again.
+  await expect(page.locator('#player')).toBeEmpty({ timeout: 25_000 });
+  await page.goto('/#Rn-222');
+  await expect(heading(page)).toHaveText('222Rn');
+  await expect(page.locator('#player')).toBeEmpty();
+});
+
+test('opens quietly for those who prefer less motion', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
+  await expect(heading(page)).toHaveText('238U');
+  await expect(page.locator('#player')).toBeEmpty();
+});
+
+test('every setting can be changed, is kept, and can be reset', async ({ page }) => {
+  await page.goto('/?intro=false');
   await page.getByRole('button', { name: 'Einstellungen' }).click();
   for (const box of await page.locator('#panel input').all()) await box.click();
   for (const box of await page.locator('#panel select').all()) await box.selectOption({ index: 1 });
@@ -167,7 +190,7 @@ test('every setting can be changed, is kept, and can be reset', async ({ page })
 });
 
 test('runs under the headers of the published site', async ({ page }) => {
-  const response = await page.goto('/');
+  const response = await page.goto('/?intro=false');
   expect(response!.headers()['content-security-policy']).toContain("default-src 'self'");
   // Safari would then find neither scripts nor styles on localhost.
   expect(response!.headers()['content-security-policy']).not.toContain('upgrade-insecure-requests');
@@ -176,12 +199,12 @@ test('runs under the headers of the published site', async ({ page }) => {
 });
 
 test('survives damaged links', async ({ page }) => {
-  await page.goto('/?constructor=1#U-238%');
+  await page.goto('/?constructor=1&intro=false#U-238%');
   await expect(heading(page)).toHaveText('238U');
 });
 
 test('keeps focus, filters and the browser’s own keys', async ({ page }) => {
-  await page.goto('/?predicted=false#U-238');
+  await page.goto('/?view=flat&predicted=false#U-238');
   const alpha = page.getByRole('button', { name: 'Alpha' });
   await alpha.focus();
   await page.keyboard.press('Enter');
@@ -206,7 +229,7 @@ test('a choice wins over the address after a reload', async ({ page }) => {
 });
 
 test('leads through every tour', async ({ page }) => {
-  await page.goto('/?pace=2');
+  await page.goto('/?pace=2&intro=false');
   for (let i = 0; i < 7; i++) {
     await page.getByRole('button', { name: 'Touren' }).click();
     await page.locator('.tours button').nth(i).click();
@@ -220,7 +243,7 @@ test('leads through every tour', async ({ page }) => {
 });
 
 test('gives back the visitor’s settings after a tour, and Back ends it', async ({ page }) => {
-  await page.goto('/?strip=amounts');
+  await page.goto('/?strip=amounts&intro=false');
   await expect(page).toHaveURL(/#U-238$/);
   await page.getByRole('button', { name: 'Touren' }).click();
   await page.locator('.tours button').last().click();
@@ -234,12 +257,12 @@ test('gives back the visitor’s settings after a tour, and Back ends it', async
   await card.getByRole('button', { name: 'Weiter' }).click();
   await page.goBack();
   await expect(card).toHaveCount(0);
-  await pressed('flat');
+  await pressed('table');
   await expect(page.locator('.amounts')).toBeVisible();
 });
 
 test('goes back to where the visit began', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/?intro=false');
   await page.fill('#search', 'C-14');
   await page.press('#search', 'Enter');
   await page.goBack();

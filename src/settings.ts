@@ -2,10 +2,10 @@ import type { Lang } from './model/format.ts';
 
 /** Every setting with its possible values; the first is what a new visitor sees. */
 export const OPTIONS = {
-  view: ['flat', 'space', 'table'],
+  view: ['table', 'flat', 'space'],
   colour: ['decay', 'life', 'year', 'binding'],
   lang: ['de', 'en'],
-  scheme: ['auto', 'light', 'dark'],
+  scheme: ['dark', 'light', 'auto'],
   tiles: ['classic', 'contrast'],
   divided: [true, false],
   primordial: [true, false],
@@ -15,7 +15,9 @@ export const OPTIONS = {
   height: ['life', 'valley'],
   stage: [false, true],
   cells: ['grid', 'bars'],
+  cards: ['blue', 'grey'],
   basin: [false, true],
+  intro: [true, false],
   playback: ['flow', 'swarm'],
   width: ['share', 'life'],
   line: ['accent', 'mode'],
@@ -37,8 +39,8 @@ export type Settings = { [K in Key]: (typeof OPTIONS)[K][number] };
 /** What the settings panel shows, in groups; the rest has its place elsewhere on the page. */
 export const PANEL = {
   look: ['scheme', 'tiles', 'divided', 'primordial', 'predicted', 'magic', 'basin', 'previews'],
-  views: ['height', 'stage', 'cells'],
-  decay: ['playback', 'width', 'line', 'pace', 'follow', 'clicks'],
+  views: ['height', 'stage', 'cells', 'cards'],
+  decay: ['intro', 'playback', 'width', 'line', 'pace', 'follow', 'clicks'],
   timeline: ['history', 'stops', 'science', 'nobel', 'world', 'years'],
 } as const satisfies Record<string, readonly Key[]>;
 
@@ -79,7 +81,7 @@ export function load(): Settings {
 
 export function save(settings: Settings): void {
   // What was asked for in the address is now stored with the rest, and must not win again after a reload.
-  if (location.search) window.history.replaceState(null, '', location.pathname + location.hash);
+  if (location.search) window.history.replaceState(window.history.state, '', location.pathname + location.hash);
   try {
     localStorage.setItem(STORE, JSON.stringify(settings));
   } catch {

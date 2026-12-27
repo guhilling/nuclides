@@ -52,10 +52,17 @@ function asked(): Nuclide | undefined {
     return undefined;
   }
 }
-let selected = asked() ?? chart.get('U-238')!;
+/** The four long decay series: uranium-radium, uranium-actinium, thorium and neptunium. */
+const SERIES = ['U-238', 'U-235', 'Th-232', 'Np-237'];
+/** A visit that no link leads to a nuclide starts with one of them; a reload counts as such a visit too. */
+const isOpening = !asked() || window.history.state === 'opening';
+const hasIntro = isOpening && settings.intro && !calm.matches;
+let selected = (isOpening ? undefined : asked()) ?? chart.get(hasIntro ? SERIES[Math.floor(Math.random() * SERIES.length)]! : 'U-238')!;
 let hovered: Nuclide | null = null;
 let family: Family | null = null;
 let player: Player | null = null;
+/** The series played at the start gives the map back by itself. */
+let isIntro = false;
 let history = new History(chart.ground, elementYears, settings.history);
 let camera: Camera = { ...START, tilt: settings.view === 'space' ? 1 : 0 };
 /** Where the camera was before it moved closer to a chain. */
@@ -156,6 +163,7 @@ function tick(now: number): void {
     if (player.isDone) player.running = false;
     showPlayer();
     redraw('over');
+    if (player.isDone && isIntro) stop();
   }
   if (dirty.base) {
     scene().layout(map.clientWidth, map.clientHeight, camera, look);
@@ -165,7 +173,7 @@ function tick(now: number): void {
     const g = context(over);
     const focus = focusOn(focused());
     if (settings.view === 'table' && timeline.year === LAST_YEAR) {
-      for (const z of new Set([focus.nuclide, ...focus.flow.nuclides].map((x) => x.z))) tableScene.outline(g, z, look.colours.accent, 2);
+      for (const z of new Set([focus.nuclide, ...focus.flow.nuclides].map((x) => x.z))) tableScene.outline(g, z, look.colours.accent, 3.5);
     }
     // While the past is shown, the last choice would only be in the way.
     if (hovered || timeline.year === LAST_YEAR) drawOverlay(g, scene(), focus, look, player);
@@ -510,6 +518,7 @@ function play(): void {
 }
 
 function stop(): void {
+  isIntro = false;
   if (!player) return;
   player = null;
   if (away) moveTo(away);
@@ -662,6 +671,10 @@ new ResizeObserver(() => {
 }).observe(strip);
 
 // So that there is something to go back to.
-if (!asked()) window.history.replaceState(null, '', `#${selected.id}`);
+if (isOpening) window.history.replaceState('opening', '', `#${selected.id}`);
 showAll();
+if (hasIntro) {
+  play();
+  isIntro = true;
+}
 void document.fonts.ready.then(() => redraw());
