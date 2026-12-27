@@ -3,7 +3,7 @@
 An interactive chart of nuclides for [nuclides.hilling.it](https://nuclides.hilling.it): which nuclides exist,
 how they decay, how long they last, and where their decay chains lead.
 
-A static site for curious people, schools and students, in German and English. Not online yet.
+A static site for curious people, schools and students, in German and English.
 
 - [The data](doc/data.md): where it comes from, its terms and our corrections
 - [How the site is made](doc/design.md): views, alternatives, code
