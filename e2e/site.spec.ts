@@ -314,7 +314,7 @@ test('explores an area', async ({ page }) => {
   await expect(card).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(card).toBeEmpty();
-  await expect(page.locator('#areas')).toHaveValue('');
+  await expect(page.locator('#areas')).toHaveAttribute('value', '');
   await page.goto('/?area=halo&lang=en');
   await expect(card.locator('h2')).toHaveText('Halo nuclei');
   await expect(heading(page)).toHaveText('11Li');
@@ -344,7 +344,7 @@ test('has a nerd mode with an address of its own, and remembers it', async ({ pa
   // The plain address leads back to the mode chosen last.
   await page.goto('/#U-238');
   await expect(page).toHaveURL(/\/nerd#U-238$/);
-  await expect(page.locator('#colour')).toHaveValue('binding');
+  await expect(page.locator('#colour')).toHaveAttribute('value', 'binding');
   await pick(page, '#areas', 'halo');
   await glasses.click();
   await expect(page).toHaveURL(/:\d+\/#Li-11$/);

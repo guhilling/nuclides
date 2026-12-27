@@ -28,24 +28,27 @@ export function picker({ id, label, value, groups, onpick }: Choice): HTMLElemen
     button.focus();
     if (chosen.dataset.value !== value) onpick(chosen.dataset.value!);
   };
-  button.addEventListener('click', () => {
-    list.togglePopover();
-  });
-  button.addEventListener('keydown', (event) => {
-    if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
-    event.preventDefault();
+  const open = () => {
     list.showPopover();
-  });
-  list.addEventListener('toggle', (event) => {
-    const isOpen = (event as ToggleEvent).newState === 'open';
-    button.setAttribute('aria-expanded', String(isOpen));
-    if (!isOpen) return;
     const box = button.getBoundingClientRect();
     list.style.top = `${box.bottom + 6}px`;
     list.style.maxHeight = `${innerHeight - box.bottom - 18}px`;
     list.style.left = `${Math.max(8, Math.min(box.left, innerWidth - list.offsetWidth - 8))}px`;
     (options.find((x) => x.getAttribute('aria-selected') === 'true') ?? options[0])?.focus();
+  };
+  // The browser's own link between the two, so that a second click closes the list instead of opening it again.
+  button.popoverTargetElement = list;
+  button.addEventListener('click', (event) => {
+    event.preventDefault();
+    if (list.matches(':popover-open')) list.hidePopover();
+    else open();
   });
+  button.addEventListener('keydown', (event) => {
+    if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
+    event.preventDefault();
+    open();
+  });
+  list.addEventListener('toggle', (event) => button.setAttribute('aria-expanded', String((event as ToggleEvent).newState === 'open')));
   list.addEventListener('click', (event) => pick((event.target as Element).closest<HTMLElement>('[role=option]')));
   let typed = '';
   let since = 0;
