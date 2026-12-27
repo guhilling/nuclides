@@ -1,14 +1,14 @@
 import type { Texts } from '../content/texts.ts';
 import { TOURS, type Tour } from '../content/tours.ts';
 import type { Lang } from '../model/format.ts';
-import { NERDY, OPTIONS, PANEL, type Key, type Settings } from '../settings.ts';
+import { OPTIONS, PANEL, type Key, type Settings } from '../settings.ts';
 import { h } from './dom.ts';
 import { icon } from './icons.ts';
 
 const head = (title: string, texts: Texts, close: () => void) =>
   h('div', { class: 'row' }, h('h2', {}, title), h('button', { class: 'icon', 'aria-label': texts.close, onclick: close }, icon('close')));
 
-export function settingsPanel(settings: Settings, nerd: boolean, texts: Texts, change: (settings: Partial<Settings>) => void, reset: () => void, close: () => void): Node[] {
+export function settingsPanel(settings: Settings, texts: Texts, change: (settings: Partial<Settings>) => void, reset: () => void, close: () => void): Node[] {
   const control = (key: Key) => {
     if (typeof OPTIONS[key][0] === 'boolean') {
       return h('input', { type: 'checkbox', role: 'switch', class: 'switch', name: key, checked: settings[key] === true, onchange: (event: Event) => change({ [key]: (event.target as HTMLInputElement).checked }) });
@@ -23,11 +23,10 @@ export function settingsPanel(settings: Settings, nerd: boolean, texts: Texts, c
     head(texts.settingsLabel, texts, close),
     ...Object.entries(PANEL).flatMap(([group, keys]) => [
       h('h3', {}, texts.groups[group as keyof typeof PANEL]),
-      ...keys.filter((key) => nerd || !NERDY.includes(key)).map((key) => h('label', {}, texts.settings[key], control(key))),
+      ...keys.map((key) => h('label', {}, texts.settings[key], control(key))),
     ]),
-    !nerd && h('p', {}, h('small', {}, texts.moreSettings)),
     h('p', {}, h('button', { class: 'quiet', onclick: reset }, texts.reset)),
-  ].filter((node) => node !== false);
+  ];
 }
 
 export function toursPanel(texts: Texts, lang: Lang, start: (tour: Tour) => void, close: () => void): Node[] {

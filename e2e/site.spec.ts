@@ -19,6 +19,11 @@ const coloursOf = (page: Page, canvas: string) =>
     return seen.size;
   });
 
+const pick = async (page: Page, id: string, value: string) => {
+  await page.click(id);
+  await page.click(`.picker:has(${id}) [data-value="${value}"]`);
+};
+
 test('finds a nuclide, and its address leads back to it', async ({ page }) => {
   await page.goto('/?intro=false');
   await page.fill('#search', 'Blei-214');
@@ -63,15 +68,17 @@ for (const view of ['flat', 'space', 'table']) {
     await expect(heading(page)).toHaveText('226Ra');
     await page.locator('#zoom button').first().click();
     await page.click('#play');
-    await expect(page.locator('#player output')).toContainText('Ra-226');
-    await page.click('#step');
-    await expect(page.locator('#player output')).toContainText('Rn-222');
+    await expect(page.locator('#now')).toContainText('Ra-226');
+    await page.click('#play');
+    await page.focus('#over');
+    await page.keyboard.press('ArrowRight');
+    await expect(page.locator('#now')).toContainText('Rn-222');
     await expect(page.locator('#strip a.here')).toHaveAttribute('data-id', 'Rn-222');
-    await expect(page.locator('#player output')).toContainText('Heliumkern');
-    await page.click('#back');
-    await expect(page.locator('#player output')).toContainText('Ra-226');
+    await expect(page.locator('#now')).toContainText('Heliumkern');
+    await page.keyboard.press('ArrowLeft');
+    await expect(page.locator('#now')).toContainText('Ra-226');
     await page.keyboard.press('Escape');
-    await expect(page.locator('#player')).toBeEmpty();
+    await expect(page.locator('#now')).toBeEmpty();
   });
 }
 
@@ -88,7 +95,7 @@ test('works by keyboard', async ({ page }) => {
 test('plays a swarm of 100 atoms to the end', async ({ page }) => {
   await page.goto('/?playback=swarm&pace=2#Tl-208');
   await page.click('#play');
-  await expect(page.locator('#player output')).toHaveText('Alle Atome sind am Ziel', { timeout: 15_000 });
+  await expect(page.locator('#now')).toHaveText('Alle Atome sind am Ziel', { timeout: 15_000 });
 });
 
 test('tells the history: stops at an element, goes on by a click, and can do without', async ({ page }) => {
@@ -157,22 +164,22 @@ test('opens dark, with the periodic table and one of the long decay series', asy
   await expect(page.locator('html')).toHaveAttribute('data-scheme', 'dark');
   await expect(page.locator('#top [data-value="table"]')).toHaveAttribute('aria-pressed', 'true');
   await expect(heading(page)).toHaveText(/^(238U|235U|232Th|237Np)$/);
-  await expect(page.locator('#player output')).toBeVisible();
+  await expect(page.locator('#now')).toBeVisible();
   // A reload is a new visit, a link is not.
   await page.reload();
-  await expect(page.locator('#player output')).toBeVisible();
+  await expect(page.locator('#now')).toBeVisible();
   // At its end the map is free again.
-  await expect(page.locator('#player')).toBeEmpty({ timeout: 25_000 });
+  await expect(page.locator('#now')).toBeEmpty({ timeout: 25_000 });
   await page.goto('/#Rn-222');
   await expect(heading(page)).toHaveText('222Rn');
-  await expect(page.locator('#player')).toBeEmpty();
+  await expect(page.locator('#now')).toBeEmpty();
 });
 
 test('opens quietly for those who prefer less motion', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
   await expect(heading(page)).toHaveText('238U');
-  await expect(page.locator('#player')).toBeEmpty();
+  await expect(page.locator('#now')).toBeEmpty();
 });
 
 test('shows the neutron in the periodic table only while it is chosen', async ({ page }) => {
@@ -217,14 +224,14 @@ test('survives damaged links', async ({ page }) => {
 });
 
 test('keeps focus, filters and the browser’s own keys', async ({ page }) => {
-  await page.goto('/?view=flat&predicted=false#U-238');
+  await page.goto('/nerd?view=flat&predicted=false#U-238');
   const alpha = page.getByRole('button', { name: 'Alpha' });
   await alpha.focus();
   await page.keyboard.press('Enter');
   await expect(alpha).toBeFocused();
   await expect(alpha).toHaveAttribute('aria-pressed', 'true');
   await page.locator('#colour').focus();
-  await page.selectOption('#colour', 'life');
+  await pick(page, '#colour', 'life');
   await expect(page.locator('#colour')).toBeFocused();
   await page.locator('#over').focus();
   await page.keyboard.press('Alt+ArrowUp');
@@ -256,7 +263,7 @@ test('leads through every tour', async ({ page }) => {
 });
 
 test('gives back the visitor’s settings after a tour, and Back ends it', async ({ page }) => {
-  await page.goto('/?strip=amounts&intro=false');
+  await page.goto('/nerd?strip=amounts&intro=false');
   await expect(page).toHaveURL(/#U-238$/);
   await page.getByRole('button', { name: 'Touren' }).click();
   await page.locator('.tours button').last().click();
@@ -295,7 +302,7 @@ test('has a legal notice and a privacy policy', async ({ page }) => {
 
 test('explores an area', async ({ page }) => {
   await page.goto('/?intro=false');
-  await page.selectOption('#areas', 'technology');
+  await pick(page, '#areas', 'technology');
   const card = page.locator('#area');
   await expect(card.locator('h2')).toHaveText('Technik und Alltag');
   await expect(card.locator('.remark')).toContainText('Rauchmelder');
@@ -312,37 +319,36 @@ test('explores an area', async ({ page }) => {
   await card.getByRole('link', { name: 'He-6' }).click();
   await page.goBack();
   await expect(heading(page)).toHaveText('11Li');
-  await expect(page.locator('#player')).toBeEmpty();
+  await expect(page.locator('#now')).toBeEmpty();
 });
 
 test('has a nerd mode with an address of its own, and remembers it', async ({ page }) => {
   await page.goto('/?intro=false#Tc-99');
   const glasses = page.getByRole('button', { name: 'Nerd-Modus' });
-  const boxes = async () => {
-    await page.getByRole('button', { name: 'Einstellungen' }).click();
-    const count = await page.locator('#panel label').count();
-    await page.getByRole('button', { name: 'Einstellungen' }).click();
-    return count;
-  };
+  // What only the nerd mode offers.
+  const extras = [page.getByRole('button', { name: 'Einstellungen' }), page.locator('#colour'), page.getByRole('button', { name: 'Mengen über die Zeit' })];
+  for (const extra of extras) await expect(extra).toHaveCount(0);
+  for (const title of ['Entsteht aus', 'Elektroneneinfang']) await expect(page.locator('#details')).not.toContainText(title);
   await expect(page.locator('#details')).not.toContainText('Bindungsenergie');
-  await expect(page.locator('#areas option[value="halo"]')).toHaveCount(0);
-  const few = await boxes();
+  await expect(page.locator('[role=option][data-value="halo"]')).toHaveCount(0);
   await glasses.click();
   await expect(page).toHaveURL(/\/nerd\?intro=false#Tc-99$/);
   await expect(glasses).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('#details')).toContainText('Bindungsenergie');
-  expect(await boxes()).toBeGreaterThan(few);
-  await page.selectOption('#colour', 'binding');
-  await page.selectOption('#areas', 'halo');
+  for (const extra of extras) await expect(extra).toBeVisible();
+  await expect(page.locator('#details')).toContainText('Entsteht aus');
+  await pick(page, '#colour', 'binding');
+  await pick(page, '#areas', 'halo');
   // The plain address leads back to the mode chosen last.
   await page.goto('/#U-238');
   await expect(page).toHaveURL(/\/nerd#U-238$/);
   await expect(page.locator('#colour')).toHaveValue('binding');
-  await page.selectOption('#areas', 'halo');
+  await pick(page, '#areas', 'halo');
   await glasses.click();
   await expect(page).toHaveURL(/:\d+\/#Li-11$/);
   await expect(page.locator('#area')).toBeEmpty();
-  await expect(page.locator('#colour')).toHaveValue('decay');
+  await expect(page.locator('#colour')).toHaveCount(0);
+  await expect(page.locator('.legend')).toContainText('Alpha');
   await page.reload();
   await expect(glasses).toHaveAttribute('aria-pressed', 'false');
   // A link leads to the nerd mode, but does not choose it for good.
@@ -350,6 +356,24 @@ test('has a nerd mode with an address of its own, and remembers it', async ({ pa
   await expect(glasses).toHaveAttribute('aria-pressed', 'true');
   await page.goto('/#U-238');
   await expect(glasses).toHaveAttribute('aria-pressed', 'false');
+});
+
+test('picks from a menu by keyboard', async ({ page }) => {
+  await page.goto('/?intro=false');
+  await page.focus('#areas');
+  await page.keyboard.press('ArrowDown');
+  await expect(page.getByRole('listbox')).toBeVisible();
+  const { violations } = await new AxeBuilder({ page }).analyze();
+  expect(violations.map(({ id }) => id)).toEqual([]);
+  await page.keyboard.type('medi');
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#area h2')).toHaveText('Medizin');
+  await expect(page.locator('#areas')).toBeFocused();
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('listbox')).toHaveCount(0);
+  // Esc closed only the menu.
+  await expect(page.locator('#area h2')).toHaveText('Medizin');
 });
 
 test('speaks English', async ({ page }) => {
@@ -376,7 +400,7 @@ for (const width of [390, 1280, 1920, 2560]) {
 
 for (const [scheme, view] of [['light', 'flat'], ['dark', 'table']]) {
   test(`is accessible: ${scheme}`, async ({ page }) => {
-    await page.goto(`/?scheme=${scheme}&view=${view}#Bi-212`);
+    await page.goto(`/nerd?scheme=${scheme}&view=${view}#Bi-212`);
     await page.getByRole('button', { name: 'Einstellungen' }).click();
     const { violations } = await new AxeBuilder({ page }).analyze();
     expect(violations.map(({ id, nodes }) => `${id}: ${nodes.map(({ target }) => target).join(' | ')}`)).toEqual([]);

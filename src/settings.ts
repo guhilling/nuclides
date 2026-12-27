@@ -44,9 +44,9 @@ export const PANEL = {
   timeline: ['history', 'stops', 'science', 'nobel', 'world', 'years'],
 } as const satisfies Record<string, readonly Key[]>;
 
-/** Settings only the nerd mode offers; the normal mode keeps to their defaults. */
-export const NERDY: readonly Key[] = ['divided', 'primordial', 'predicted', 'magic', 'basin', 'height', 'width', 'line', 'history'];
-export const NERDY_COLOUR = 'binding';
+/** What the normal mode lets visitors choose; everything else keeps its default there. */
+export const PLAIN: readonly Key[] = ['view', 'lang'];
+const NERDY = (Object.keys(OPTIONS) as Key[]).filter((key) => !PLAIN.includes(key));
 
 const STORE = 'nuclides';
 const MODE = 'nuclides-mode';
@@ -78,8 +78,7 @@ export function readSettings(stored: string | null, address: string, languages: 
 export function plain(settings: Settings, address: string): Settings {
   const asked = new URLSearchParams(address);
   const defaults = NERDY.filter((key) => !asked.has(key)).map((key) => [key, OPTIONS[key][0]]);
-  const colour = settings.colour === NERDY_COLOUR && !asked.has('colour') ? OPTIONS.colour[0] : settings.colour;
-  return { ...settings, colour, ...Object.fromEntries(defaults) };
+  return { ...settings, ...Object.fromEntries(defaults) };
 }
 
 /** Each mode has an address of its own; at the plain one, the visitor's last choice counts. */

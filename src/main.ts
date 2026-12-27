@@ -15,7 +15,7 @@ import { History, LAST_YEAR } from './model/history.ts';
 import type { NuclideFile } from './model/load.ts';
 import type { Nuclide } from './model/nuclide.ts';
 import { find as findNuclide } from './model/search.ts';
-import { isNerd, load, NERDY_COLOUR, OPTIONS, readSettings, save, saveMode, type Settings } from './settings.ts';
+import { isNerd, load, OPTIONS, readSettings, save, saveMode, type Settings } from './settings.ts';
 import { drawAmounts } from './view/amounts-chart.ts';
 import { ChartScene } from './view/chart-scene.ts';
 import { colourOf, inkOn, partsOf, readColours, type Band, type Colours } from './view/colours.ts';
@@ -42,7 +42,7 @@ for (const type of ['click', 'keydown'] as const) addEventListener(type, () => {
 const names = { de: ELEMENTS.map(({ name }) => name.de), en: ELEMENTS.map(({ name }) => name.en) };
 const elementYears = ELEMENTS.map(({ year }) => year);
 const [base, over] = [find<HTMLCanvasElement>('#base'), find<HTMLCanvasElement>('#over')];
-const [map, strip, details, playerBox] = [find('#map'), find('#strip'), find('#details'), find('#player')];
+const [map, strip, details] = [find('#map'), find('#strip'), find('#details')];
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 
 /** Can be linked to: `?area=medicine`. Read before a change of settings clears the address. */
@@ -177,7 +177,8 @@ function tick(now: number): void {
     if (player.isDone) player.running = false;
     showPlayer();
     redraw('over');
-    if (player.isDone && isIntro) stop();
+    // At the end of a chain the map is free again; a swarm's result stays to be seen.
+    if (player.isDone && (isIntro || !player.atoms.length)) stop();
   }
   tableScene.hasNeutron = selected.z === 0;
   if (dirty.base) {
@@ -242,7 +243,7 @@ function showTop(): void {
   rebuild(find('#top'), [
     h('span', { class: 'name', 'aria-hidden': 'true' }, t.title),
     choice('view', t.viewLabel, t.views),
-    h('div', { class: 'pick' }, h('span', { 'aria-hidden': 'true' }, t.colourLabel), picker({ id: 'colour', label: t.colourLabel, value: settings.colour, groups: [{ options: OPTIONS.colour.filter((value) => nerd || value !== NERDY_COLOUR || settings.colour === value).map((value) => [value, t.colours[value]]) }], onpick: (value) => change({ colour: value as Settings['colour'] }) })),
+    ...(nerd ? [h('div', { class: 'pick' }, h('span', { 'aria-hidden': 'true' }, t.colourLabel), picker({ id: 'colour', label: t.colourLabel, value: settings.colour, groups: [{ options: OPTIONS.colour.map((value) => [value, t.colours[value]]) }], onpick: (value) => change({ colour: value as Settings['colour'] }) }))] : []),
     picker({
       id: 'areas',
       label: t.areaLabel,
@@ -262,7 +263,7 @@ function showTop(): void {
       button('dice', t.surprise, surprise),
       h('button', { class: 'icon', id: 'nerd', 'aria-label': t.nerdMode, title: t.nerdMode, 'aria-pressed': String(nerd), onclick: () => setMode(!nerd) }, icon('nerd')),
       button('help', t.helpLabel, () => openPanel('help')),
-      button('settings', t.settingsLabel, () => openPanel('settings')),
+      nerd && button('settings', t.settingsLabel, () => openPanel('settings')),
       h('button', { class: 'quiet', lang: settings.lang === 'de' ? 'en' : 'de', onclick: () => change({ lang: settings.lang === 'de' ? 'en' : 'de' }) }, t.otherLang),
     ),
   ]);
@@ -307,7 +308,8 @@ function filterBy(next: Family | null): void {
 }
 
 function showDetails(): void {
-  rebuild(details, describe(focused(), chart, texts(), settings.lang, pageColours, play, settings.previews && !glanced(), nerd));
+  rebuild(details, describe(focused(), chart, texts(), settings.lang, pageColours, toggle, settings.previews && !glanced(), nerd));
+  showPlay();
   showGlance();
   showArea();
 }
@@ -377,15 +379,31 @@ function showStrip(): void {
       'div',
       { class: 'head' },
       h('h2', {}, title),
-      h('div', { class: 'nav', role: 'group', 'aria-label': t.stripLabel }, OPTIONS.strip.map((value) => h('button', { 'aria-pressed': String(settings.strip === value), onclick: () => change({ strip: value }) }, t.strips[value]))),
+      nerd && h('div', { class: 'nav', role: 'group', 'aria-label': t.stripLabel }, OPTIONS.strip.map((value) => h('button', { 'aria-pressed': String(settings.strip === value), onclick: () => change({ strip: value }) }, t.strips[value]))),
+      h('output', { id: 'now' }),
     ),
     ...(decays ? [chain ? drawChain(chart, flow, pageLook(), t, settings.lang, width) : drawAmounts(chart, selected, t, settings.lang, width)] : []),
   ]);
 }
 
+/** The one button that plays and pauses, beside the half-life. */
+function showPlay(): void {
+  const button = details.querySelector<HTMLElement>('#play');
+  if (!button) return;
+  const [name, label] = player?.running ? ['pause', texts().pause] : ['play', texts().play];
+  if (button.dataset.icon === name) return;
+  button.dataset.icon = name;
+  button.setAttribute('aria-label', label);
+  button.title = label;
+  button.querySelector('.round')!.replaceChildren(icon(name));
+}
+
+/** Where the decay is: in the chain, and in words beside its title. */
 function showPlayer(): void {
+  showPlay();
+  const now = find('#now');
   if (!player) {
-    playerBox.replaceChildren();
+    now.replaceChildren();
     for (const node of strip.querySelectorAll('.here, .waiting')) node.classList.remove('here', 'waiting');
     return;
   }
@@ -397,44 +415,10 @@ function showPlayer(): void {
   const text = player.isDone && swarming ? t.finished : swarming ? t.atomsLeft(player.atomsLeft) : current.stable ? `${current.id} · ${lifeOf(current, settings.lang)}` : t.playing(current.id, lifeOf(current, settings.lang));
   // One way out is explained; of several, each is named with its share.
   const more = swarming ? '' : ways.length === 1 ? t.emits[familyOf(ways[0]!.mode)] : ways.map(({ mode, to, share }) => `${signOf(mode)} ${formatShare(share * 100, settings.lang)} → ${to?.id ?? daughterOf(current, mode) ?? t.fissionTo}`).join(', ');
-  if (!playerBox.children.length) {
-    const button = (id: string, action: () => void) => h('button', { class: id === 'toggle' ? 'round' : 'icon', id, onclick: action });
-    playerBox.append(
-      button('toggle', () => {
-        if (player!.isDone) return play();
-        player!.running = !player!.running;
-        showPlayer();
-        redraw('over');
-      }),
-      button('back', () => {
-        player!.back();
-        showPlayer();
-        redraw('over');
-      }),
-      button('step', () => {
-        const decayed = player!.step();
-        if (decayed && settings.clicks) clicker.click(decayed);
-        showPlayer();
-        redraw('over');
-      }),
-      button('stop', stop),
-      h('output', {}),
-    );
+  if (now.dataset.text !== text + more || !now.hasChildNodes()) {
+    now.dataset.text = text + more;
+    now.replaceChildren(h('b', {}, text), more && ` · ${more}`);
   }
-  const set = (id: string, name: string, label: string) => {
-    const button = find(`#${id}`);
-    if (button.dataset.icon === name + label) return;
-    button.dataset.icon = name + label;
-    button.replaceChildren(icon(name));
-    button.setAttribute('aria-label', label);
-    button.title = label;
-  };
-  set('toggle', player.running ? 'pause' : 'play', player.running ? t.pause : player.isDone ? t.play : t.resume);
-  set('back', 'back', t.back);
-  set('step', 'step', t.step);
-  set('stop', 'stop', t.stop);
-  const output = find('#player output');
-  if (output.textContent !== text + more) output.replaceChildren(text, h('small', {}, more));
   for (const line of strip.querySelectorAll<SVGElement>('path[data-to]')) line.classList.toggle('waiting', !swarming && (player.schedule.arrivals.get(chart.get(line.dataset.to!)!) ?? 0) > player.time);
   for (const node of strip.querySelectorAll<SVGElement>('a[data-id]')) {
     const nuclide = chart.get(node.dataset.id!)!;
@@ -468,7 +452,7 @@ function showPanel(): void {
   if (!panel) return;
   const contents = {
     help: () => helpPanel(texts(), close),
-    settings: () => settingsPanel(settings, nerd, texts(), change, reset, close),
+    settings: () => settingsPanel(settings, texts(), change, reset, close),
     tours: () => toursPanel(texts(), settings.lang, (tour) => { close(); explore(''); guide.start(tour); }, close),
   };
   panelBox.replaceChildren(...contents[panel]());
@@ -549,6 +533,7 @@ function setMode(next: boolean): void {
   showMode();
   if (!nerd && area?.group === 'nerdy') explore('');
   change(load(nerd), false);
+  if (panel === 'settings' && !nerd) panelBox.close();
   showPanel();
 }
 
@@ -581,6 +566,22 @@ function select(nuclide: Nuclide, trace: 'push' | 'replace' = 'push'): void {
   showDetails();
   showStrip();
   redraw();
+}
+
+/** Plays, pauses, goes on; from the start again when a swarm has arrived. */
+function toggle(): void {
+  if (!player || player.isDone) return play();
+  player.running = !player.running;
+  showPlayer();
+  redraw('over');
+}
+
+function step(by: number): void {
+  if (!player) return;
+  const decayed = by > 0 ? player.step() : (player.back(), 0);
+  if (decayed && settings.clicks) clicker.click(decayed);
+  showPlayer();
+  redraw('over');
 }
 
 function play(): void {
@@ -708,12 +709,13 @@ over.addEventListener('keydown', (event) => {
   if (event.ctrlKey || event.metaKey || event.altKey) return;
   const arrows: Record<string, [number, number]> = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] };
   const arrow = arrows[event.key];
-  if (arrow) {
+  if (arrow && player && arrow[0]) step(arrow[0]);
+  else if (arrow) {
     let next = scene().neighbour(selected, ...arrow);
     while (next && !visible(next)) next = scene().neighbour(next, ...arrow);
     // Not every tile on the way is worth a step back in the browser.
     if (next) select(next, 'replace');
-  } else if (event.key === 'Enter' || event.key === ' ') play();
+  } else if (event.key === 'Enter' || event.key === ' ') toggle();
   else if (event.key === '+') zoom(1.4);
   else if (event.key === '-') zoom(1 / 1.4);
   else if (event.key === '0') moveTo({ ...START, tilt: camera.tilt });
