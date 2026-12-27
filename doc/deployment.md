@@ -11,7 +11,7 @@ set; without them, a push only builds. The infrastructure is
 | Where | What |
 | --- | --- |
 | `bootstrap/` (Admin role) | S3 bucket `nuclides-tofu-state` for the state (adopted, versioned, encrypted, private); IAM roles `nuclides-maintainer` (assumed by the IAM user `gunnar` with 2FA, 12-hour sessions, least privilege) and `nuclides-deploy` (assumed by GitHub Actions through OIDC, repository `guhilling/nuclides`, branch `main` only, may read, write and delete objects in the site bucket and nothing else); CloudFront origin access control `nuclides-site`. GitHub's OIDC provider and the `hilling.it` zone are looked up, not created. |
-| `site/` (maintainer role) | Private S3 bucket `nuclides-site` (all public access blocked, TLS only, encrypted, readable only by this CloudFront distribution); CloudFront distribution (HTTP/2 and 3, IPv6, price class 100, TLS 1.2+, HTTP redirects to HTTPS); a CloudFront function that adds the security headers; ACM certificate for `nuclides.hilling.it` in us-east-1, validated by one CNAME in the `hilling.it` zone; A and AAAA alias records `nuclides.hilling.it`. |
+| `site/` (maintainer role) | Private S3 bucket `nuclides-site` (all public access blocked, TLS only, encrypted, readable only by this CloudFront distribution); CloudFront distribution (HTTP/2 and 3, IPv6, price class 100, TLS 1.2+, HTTP redirects to HTTPS); two CloudFront functions, for campaign links and for the security headers; S3 bucket `nuclides-logs` with the access logs of the last 30 days, and their delivery; ACM certificate for `nuclides.hilling.it` in us-east-1, validated by one CNAME in the `hilling.it` zone; A and AAAA alias records `nuclides.hilling.it`. |
 
 Caching: files in `dist/assets/` (hashed names) are uploaded with `public, max-age=31536000,
 immutable`; everything else with `no-cache`, so a deploy is visible at once and needs no
@@ -84,6 +84,38 @@ done). All commands run from the repository root.
 
 6. **Check**: `curl -sI https://nuclides.hilling.it/` shows `200` and the
    `content-security-policy` header.
+
+## Visits and campaigns
+
+CloudFront writes one line for each request to `nuclides-logs`, without the visitor's address, cookies or query
+string, and S3 deletes it after 30 days (`site/access-logs.tf`). The monitoring server fetches the lines as the IAM
+user `hilling-it-logs-reader`, which the bucket's policy lets in, and Perses shows them (guhilling/monitoring, its
+page on access logs). `datenschutz.html` names the fields and the 30 days: **change it before the fields**.
+
+What the lines say: how often the site is visited, from which sites and countries. Not which nuclide, area or tour
+somebody chose, which is after the `#` or in the query. The pictures of the elements are files with names, so their
+requests hint at which elements were looked at; browsers keep them, so each counts once per visitor at most.
+
+**A campaign** gets an address of its own, `https://nuclides.hilling.it/k/<name>`:
+
+1. Add `<name>` and where it leads to `deployment/aws-tofu/site/campaigns.json`; small letters, digits and hyphens. A
+   test checks that the target exists.
+2. Apply `site/`, and try the link with `curl -sI`: 302, with the target as `location`. `curl` counts as a bot.
+3. Add a `[[marker]]` with `project = "nuclides"` to `markers.toml` in guhilling/monitoring, with the time of the
+   posting. The dashboard counts the link by itself.
+
+Use one name for each place it is posted: many apps send no referrer.
+
+### Switching it on, once
+
+1. Merge the change of `datenschutz.html` and check that it is online.
+2. `deployment/aws-tofu/tofu.sh bootstrap plan`, then `apply`: the maintainer role may then manage the bucket and the
+   log delivery, nothing else changes.
+3. `deployment/aws-tofu/tofu.sh site init`, which fetches the shared modules, then `plan`: it moves the five resources of
+   `nuclides-site` into a module and adds the logs and a function. **It must not destroy or replace anything.** Then
+   `apply`.
+4. In guhilling/monitoring, add `nuclides=nuclides-logs` to `LOGS_BUCKETS` in `compose.yaml`. The nightly deployment
+   takes it.
 
 ## Releases
 
