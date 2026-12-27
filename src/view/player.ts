@@ -67,13 +67,13 @@ export class Clicker {
   /** Browsers allow sound only once the visitor has clicked or typed; to be called then. */
   wake(): void {
     this.#audio ??= new AudioContext();
-    if (this.#audio.state === 'suspended') void this.#audio.resume();
+    if (this.#audio.state !== 'running') void this.#audio.resume();
   }
 
   click(count: number): void {
     const audio = this.#audio;
     // Before that, clicks are dropped: they would all sound at once later.
-    if (!audio) return;
+    if (audio?.state !== 'running') return;
     for (let i = 0; i < Math.min(count, 6); i++) {
       const buffer = audio.createBuffer(1, audio.sampleRate * 0.012, audio.sampleRate);
       const data = buffer.getChannelData(0);
