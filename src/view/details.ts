@@ -7,14 +7,17 @@ import type { Nuclide } from '../model/nuclide.ts';
 import { bindingEnergy, compare, isPrimordial } from '../model/scale.ts';
 import type { Colours } from './colours.ts';
 import { h } from './dom.ts';
+import { icon } from './icons.ts';
 import { articleOf, preview } from './preview.ts';
 
 /** "Beta minus, then neutron": the words for a mode, put together from its parts. */
-export function nameOf(mode: string, texts: Texts): string {
+export function nameOf(mode: string, texts: Texts, isShort = false): string {
+  // The data does not tell the two apart where they compete; the short name leaves out the capture.
+  if (isShort && mode === 'B+') return texts.modes['e+']!;
   const known = texts.modes[mode];
   if (known) return known;
   const beta = /^(2?B[-+])(.+)$/.exec(mode);
-  if (beta) return `${texts.modes[beta[1]!]!}, ${texts.delayed} ${nameOf(beta[2]!, texts)}`;
+  if (beta) return `${nameOf(beta[1]!, texts, isShort)}, ${texts.delayed} ${nameOf(beta[2]!, texts)}`;
   const many = /^(\d)([npA])$/.exec(mode);
   if (many) return `${many[1]} × ${texts.modes[many[2]!]}`;
   return /^\d+[A-Z]/.test(mode) ? `${texts.families.cluster}: ${signOf(mode)}` : signOf(mode);
@@ -29,19 +32,23 @@ export function describe(nuclide: Nuclide, chart: Chart, texts: Texts, lang: Lan
   const end = chain.at(-1)!;
   const energy = bindingEnergy(nuclide);
   const comparison = compare(nuclide);
-  // Whoever looks at an isomer needs the way back to its ground state.
-  const levels = nerd || nuclide.level ? chart.at(nuclide.z, nuclide.n).filter((x) => x !== nuclide) : [];
+  const levels = chart.at(nuclide.z, nuclide.n).filter((x) => x !== nuclide);
   const parents = chart.parents(nuclide).filter(({ from, share }) => from.year && share > 0.01);
   const fact = (name: string, ...value: (Node | string | false | null)[]) => [h('dt', {}, name), h('dd', {}, ...value)];
   const nodes: (Node | false)[] = [
     h('h2', { class: 'big', 'aria-label': `${element.name[lang]}-${nuclide.a}${nuclide.level}` }, h('sup', {}, `${nuclide.a}${nuclide.level}`), nuclide.symbol),
     h('p', { class: 'sub' }, `${element.name[lang]} · ${texts.protons(nuclide.z)}, ${texts.neutrons(nuclide.n)}`),
     h(
+      'div',
+      { class: 'facts' },
+      h(
       'dl',
       {},
       fact(texts.halfLife, lifeOf(nuclide, lang), comparison && h('small', {}, texts.compare[comparison])),
       nuclide.abundance ? fact(texts.abundance, formatShare(nuclide.abundance, lang), isPrimordial(nuclide) && h('small', {}, texts.primordialLong)) : [],
       nuclide.level ? [] : fact(texts.discovered, nuclide.year ? String(nuclide.year) : texts.neverSeen),
+      ),
+      branches.length > 0 && h('button', { id: 'play', class: 'decay', onclick: play }, h('span', { class: 'round' }, icon('play')), texts.decay),
     ),
     branches.length > 0 && h('h3', {}, texts.decays),
     branches.length > 0 &&
@@ -55,27 +62,26 @@ export function describe(nuclide: Nuclide, chart: Chart, texts: Texts, lang: Lan
             'li',
             {},
             h('i', { style: `background:${colours.family[familyOf(mode)]}` }),
-            h('span', {}, `${nameOf(mode, texts)} → `, to ? link(to) : (daughterOf(nuclide, mode) ?? texts.fissionTo)),
+            h('span', {}, `${nameOf(mode, texts, !nerd)} → `, to ? link(to) : (daughterOf(nuclide, mode) ?? texts.fissionTo)),
             h('span', {}, assumed && share > 0.99 ? '' : `${assumed ? '≈ ' : ''}${formatShare(share * 100, lang)}`),
             assumed && h('small', {}, texts.assumed),
           ),
         ),
       ),
-    branches.length > 0 && h('button', { class: 'main', onclick: play, id: 'play' }, texts.play),
     chain.length > 1 && h('p', {}, h('small', {}, texts.chainTo(chain.length - 1, end.id, end.stable))),
-    parents.length > 0 && h('h3', {}, texts.origins),
-    parents.length > 0 &&
+    h('h3', {}, texts.element),
+    h('dl', {}, elementFacts(nuclide.z, texts, lang)),
+    withPreview && preview(articleOf(nuclide.z), texts, lang),
+    nerd && parents.length > 0 && h('h3', {}, texts.origins),
+    nerd && parents.length > 0 &&
       h(
         'ul',
         { class: 'links' },
         parents.slice(0, 8).map(({ from, mode }) => h('li', {}, link(from), ` ${signOf(mode)}`)),
         parents.length > 8 && h('li', {}, texts.more(parents.length - 8)),
       ),
-    levels.length > 0 && h('h3', {}, nuclide.level ? texts.groundState : texts.isomers),
-    levels.length > 0 && h('ul', { class: 'links' }, levels.map((x) => h('li', {}, link(x), ` ${lifeOf(x, lang)}`))),
-    h('h3', {}, texts.element),
-    h('dl', {}, elementFacts(nuclide.z, texts, lang)),
-    withPreview && preview(articleOf(nuclide.z), texts, lang),
+    nerd && levels.length > 0 && h('h3', {}, nuclide.level ? texts.groundState : texts.isomers),
+    nerd && levels.length > 0 && h('ul', { class: 'links' }, levels.map((x) => h('li', {}, link(x), ` ${lifeOf(x, lang)}`))),
     nerd && h('h3', {}, texts.binding),
     nerd && h('p', {}, energy === null ? texts.unknown : `${formatNumber(energy.toFixed(3), lang)} MeV`),
     nerd && nuclide.spin !== '' && h('p', {}, h('small', {}, `${texts.spin}: ${nuclide.spin.replace(/[*&]/g, '').trim()}`)),
