@@ -74,7 +74,7 @@ export function drawChain(chart: Chart, flow: Flow, look: Look, texts: Texts, la
       'a',
       { href: `#${x.id}`, 'data-id': x.id },
       s('rect', { x: cx - TILE / 2, y: cy - TILE / 2, width: TILE, height: TILE, rx: 9, class: 'under' }),
-      s('rect', { x: cx - TILE / 2, y: cy - TILE / 2, width: TILE, height: TILE, rx: 9, fill, stroke: look.colours.muted, 'stroke-width': 0.5 }),
+      s('rect', { x: cx - TILE / 2, y: cy - TILE / 2, width: TILE, height: TILE, rx: 9, class: 'tile', fill, style: `--own:${fill}`, stroke: look.colours.muted, 'stroke-width': 0.5 }),
       s('text', { x: cx, y: cy - 6, style: `fill:${inkOn(fill)}`, class: 'mass' }, `${x.a}${x.level}`),
       ' ',
       s('text', { x: cx, y: cy + 13, style: `fill:${inkOn(fill)}`, class: 'symbol' }, x.symbol),

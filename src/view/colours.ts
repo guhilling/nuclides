@@ -44,6 +44,8 @@ export interface Colours {
   halo: string;
   stable: string;
   unknown: string;
+  /** For what steps back while something else is highlighted. */
+  dim: string;
   family: Record<Family, string>;
   ramp: string[];
 }
@@ -70,7 +72,8 @@ export function readColours({ tiles, cards }: Settings, stage: boolean): Colours
     accent: stage ? step('light-blue') : role('accent'),
     halo: step(dark ? 'black' : 'white'),
     stable: step(dark ? 'white' : 'black'),
-    unknown: step(dark ? 'grey-strong' : 'grey-light'),
+    unknown: step(dark ? 'grey-soft' : 'grey'),
+    dim: step(dark ? 'charcoal' : 'grey-light'),
     family,
     ramp: RAMP.map(step),
   };
@@ -92,6 +95,25 @@ export function luminance(hex: string): number {
 
 /** Black or white, whichever is easier to read on this colour. */
 export const inkOn = (hex: string): string => (luminance(hex) > 0.179 ? '#000000' : '#ffffff');
+
+export function contrast(first: string, second: string): number {
+  const [a, b] = [luminance(first), luminance(second)];
+  return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+}
+
+const rims = new Map<string, string | null>();
+/** The edge a tile needs to stand out from what is behind it; `null` where its own colour does (WCAG 1.4.11: 3 to 1). */
+export function rimOn(fill: string, behind: string): string | null {
+  const key = fill + behind;
+  let rim = rims.get(key);
+  if (rim === undefined) {
+    const towards = luminance(behind) > 0.179 ? '#000000' : '#ffffff';
+    let amount = 1;
+    while (contrast(mix(fill, towards, amount), behind) < 3) amount -= 0.05;
+    rims.set(key, (rim = amount === 1 ? null : mix(fill, towards, amount)));
+  }
+  return rim;
+}
 
 const mixed = new Map<string, string>();
 /** `amount` of the first colour, the rest of the second. */

@@ -2,8 +2,8 @@ import type { Chart } from '../model/chart.ts';
 import type { Nuclide } from '../model/nuclide.ts';
 import { isPrimordial, lifeScale } from '../model/scale.ts';
 import { mainNuclide } from '../model/search.ts';
-import { inkOn } from './colours.ts';
-import { FONT, type Camera, type Look, type Point, type Scene } from './scene.ts';
+import { inkOn, rimOn } from './colours.ts';
+import { FAINT, FONT, type Camera, type Look, type Point, type Scene } from './scene.ts';
 
 /** Column and row in the periodic table, both from 0. The lanthanides and actinides have rows of their own. */
 export function placeOf(z: number): [column: number, row: number] {
@@ -98,16 +98,17 @@ export class TableScene implements Scene {
       if (!z && !this.hasNeutron) continue;
       const [x, y, w, h] = this.#tiles.get(z)!;
       const shown = Math.max(...isotopes.map(look.opacity));
-      g.globalAlpha = Math.max(0.12, shown);
-      g.fillStyle = colours.card.fill;
-      g.strokeStyle = colours.card.rim;
+      const isDim = isotopes.every(look.isDim);
+      g.globalAlpha = shown;
+      g.fillStyle = isDim ? colours.background : colours.card.fill;
+      g.strokeStyle = isDim ? colours.dim : colours.card.rim;
       g.lineWidth = 1.2;
       g.beginPath();
       g.roundRect(x, y, w, h, w * 0.07);
       g.fill();
       g.stroke();
-      if (shown >= 0.2) {
-        g.fillStyle = colours.text;
+      if (shown > FAINT) {
+        g.fillStyle = isDim ? colours.muted : colours.text;
         g.font = `700 ${Math.min(h * 0.27, w * 0.36)}px ${FONT}`;
         g.fillText(main.symbol, x + w * 0.07, y + h * 0.29);
         g.textAlign = 'right';
@@ -129,11 +130,18 @@ export class TableScene implements Scene {
         const bands = ancient || (cw > 9 && settings.cells === 'grid') ? look.bands(isotope) : null;
         g.fillStyle = look.fill(isotope);
         g.fillRect(cx + gap, cy + gap, cw - 2 * gap, Math.max(1, ch - 2 * gap));
+        const rim = cw > 4.5 && settings.cells === 'grid' && !look.isDim(isotope) ? rimOn(look.fill(isotope), colours.card.fill) : null;
         let from = cy + gap;
         for (const [colour, share] of bands ?? []) {
           g.fillStyle = colour;
           g.fillRect(cx + gap, from, cw - 2 * gap, (ch - 2 * gap) * share);
           from += (ch - 2 * gap) * share;
+        }
+        if (rim) {
+          g.strokeStyle = rim;
+          g.lineWidth = Math.min(1.5, cw * 0.11);
+          const inset = gap + g.lineWidth / 2;
+          g.strokeRect(cx + inset, cy + inset, cw - 2 * inset, ch - 2 * inset);
         }
         if (cw > 17 && settings.cells === 'grid') {
           g.fillStyle = bands ? inkOn(bands[0]![0]) : look.ink(isotope);

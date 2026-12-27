@@ -26,8 +26,9 @@ import { icon } from './view/icons.ts';
 import { drawOverlay, type Focus } from './view/overlay.ts';
 import { helpPanel, settingsPanel, toursPanel } from './view/panels.ts';
 import { Clicker, Player } from './view/player.ts';
+import { picker } from './view/picker.ts';
 import { articleOf, preview } from './view/preview.ts';
-import { START, type Camera, type Look, type Scene } from './view/scene.ts';
+import { FAINT, START, type Camera, type Look, type Scene } from './view/scene.ts';
 import { drawChain } from './view/strip.ts';
 import { TableScene } from './view/table-scene.ts';
 import { Timeline } from './view/timeline.ts';
@@ -105,7 +106,13 @@ function prepare(): void {
   const colours = stage ? readColours(settings, true) : pageColours;
   const fills = new Map<Nuclide, string>();
   const bands = new Map<Nuclide, Band[] | null>();
+  const isDim = (nuclide: Nuclide) =>
+    !(nuclide.year === null || history.isKnown(nuclide, timeline.year)) ||
+    (members !== null && !members.has(nuclide)) ||
+    (family !== null && !chart.branches(nuclide).some(({ mode, share }) => share >= 0.03 && familyOf(mode) === family)) ||
+    (basin !== null && !basin.has(nuclide));
   const fill = (nuclide: Nuclide) => {
+    if (isDim(nuclide)) return colours.dim;
     let result = fills.get(nuclide);
     if (!result) fills.set(nuclide, (result = colourOf(nuclide, chart, settings.colour, colours)));
     return result;
@@ -117,19 +124,18 @@ function prepare(): void {
     names: names[settings.lang],
     fill,
     ink: (nuclide) => inkOn(fill(nuclide)),
+    isDim,
     bands(nuclide) {
+      if (isDim(nuclide)) return null;
       if (!bands.has(nuclide)) bands.set(nuclide, partsOf(nuclide, chart, colours, settings));
       return bands.get(nuclide)!;
     },
     opacity(nuclide) {
       if (nuclide.year === null) {
         if (!settings.predicted || timeline.year < LAST_YEAR) return 0;
-        if (members && !members.has(nuclide)) return 0.08;
-      } else if (!history.isKnown(nuclide, timeline.year)) return 0.1;
-      if (family && !chart.branches(nuclide).some(({ mode, share }) => share >= 0.03 && familyOf(mode) === family)) return 0.12;
-      if (members && !members.has(nuclide)) return 0.14;
-      if (basin && !basin.has(nuclide)) return 0.14;
-      return nuclide.year === null ? 0.4 : 1;
+        return isDim(nuclide) ? 0.5 : 0.65;
+      }
+      return history.isKnown(nuclide, timeline.year) ? 1 : FAINT;
     },
   };
 }
@@ -236,8 +242,17 @@ function showTop(): void {
   rebuild(find('#top'), [
     h('span', { class: 'name', 'aria-hidden': 'true' }, t.title),
     choice('view', t.viewLabel, t.views),
-    h('label', { class: 'pick' }, h('span', {}, t.colourLabel), h('select', { id: 'colour', onchange: (event: Event) => change({ colour: (event.target as HTMLSelectElement).value as Settings['colour'] }) }, OPTIONS.colour.filter((value) => nerd || value !== NERDY_COLOUR || settings.colour === value).map((value) => h('option', { value, selected: settings.colour === value }, t.colours[value])))),
-    h('select', { id: 'areas', 'aria-label': t.areaLabel, onchange: (event: Event) => explore((event.target as HTMLSelectElement).value) }, h('option', { value: '' }, t.areasAll), GROUPS.filter((group) => nerd || group !== 'nerdy' || area?.group === group).map((group) => h('optgroup', { label: t.areaGroups[group] }, AREAS.filter((x) => x.group === group).map(({ id, title }) => h('option', { value: id, selected: area?.id === id }, title[settings.lang]))))),
+    h('div', { class: 'pick' }, h('span', { 'aria-hidden': 'true' }, t.colourLabel), picker({ id: 'colour', label: t.colourLabel, value: settings.colour, groups: [{ options: OPTIONS.colour.filter((value) => nerd || value !== NERDY_COLOUR || settings.colour === value).map((value) => [value, t.colours[value]]) }], onpick: (value) => change({ colour: value as Settings['colour'] }) })),
+    picker({
+      id: 'areas',
+      label: t.areaLabel,
+      value: area?.id ?? '',
+      groups: [
+        { options: [['', t.areasAll]] },
+        ...GROUPS.filter((group) => nerd || group !== 'nerdy' || area?.group === group).map((group) => ({ label: t.areaGroups[group], options: AREAS.filter((x) => x.group === group).map(({ id, title }): [string, string] => [id, title[settings.lang]]) })),
+      ],
+      onpick: explore,
+    }),
     search,
     h('datalist', { id: 'names' }, names[settings.lang].slice(1).map((name) => h('option', { value: name }))),
     h(
@@ -632,7 +647,7 @@ function hover(nuclide: Nuclide | null): void {
   redraw('over');
 }
 
-const visible = (nuclide: Nuclide | null) => (nuclide && look.opacity(nuclide) > 0.11 ? nuclide : null);
+const visible = (nuclide: Nuclide | null) => (nuclide && look.opacity(nuclide) > FAINT ? nuclide : null);
 const pointers = new Map<number, { x: number; y: number }>();
 let drag: { x: number; y: number; camera: Camera; moved: boolean; apart: number } | null = null;
 const apart = () => {

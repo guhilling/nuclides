@@ -3,6 +3,8 @@ import type { Settings } from '../settings.ts';
 import type { Texts } from '../content/texts.ts';
 import type { Band, Colours } from './colours.ts';
 
+export const FAINT = 0.45;
+
 export type Point = [x: number, y: number];
 
 /** How each nuclide looks at the moment; the same for all scenes. */
@@ -15,7 +17,9 @@ export interface Look {
   bands(nuclide: Nuclide): Band[] | null;
   /** Black or white, to write on the tile's colour. */
   ink(nuclide: Nuclide): string;
-  /** From 0 (not there) to 1. */
+  /** Not what is asked for at the moment: drawn in grey, and flat. */
+  isDim(nuclide: Nuclide): boolean;
+  /** From 0 (not there) to 1; `FAINT` is not discovered yet. */
   opacity(nuclide: Nuclide): number;
   names: string[];
 }

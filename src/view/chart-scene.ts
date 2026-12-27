@@ -1,8 +1,8 @@
 import type { Chart } from '../model/chart.ts';
 import type { Nuclide } from '../model/nuclide.ts';
 import { isPrimordial, lifeScale } from '../model/scale.ts';
-import { colourAt, inkOn, luminance, mix, type Band } from './colours.ts';
-import { FONT, isInside, polygon, type Camera, type Look, type Point, type Scene } from './scene.ts';
+import { colourAt, inkOn, luminance, mix, type Band, rimOn } from './colours.ts';
+import { FAINT, FONT, isInside, polygon, type Camera, type Look, type Point, type Scene } from './scene.ts';
 import { lifeOf } from '../model/format.ts';
 import type { Settings } from '../settings.ts';
 
@@ -59,7 +59,7 @@ export class ChartScene implements Scene {
     ];
   }
 
-  layout(width: number, height: number, camera: Camera, { settings, opacity }: Look): void {
+  layout(width: number, height: number, camera: Camera, { settings, opacity, isDim }: Look): void {
     this.#size = { width, height, zoom: camera.zoom };
     const { tilt } = camera;
     this.#tilt = tilt;
@@ -101,7 +101,7 @@ export class ChartScene implements Scene {
     const gap = this.unit > 5 ? 0.05 : 0.02;
     this.#polygons.clear();
     for (const x of this.#order) {
-      const raised = opacity(x) < 0.2 ? 0 : this.#heights.get(x)! * tilt;
+      const raised = isDim(x) || opacity(x) <= FAINT ? 0 : this.#heights.get(x)! * tilt;
       this.#raised.set(x, raised);
       const top = this.#top(x, gap, raised);
       const visible = top.some(([px, py]) => px > -50 && px < width + 50 && py > -300 && py < height + 300);
@@ -130,7 +130,7 @@ export class ChartScene implements Scene {
       if (!opacity) continue;
       g.globalAlpha = opacity;
       const fill = look.fill(x);
-      if (!flat && opacity >= 0.2) {
+      if (!flat && opacity > FAINT && !look.isDim(x)) {
         const ground = this.#top(x, gap, 0);
         // A black pillar needs lighter sides to have any shape.
         const side = luminance(fill) < 0.01 ? mix('#ffffff', fill, 0.3) : fill;
@@ -163,6 +163,13 @@ export class ChartScene implements Scene {
           g.fill();
           k = next;
         }
+      }
+      const rim = this.unit > 4 && !look.isDim(x) ? rimOn(fill, colours.background) : null;
+      if (rim) {
+        polygon(g, top);
+        g.strokeStyle = rim;
+        g.lineWidth = Math.max(0.6, Math.min(2, this.unit * 0.07));
+        g.stroke();
       }
       if (flat && this.unit > 20) this.#write(g, x, bands ?? [[fill, 1]], settings);
     }
