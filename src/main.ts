@@ -369,6 +369,7 @@ function showStrip(): void {
     ),
     ...(decays ? [chain ? drawChain(chart, flow, pageLook(), t, settings.lang, width) : drawAmounts(chart, selected, t, settings.lang, width)] : []),
   ]);
+  showPlayer();
 }
 
 /** The one button that plays and pauses, beside the half-life. */
@@ -568,6 +569,14 @@ function step(by: number): void {
   showPlayer();
   redraw('over');
 }
+
+// The arrows also step while the button that started the decay still has the focus.
+details.addEventListener('keydown', (event) => {
+  const by = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0;
+  if (!by || !player || !(event.target as Element).closest('#play')) return;
+  event.preventDefault();
+  step(by);
+});
 
 function play(): void {
   const { flow } = focusOn(selected);
