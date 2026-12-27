@@ -75,6 +75,8 @@ select, .search, .pick-button {
 .menu [role='option']:is(:hover, :focus) { outline: 0; color: var(--color-nav-on-hover); background: var(--color-nav-hover); }
 .menu [role='option'][aria-selected='true'] { font-weight: 650; color: var(--color-background); background: var(--color-accent); }
 .menu [role='option'][aria-selected='true']:focus-visible { outline: 3px solid var(--color-focus); outline-offset: -3px; }
+.quiet[aria-pressed='true'] { border-color: var(--color-accent); background: var(--color-accent); color: var(--color-background); font-weight: 600; }
+.tip { position: fixed; inset: auto; margin: 0; max-width: 19rem; padding: 0.45rem 0.8rem; border: 0; border-radius: 0.8rem; color: var(--color-text); background: var(--color-surface); box-shadow: 0 0 0 1px var(--color-accent), 0 8px 24px rgb(0 0 0 / 0.3); font-size: 0.9rem; pointer-events: none; }
 .icon, .round {
   display: inline-grid;
   place-content: center;
@@ -87,7 +89,6 @@ select, .search, .pick-button {
   color: var(--color-text);
   background: none;
 }
-.icon[aria-pressed='true'] { background: var(--color-accent); color: var(--color-background); }
 .icon:hover { background: var(--color-nav-hover); color: var(--color-nav-on-hover); }
 .icon svg, .round svg { width: 1.3rem; height: 1.3rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .icon svg .solid, .round svg .solid { fill: currentColor; stroke: none; }
@@ -265,9 +266,11 @@ svg text { fill: var(--color-text); font: 500 13px var(--heading); }
 /* One row for the head on a laptop; what the first selection is, its values and its label for screen readers say. */
 @media (max-width: 90rem) {
   .pick > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  .top { column-gap: 0.7rem; }
-  .search { width: 7.5rem; }
-  .pick-button { width: 9.3rem; }
+  .top { column-gap: 0.5rem; }
+  .top .end { gap: 0.2rem; }
+  .top .nav button { padding-inline: 0.7rem; }
+  .search { width: 6.4rem; }
+  .pick-button { width: 9rem; }
 }
 @media (max-width: 62rem) {
   .area { order: -1; grid-template-columns: minmax(0, 1fr) auto; }

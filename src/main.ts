@@ -26,6 +26,7 @@ import { icon } from './view/icons.ts';
 import { drawOverlay, type Focus } from './view/overlay.ts';
 import { helpPanel, settingsPanel, toursPanel } from './view/panels.ts';
 import { Clicker, Player } from './view/player.ts';
+import { explainOnHover } from './view/tips.ts';
 import { picker } from './view/picker.ts';
 import { articleOf, preview } from './view/preview.ts';
 import { FAINT, START, type Camera, type Look, type Scene } from './view/scene.ts';
@@ -120,23 +121,26 @@ function prepare(): void {
     (members !== null && !members.has(nuclide)) ||
     (family !== null && !familiesOf(nuclide).has(family)) ||
     (basin !== null && !basin.has(nuclide));
+  // Rims make the few of a small area stand out even from strong colours; around whole regions they would be a grid.
+  const hasRims = () => members !== null && members.size <= 40;
+  const behind = () => (hasRims() ? 0.85 : 0.65);
   const fill = (nuclide: Nuclide) => {
     if (isAhead(nuclide)) return colours.dim;
     let result = fills.get(nuclide);
     if (!result) fills.set(nuclide, (result = colourOf(nuclide, chart, settings.colour, colours)));
     // The stable ones have the strongest contrast of all, and would outshine what is chosen.
-    return isDim(nuclide) ? mix(result, colours.background, nuclide.stable ? 0.45 : 0.65) : result;
+    return isDim(nuclide) ? mix(result, colours.background, behind() - (nuclide.stable ? 0.2 : 0)) : result;
   };
   look = {
     colours,
+    behind,
     settings,
     texts: texts(),
     names: names[settings.lang],
     fill,
     ink: (nuclide) => inkOn(fill(nuclide)),
     isDim,
-    // Rims around whole regions would only be a grid.
-    isMarked: (nuclide) => members !== null && members.size <= 40 && !isDim(nuclide),
+    isMarked: (nuclide) => hasRims() && !isDim(nuclide),
     bands(nuclide) {
       if (isDim(nuclide)) return null;
       if (!bands.has(nuclide)) bands.set(nuclide, partsOf(nuclide, chart, colours, settings));
@@ -236,9 +240,10 @@ function moveTo(target: Partial<Camera>): void {
 
 function showTop(): void {
   const t = texts();
+  const told = (tip: string) => ({ 'data-tip': tip, 'aria-description': tip });
   const choice = <K extends 'view'>(key: K, label: string, options: Record<string, string>) =>
-    h('div', { class: 'nav', role: 'group', 'aria-label': label }, Object.entries(options).map(([value, name]) => h('button', { 'data-value': value, 'aria-pressed': String(settings[key] === value), onclick: () => change({ [key]: value }) }, name)));
-  const search = h('input', { type: 'search', class: 'search', id: 'search', placeholder: t.search, 'aria-label': t.searchLabel, list: 'names', autocomplete: 'off' });
+    h('div', { class: 'nav', role: 'group', 'aria-label': label }, Object.entries(options).map(([value, name]) => h('button', { 'data-value': value, 'aria-pressed': String(settings[key] === value), ...told(t.tips[value as Settings['view']]), onclick: () => change({ [key]: value }) }, name)));
+  const search = h('input', { type: 'search', class: 'search', id: 'search', placeholder: t.search, 'aria-label': t.searchLabel, list: 'names', autocomplete: 'off', ...told(t.tips.search) });
   search.addEventListener('change', () => {
     const query = search.value.trim();
     if (!query) return;
@@ -251,14 +256,15 @@ function showTop(): void {
     }
   });
   search.addEventListener('input', () => search.setCustomValidity(''));
-  const button = (name: string, label: string, action: () => void) => h('button', { class: 'icon', 'aria-label': label, title: label, onclick: action }, icon(name));
+  const button = (name: string, label: string, action: () => void, tip = label) => h('button', { class: 'icon', 'aria-label': label, 'data-tip': tip, 'aria-description': tip === label ? null : tip, onclick: action }, icon(name));
   rebuild(find('#top'), [
     h('span', { class: 'name', 'aria-hidden': 'true' }, t.title),
     choice('view', t.viewLabel, t.views),
-    ...(nerd ? [h('div', { class: 'pick' }, h('span', { 'aria-hidden': 'true' }, t.colourLabel), picker({ id: 'colour', label: t.colourLabel, value: settings.colour, groups: [{ options: OPTIONS.colour.map((value) => [value, t.colours[value]]) }], onpick: (value) => change({ colour: value as Settings['colour'] }) }))] : []),
+    ...(nerd ? [h('div', { class: 'pick' }, h('span', { 'aria-hidden': 'true' }, t.colourLabel), picker({ id: 'colour', label: t.colourLabel, tip: t.tips.colour, value: settings.colour, groups: [{ options: OPTIONS.colour.map((value) => [value, t.colours[value]]) }], onpick: (value) => change({ colour: value as Settings['colour'] }) }))] : []),
     picker({
       id: 'areas',
       label: t.areaLabel,
+      tip: t.tips.areas,
       value: area?.id ?? '',
       groups: [
         { options: [['', t.areasAll]] },
@@ -271,12 +277,12 @@ function showTop(): void {
     h(
       'div',
       { class: 'end' },
-      h('button', { class: 'quiet', onclick: () => openPanel('tours') }, t.tours),
-      button('dice', t.surprise, surprise),
-      h('button', { class: 'icon', id: 'nerd', 'aria-label': t.nerdMode, title: t.nerdMode, 'aria-pressed': String(nerd), onclick: () => setMode(!nerd) }, icon('nerd')),
-      button('help', t.helpLabel, () => openPanel('help')),
-      nerd && button('settings', t.settingsLabel, () => openPanel('settings')),
-      h('button', { class: 'quiet', lang: settings.lang === 'de' ? 'en' : 'de', onclick: () => change({ lang: settings.lang === 'de' ? 'en' : 'de' }) }, t.otherLang),
+      h('button', { class: 'quiet', ...told(t.tips.tours), onclick: () => openPanel('tours') }, t.tours),
+      button('dice', t.surprise, surprise, t.tips.surprise),
+      h('button', { class: 'quiet', id: 'nerd', 'aria-pressed': String(nerd), ...told(nerd ? t.tips.nerdOff : t.tips.nerd), onclick: () => setMode(!nerd) }, t.nerdMode),
+      button('help', t.helpLabel, () => openPanel('help'), t.tips.help),
+      nerd && button('settings', t.settingsLabel, () => openPanel('settings'), t.tips.settings),
+      h('button', { class: 'quiet', lang: settings.lang === 'de' ? 'en' : 'de', ...told(t.tips.language), onclick: () => change({ lang: settings.lang === 'de' ? 'en' : 'de' }) }, t.otherLang),
     ),
   ]);
   find('#skip').textContent = t.skip;
@@ -320,7 +326,7 @@ function filterBy(next: Family | null): void {
 }
 
 function showDetails(): void {
-  rebuild(details, describe(focused(), chart, texts(), settings.lang, pageColours, toggle, settings.previews && !glanced(), nerd));
+  rebuild(details, describe(focused(), chart, texts(), settings.lang, pageColours, toggle, settings.previews && isPinned, nerd));
   showPlay();
   showGlance();
   showArea();
@@ -360,23 +366,62 @@ function explore(id: string): void {
   moveTo(members ? closeTo(framed()) : { ...START, tilt: camera.tilt });
 }
 
-/** Under the pointer, the article stands at the lower right of the map; without one, in the panel, where its links can be used. */
-const glanced = () => (settings.previews && !player ? hovered : null);
+/**
+ * The article of the chosen element stands in the panel. Once the pointer rests on another nuclide, that one's article
+ * takes over at the lower right of the map, and the panel has none until the next choice. It comes and goes with a
+ * delay, so that nothing flickers on the way across the map or over to the panel.
+ */
+const APPEAR = 350;
+const LINGER = 1500;
+let isPinned = true;
+let glanced: Nuclide | null = null;
+let glancing = 0;
 const glance = find('#glance');
 let pointer = { x: 0, y: 0 };
 
+/** Which article the pointer asks for: at once if one is there already, otherwise after a rest. */
+function glanceAt(nuclide: Nuclide | null): void {
+  if (isPinned && nuclide === selected) nuclide = null;
+  if (nuclide && glanced) {
+    clearTimeout(glancing);
+    glancing = 0;
+    glanced = nuclide;
+  } else if (nuclide) {
+    glancing ||= window.setTimeout(() => {
+      glancing = 0;
+      if (!hovered) return;
+      glanced = hovered;
+      isPinned = false;
+      showDetails();
+    }, APPEAR);
+  } else {
+    clearTimeout(glancing);
+    glancing = glanced ? window.setTimeout(endGlance, LINGER) : 0;
+  }
+}
+
+function endGlance(): void {
+  clearTimeout(glancing);
+  glancing = 0;
+  glanced = null;
+  showGlance();
+}
+
 function showGlance(): void {
-  const nuclide = glanced();
-  glance.hidden = !nuclide;
-  if (!nuclide) return;
-  const article = articleOf(nuclide.z);
+  const isNew = glance.hidden;
+  glance.hidden = !glanced || !settings.previews;
+  if (!glanced || glance.hidden) return;
+  const article = articleOf(glanced.z);
   if (glance.dataset.article !== article + settings.lang) {
     glance.dataset.article = article + settings.lang;
     glance.replaceChildren(preview(article, texts(), settings.lang, { caption: false }));
   }
-  // It must not cover what the pointer shows.
+  // It must not cover what the pointer shows, and changes sides only for that.
   const { offsetWidth, offsetHeight } = glance;
-  glance.classList.toggle('left', pointer.x > map.clientWidth - offsetWidth - 90 && pointer.y > map.clientHeight - offsetHeight - 30);
+  const isLow = pointer.y > map.clientHeight - offsetHeight - 30;
+  if (isNew) glance.classList.remove('left');
+  if (isLow && pointer.x > map.clientWidth - offsetWidth - 90) glance.classList.add('left');
+  else if (isLow && pointer.x < offsetWidth + 40) glance.classList.remove('left');
 }
 
 function showStrip(): void {
@@ -518,6 +563,7 @@ function change(part: Partial<Settings>, keep = true): void {
   if (changed('history')) history = new History(chart.ground, elementYears, settings.history);
   if (changed('view')) {
     hovered = null;
+    endGlance();
     // From and to the table there is nothing to turn.
     away = null;
     if (before.view === 'table' || settings.view === 'table') [heading, camera] = [null, { ...START, tilt: settings.view === 'space' ? 1 : 0 }];
@@ -571,6 +617,8 @@ function select(nuclide: Nuclide, trace: 'push' | 'replace' = 'push'): void {
   stop();
   selected = nuclide;
   hovered = null;
+  isPinned = true;
+  endGlance();
   if (location.hash.slice(1) !== nuclide.id) window.history[`${trace}State`](null, '', `#${nuclide.id}`);
   document.title = `${nuclide.id} · ${texts().title}`;
   find('#status').textContent = `${nuclide.id}, ${lifeOf(nuclide, settings.lang)}`;
@@ -610,6 +658,7 @@ function play(): void {
   if (!flow.edges.length) return;
   if (timeline.year < LAST_YEAR) timeline.stop();
   hovered = null;
+  endGlance();
   if (settings.follow && !away) {
     away = heading ?? camera;
     moveTo(closeTo(flow.nuclides));
@@ -665,6 +714,7 @@ function hover(nuclide: Nuclide | null): void {
   over.classList.toggle('over-nuclide', nuclide !== null);
   if (nuclide === hovered || player) return;
   hovered = nuclide;
+  glanceAt(nuclide);
   showDetails();
   redraw('over');
 }
@@ -779,6 +829,7 @@ new ResizeObserver(() => {
 showMode();
 // So that there is something to go back to.
 if (isOpening || !asked()) window.history.replaceState(isOpening ? 'opening' : null, '', `#${selected.id}`);
+explainOnHover();
 showAll();
 if (hasIntro) {
   play();

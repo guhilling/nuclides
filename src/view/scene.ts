@@ -19,6 +19,8 @@ export interface Look {
   ink(nuclide: Nuclide): string;
   /** Not what is asked for at the moment: drawn flat, in a weaker colour, or in grey before its discovery. */
   isDim(nuclide: Nuclide): boolean;
+  /** How much of its colour that keeps, from 0 to 1. */
+  behind(): number;
   /** One of the few in the chosen area: gets a rim. */
   isMarked(nuclide: Nuclide): boolean;
   /** From 0 (not there) to 1; `FAINT` is not discovered yet. */

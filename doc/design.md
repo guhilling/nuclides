@@ -27,8 +27,9 @@ settings with their values; each can also be set by the address, such as `?view=
   1896). It stops at each element that has stable nuclides, 80 in all, until a click or six seconds have passed.
 - **Tours:** short stories (`src/content/tours.ts`). Each stop selects a nuclide and can change settings and play the
   decay. Its last stop names the sources; numbers without one come from the chart's own data.
-- **Wikipedia:** the panel shows a picture and the first sentences of the element's article. While the pointer is on a
-  nuclide, they stand at the lower right of the map instead, or at the left where they would cover it. The timeline's
+- **Wikipedia:** the panel shows a picture and the first sentences of the element's article. Once the
+  pointer rests on another nuclide, that one's stand at the lower right of the map, or at the left where they would cover
+  it, and stay a moment longer than the pointer; the panel has none again until the next click. The timeline's
   cards show the same of their event's article (`article` in `events.json`); opening the text there stops the years. All
   of it is on the site itself (`doc/data.md`), so visitors' browsers ask nobody else for anything. The setting
   `previews` turns it off.
@@ -36,7 +37,7 @@ settings with their values; each can also be set by the address, such as `?view=
   the language (`PLAIN` in `src/settings.ts`); every other setting has its default there, unless the address asks for
   it. The nerd mode adds the settings, the colours, amounts over time, the areas under "Even nerdier", and in the panel
   binding energy, spin, isomers and where a nuclide comes from. The normal mode also calls beta plus and electron capture
-  just "beta plus" where the data does not tell them apart. The mode chosen with the glasses is remembered in the
+  just "beta plus" where the data does not tell them apart. The mode chosen with the button is remembered in the
   browser, so `/` leads back to it.
 - **Contrast:** text has at least 4.5 to 1 and the colours of the nuclides 3 to 1 against what is behind them
   (WCAG 2.2); where a colour alone does not reach that, the tile gets a rim (`rimOn` in `src/view/colours.ts`), once it is large

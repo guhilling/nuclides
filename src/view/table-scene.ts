@@ -100,8 +100,8 @@ export class TableScene implements Scene {
       const shown = Math.max(...isotopes.map(look.opacity));
       const isDim = isotopes.every(look.isDim);
       g.globalAlpha = shown;
-      g.fillStyle = isDim ? mix(colours.card.fill, colours.background, 0.65) : colours.card.fill;
-      g.strokeStyle = isDim ? mix(colours.card.rim, colours.background, 0.65) : colours.card.rim;
+      g.fillStyle = isDim ? mix(colours.card.fill, colours.background, look.behind()) : colours.card.fill;
+      g.strokeStyle = isDim ? mix(colours.card.rim, colours.background, look.behind()) : colours.card.rim;
       g.lineWidth = 1.2;
       if (isotopes.some(look.isMarked)) [g.strokeStyle, g.lineWidth] = [colours.text, 2.4];
       g.beginPath();

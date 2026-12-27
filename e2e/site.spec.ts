@@ -142,7 +142,12 @@ test('previews Wikipedia with picture, author and licence, and asks nobody else 
   await expect(glance.locator('figcaption span')).toHaveCount(0);
   await expect(preview).toHaveCount(0);
   await page.mouse.move(5, 5);
+  // It stays a moment, and the panel is without one until the next choice.
+  await expect(glance).toBeVisible();
   await expect(glance).toBeHidden();
+  await expect(preview).toHaveCount(0);
+  await page.fill('#search', 'He-4');
+  await page.press('#search', 'Enter');
   await expect(preview).toContainText('Wikipedia: Helium');
   await page.locator('#timeline input').evaluate((input: HTMLInputElement) => {
     input.value = '1942';
@@ -326,16 +331,16 @@ test('explores an area', async ({ page }) => {
 
 test('has a nerd mode with an address of its own, and remembers it', async ({ page }) => {
   await page.goto('/?intro=false#Tc-99');
-  const glasses = page.getByRole('button', { name: 'Nerd-Modus' });
+  const nerdMode = page.getByRole('button', { name: 'Nerd-Modus' });
   // What only the nerd mode offers.
   const extras = [page.getByRole('button', { name: 'Einstellungen' }), page.locator('#colour'), page.getByRole('button', { name: 'Mengen über die Zeit' })];
   for (const extra of extras) await expect(extra).toHaveCount(0);
   for (const title of ['Entsteht aus', 'Elektroneneinfang']) await expect(page.locator('#details')).not.toContainText(title);
   await expect(page.locator('#details')).not.toContainText('Bindungsenergie');
   await expect(page.locator('[role=option][data-value="halo"]')).toHaveCount(0);
-  await glasses.click();
+  await nerdMode.click();
   await expect(page).toHaveURL(/\/nerd\?intro=false#Tc-99$/);
-  await expect(glasses).toHaveAttribute('aria-pressed', 'true');
+  await expect(nerdMode).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('#details')).toContainText('Bindungsenergie');
   for (const extra of extras) await expect(extra).toBeVisible();
   await expect(page.locator('#details')).toContainText('Entsteht aus');
@@ -346,18 +351,18 @@ test('has a nerd mode with an address of its own, and remembers it', async ({ pa
   await expect(page).toHaveURL(/\/nerd#U-238$/);
   await expect(page.locator('#colour')).toHaveAttribute('value', 'binding');
   await pick(page, '#areas', 'halo');
-  await glasses.click();
+  await nerdMode.click();
   await expect(page).toHaveURL(/:\d+\/#Li-11$/);
   await expect(page.locator('#area')).toBeEmpty();
   await expect(page.locator('#colour')).toHaveCount(0);
   await expect(page.locator('.legend')).toContainText('Alpha');
   await page.reload();
-  await expect(glasses).toHaveAttribute('aria-pressed', 'false');
+  await expect(nerdMode).toHaveAttribute('aria-pressed', 'false');
   // A link leads to the nerd mode, but does not choose it for good.
   await page.goto('/nerd#U-238');
-  await expect(glasses).toHaveAttribute('aria-pressed', 'true');
+  await expect(nerdMode).toHaveAttribute('aria-pressed', 'true');
   await page.goto('/#U-238');
-  await expect(glasses).toHaveAttribute('aria-pressed', 'false');
+  await expect(nerdMode).toHaveAttribute('aria-pressed', 'false');
 });
 
 test('picks from a menu by keyboard', async ({ page }) => {
@@ -381,6 +386,27 @@ test('picks from a menu by keyboard', async ({ page }) => {
   await expect(page.locator('#search')).toBeFocused();
   // Esc closed only the menu.
   await expect(page.locator('#area h2')).toHaveText('Medizin');
+});
+
+for (const lang of ['de', 'en']) {
+  test(`has all controls of the nerd mode in one row: ${lang}`, async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto(`/nerd?intro=false&lang=${lang}`);
+    await page.evaluate(() => document.fonts.ready);
+    expect(await page.locator('#top').evaluate((top) => top.offsetHeight)).toBeLessThan(80);
+  });
+}
+
+test('explains the buttons at the top after a rest', async ({ page }) => {
+  await page.goto('/?intro=false');
+  const tip = page.locator('.tip');
+  await page.hover('#nerd');
+  await expect(tip).toBeHidden();
+  await expect(tip).toHaveText(/Bindungsenergie/);
+  await expect(tip).toBeVisible();
+  await page.mouse.move(600, 400);
+  await expect(tip).toBeHidden();
+  await expect(page.locator('#top :is(button, input):not([data-tip])')).toHaveCount(0);
 });
 
 test('speaks English', async ({ page }) => {

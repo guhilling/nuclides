@@ -3,6 +3,8 @@ import { h } from './dom.ts';
 interface Choice {
   id: string;
   label: string;
+  /** Explains the choice after a while under the pointer. */
+  tip: string;
   value: string;
   groups: { label?: string; options: [value: string, name: string][] }[];
   onpick(value: string): void;
@@ -12,9 +14,9 @@ interface Choice {
  * A selection whose list is drawn by the page. The system's own menu follows the system's colours instead of the
  * page's: over the dark chart, macOS shows grey on grey.
  */
-export function picker({ id, label, value, groups, onpick }: Choice): HTMLElement {
+export function picker({ id, label, tip, value, groups, onpick }: Choice): HTMLElement {
   const name = groups.flatMap(({ options }) => options).find(([x]) => x === value)?.[1] ?? '';
-  const button = h('button', { id, type: 'button', class: 'pick-button', value, 'aria-haspopup': 'listbox', 'aria-expanded': 'false', 'aria-label': `${label}: ${name}`, title: name }, h('span', {}, name));
+  const button = h('button', { id, type: 'button', class: 'pick-button', value, 'aria-haspopup': 'listbox', 'aria-expanded': 'false', 'aria-label': `${label}: ${name}`, 'aria-description': tip, 'data-tip': tip }, h('span', {}, name));
   const option = ([x, text]: [string, string]) => h('div', { role: 'option', tabindex: '-1', 'data-value': x, 'aria-selected': String(x === value) }, text);
   const list = h(
     'div',
