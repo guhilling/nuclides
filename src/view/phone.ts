@@ -25,12 +25,33 @@ const tile = (nuclide: Nuclide, look: Look, content: (Node | string)[], more: Re
   return h('a', { href: `#${nuclide.id}`, 'data-id': nuclide.id, style: `background:${fill};color:${inkOn(fill)}`, ...more }, ...content);
 };
 
+/** The isotopes of the element in their order; a predicted one is only there while it is the chosen one. */
+export const isotopesOf = ({ z, n }: Nuclide, chart: Chart): Nuclide[] => chart.ground.filter((x) => x.z === z && (x.year !== null || x.n === n)).sort((a, b) => a.n - b.n);
+
+/** The isotope before or after, where there is one. */
+export function besides(nuclide: Nuclide, by: number, chart: Chart): Nuclide | undefined {
+  const all = isotopesOf(nuclide, chart);
+  return all[all.findIndex(({ n }) => n === nuclide.n) + by];
+}
+
+export interface Touched {
+  x: number;
+  y: number;
+  time: number;
+}
+
+/** 1 for a swipe to the left, which leads on, -1 for one to the right, 0 for anything else. */
+export function swipeOf(from: Touched, to: Touched, width: number): -1 | 0 | 1 {
+  const [dx, dy] = [to.x - from.x, to.y - from.y];
+  // At the edges, a swipe is the browser's own way back.
+  if (from.x < 24 || from.x > width - 24 || to.time - from.time > 600) return 0;
+  if (Math.abs(dx) < 60 || Math.abs(dx) < 2 * Math.abs(dy)) return 0;
+  return dx < 0 ? 1 : -1;
+}
+
 /** All isotopes of the element side by side: the way to the neighbours without the map. */
 export const isotopes = (nuclide: Nuclide, chart: Chart, look: Look): Node[] =>
-  chart.ground
-    .filter(({ z, year }) => z === nuclide.z && year !== null)
-    .sort((a, b) => a.n - b.n)
-    .map((x) => tile(x, look, [String(x.a)], { 'aria-label': x.id, 'aria-current': x.z === nuclide.z && x.n === nuclide.n ? 'true' : null }));
+  isotopesOf(nuclide, chart).map((x) => tile(x, look, [String(x.a)], { 'aria-label': x.id, 'aria-current': x.z === nuclide.z && x.n === nuclide.n ? 'true' : null }));
 
 /** The chain from top to bottom, which is how a phone is read. What branches off is named where it does. */
 export function steps(flow: Flow, look: Look, texts: Texts, lang: Lang): HTMLElement {
@@ -59,10 +80,12 @@ export function steps(flow: Flow, look: Look, texts: Texts, lang: Lang): HTMLEle
 interface Actions {
   start(tour: Tour): void;
   explore(area: string): void;
+  /** Only in the nerd mode, which a link can lead to. */
+  leaveNerd: (() => void) | null;
 }
 
 /** What there is to look at, and where there is more of it. */
-export function finder(texts: Texts, lang: Lang, area: Area | null, { start, explore }: Actions): Node[] {
+export function finder(texts: Texts, lang: Lang, area: Area | null, { start, explore, leaveNerd }: Actions): Node[] {
   const t = texts.phone;
   const share = async (event: Event) => {
     const button = event.currentTarget as HTMLElement;
@@ -77,11 +100,14 @@ export function finder(texts: Texts, lang: Lang, area: Area | null, { start, exp
       // Called off by the visitor.
     }
   };
+  const areas = (isNerdy: boolean) =>
+    h('ul', { class: 'tours' }, AREAS.filter(({ group }) => (group === 'nerdy') === isNerdy).map(({ id, title }) => h('li', {}, h('button', { 'aria-pressed': String(area?.id === id), onclick: () => explore(id) }, title[lang]))));
   return [
     h('section', { class: 'desktop' }, h('h2', {}, t.desktopTitle), h('p', {}, t.desktop), h('button', { class: 'quiet', onclick: share }, t.share)),
     h('h2', {}, texts.tours),
     h('ul', { class: 'tours' }, TOURS.map((tour) => h('li', {}, h('button', { onclick: () => start(tour) }, h('strong', {}, tour.title[lang]), h('small', {}, texts.steps(tour.steps.length)))))),
     h('h2', {}, texts.areaLabel),
-    h('ul', { class: 'tours' }, AREAS.filter(({ group }) => group !== 'nerdy').map(({ id, title }) => h('li', {}, h('button', { 'aria-pressed': String(area?.id === id), onclick: () => explore(id) }, title[lang])))),
+    areas(false),
+    ...(leaveNerd ? [h('h2', {}, texts.areaGroups.nerdy), areas(true), h('button', { class: 'quiet leave', onclick: leaveNerd }, t.leaveNerd)] : []),
   ];
 }

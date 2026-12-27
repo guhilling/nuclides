@@ -31,7 +31,7 @@ import { helpPanel, settingsPanel, toursPanel } from './view/panels.ts';
 import { Clicker, Player } from './view/player.ts';
 import { explainOnHover } from './view/tips.ts';
 import { picker } from './view/picker.ts';
-import { finder, isotopes, steps, tabs, type Page } from './view/phone.ts';
+import { besides, finder, isotopes, steps, swipeOf, tabs, type Page, type Touched } from './view/phone.ts';
 import { articleOf, preview } from './view/preview.ts';
 import { BEHIND, FAINT, START, type Arrow, type Camera, type Look, type Scene } from './view/scene.ts';
 import { drawChain } from './view/strip.ts';
@@ -65,10 +65,18 @@ function asked(): Nuclide | undefined {
     return undefined;
   }
 }
+/** What the browser keeps of each step, to go back to. */
+interface Entry {
+  isOpening: boolean;
+  /** On a phone. */
+  page: Page;
+  scrolled: number;
+}
 /** The four long decay series: uranium-radium, uranium-actinium, thorium and neptunium. */
 const SERIES = ['U-238', 'U-235', 'Th-232', 'Np-237'];
 /** A visit that no link leads to a nuclide starts with one of them; a reload counts as such a visit too. */
-const isOpening = !area && !asked() || window.history.state === 'opening';
+const entry = (): Partial<Entry> => window.history.state ?? {};
+const isOpening = !area && !asked() || Boolean(entry().isOpening);
 const hasIntro = isOpening && settings.intro && !calm.matches;
 let selected = (isOpening ? undefined : asked()) ?? (area && chart.get(area.start)) ?? chart.get(hasIntro ? SERIES[Math.floor(Math.random() * SERIES.length)]! : 'U-238')!;
 let hovered: Nuclide | null = null;
@@ -325,8 +333,7 @@ function showTop(): void {
     if (!found) search.reportValidity();
     else {
       search.value = '';
-      select(found);
-      openPage('nuclide');
+      turnTo('nuclide', () => select(found));
     }
   });
   search.addEventListener('input', () => search.setCustomValidity(''));
@@ -353,7 +360,7 @@ function showTop(): void {
       'div',
       { class: 'end' },
       nerd && button('settings', t.settingsLabel, () => openPanel('settings'), t.tips.settings),
-      h('button', { class: 'quiet', ...told(t.tips.tours), onclick: () => openPanel('tours') }, t.tours),
+      h('button', { class: 'quiet', id: 'tours', ...told(t.tips.tours), onclick: () => openPanel('tours') }, t.tours),
       h('button', { class: 'quiet', id: 'nerd', 'aria-pressed': String(nerd), ...told(nerd ? t.tips.nerdOff : t.tips.nerd), onclick: () => setMode(!nerd) }, t.nerdMode),
       button('help', t.helpLabel, () => openPanel('help'), t.tips.help),
       button(settings.scheme, t.schemes[settings.scheme], () => change({ scheme: nextScheme(settings.scheme, matchMedia('(prefers-color-scheme: dark)').matches) }), t.tips.scheme),
@@ -529,14 +536,45 @@ function showGlance(): void {
   else if (isLow && pointer.x < offsetWidth + 40) glance.classList.remove('left');
 }
 
-const isPhone = matchMedia('(max-width: 40rem)');
-let page: Page = area ? 'map' : 'nuclide';
+/** The same as in style.css; the second is a phone held sideways. */
+const isPhone = matchMedia('(max-width: 40rem), (max-width: 60rem) and (max-height: 30rem) and (pointer: coarse)');
+let page: Page = entry().page ?? (area ? 'map' : 'nuclide');
+/** What is chosen now belongs to a step in the browser that is there already. */
+let isSameStep = false;
+
+/** A new step in the browser, or the present one with another address. */
+function record(isNew: boolean, id = selected.id): void {
+  const { history } = window;
+  if (isNew) {
+    history.replaceState({ ...entry(), scrolled: scrollY }, '');
+    history.pushState({ page }, '', `#${id}`);
+  } else history.replaceState({ page }, '', `#${id}`);
+}
 
 /** A phone shows the nuclide, the map or what there is to explore; wide windows show all but the last at once. */
 function openPage(next: Page): void {
+  if (!isPhone.matches || page === next) return;
   page = next;
+  record(true);
   showPhone();
-  if (isPhone.matches) scrollTo(0, 0);
+  scrollTo(0, 0);
+  approach();
+}
+
+/** In 2D and 3D, all nuclides at once are too small for a finger. */
+function approach(): void {
+  if (!isPhone.matches || page !== 'map' || (heading ?? camera).zoom > 1) return;
+  if (members) moveTo(closeTo(framed()));
+  else if (settings.view !== 'table') moveTo(closeTo(focusOn(selected).flow.nuclides));
+}
+
+/** Opens a page for something: one step in the browser, not two. */
+function turnTo(next: Page, action: () => void): void {
+  const before = page;
+  openPage(next);
+  isSameStep = page !== before;
+  action();
+  isSameStep = false;
 }
 
 function showPhone(): void {
@@ -544,6 +582,8 @@ function showPhone(): void {
   // Beside a finger, there is no room for cards on the map.
   const cards = find('#cards');
   if (isPhone.matches !== (cards.parentElement !== map)) isPhone.matches ? map.after(cards) : find('#zoom').after(cards);
+  // Each step has its own place on the page, and with another page only the site can bring it back.
+  window.history.scrollRestoration = isPhone.matches ? 'manual' : 'auto';
   if (!isPhone.matches) return;
   const t = texts();
   rebuild(find('#tabs'), tabs(page, t, openPage));
@@ -560,13 +600,44 @@ function showPhone(): void {
   if (page === 'find') {
     find('#finder').replaceChildren(
       ...finder(t, settings.lang, area, {
-        start: (tour) => { openPage('map'); startTour(tour); },
-        explore: (id) => { openPage('map'); explore(id); },
+        start: (tour) => turnTo('map', () => startTour(tour)),
+        explore: (id) => turnTo('map', () => explore(id)),
+        leaveNerd: nerd ? () => setMode(false) : null,
       }),
     );
   }
 }
 isPhone.addEventListener('change', showAll);
+
+let touched: Touched | null = null;
+const main = find('main');
+const touchOf = ({ changedTouches: [touch], timeStamp }: TouchEvent): Touched => ({ x: touch!.clientX, y: touch!.clientY, time: timeStamp });
+main.addEventListener('touchstart', (event) => {
+  isFollowing = false;
+  const isFree = isPhone.matches && page === 'nuclide' && event.touches.length === 1 && !(event.target as Element).closest('#isotopes');
+  touched = isFree ? touchOf(event) : null;
+}, { passive: true });
+main.addEventListener('touchend', (event) => {
+  const by = touched ? swipeOf(touched, touchOf(event), innerWidth) : 0;
+  touched = null;
+  const next = by && besides(selected, by, chart);
+  // As with the arrow keys, not every isotope on the way is worth a step back.
+  if (!next) return;
+  isSameStep = true;
+  select(next);
+  isSameStep = false;
+}, { passive: true });
+main.addEventListener('touchcancel', () => (touched = null));
+
+/** Whether the page of a phone moves along with the decay, until a finger moves it. */
+let isFollowing = false;
+let followed: Element | null = null;
+function follow(): void {
+  const here = strip.querySelector('.steps .here');
+  if (!isFollowing || here === followed) return;
+  followed = here;
+  here?.scrollIntoView({ block: 'center', behavior: calm.matches ? 'auto' : 'smooth' });
+}
 
 let late = 0;
 /** While someone walks through the nuclides, the chain below only follows where they stay; until then the last one is grey. */
@@ -639,6 +710,7 @@ function showPlayer(): void {
     node.classList.toggle('here', !swarming && nuclide === current);
     node.classList.toggle('waiting', !swarming && (player.schedule.arrivals.get(nuclide) ?? 0) > player.time);
   }
+  follow();
 }
 
 type PanelName = 'settings' | 'help' | 'tours';
@@ -690,7 +762,11 @@ const guide = new Guide(find('#cards'), {
     const { view, colour } = beforeTour;
     duringTour = { view, colour, strip: 'chain', ...step.settings };
     change(duringTour, false);
+    // On a phone a whole tour is one step, so that Back leads to where it was chosen.
+    const isStep = isSameStep;
+    isSameStep ||= isPhone.matches;
     select(chart.get(step.id)!);
+    isSameStep = isStep;
     way = area ? (step.way ?? []).map((ends) => ends.join('>')) : null;
     wayStart = selected;
     wayBegin = performance.now();
@@ -786,7 +862,7 @@ function select(nuclide: Nuclide, isPassing = false): void {
   stop();
   selected = nuclide;
   forgetPointer();
-  if (location.hash.slice(1) !== nuclide.id) window.history[isPassing ? 'replaceState' : 'pushState'](null, '', `#${nuclide.id}`);
+  if (location.hash.slice(1) !== nuclide.id) record(!isPassing && !isSameStep);
   document.title = `${nuclide.id} · ${texts().title}`;
   find('#status').textContent = `${nuclide.id}, ${lifeOf(nuclide, settings.lang)}`;
   basin = settings.basin ? chart.basin(selected) : null;
@@ -832,6 +908,8 @@ function play(): void {
     away = heading ?? camera;
     moveTo(closeTo(flow.nuclides));
   }
+  isFollowing = isPhone.matches;
+  followed = null;
   player = new Player(chart, selected, flow, settings.playback === 'swarm' && !isInto);
   last = performance.now();
   showDetails();
@@ -852,6 +930,8 @@ function stop(): void {
 /** The camera that shows these nuclides as large as sensible. */
 function closeTo(nuclides: Nuclide[]): Partial<Camera> {
   const { clientWidth: w, clientHeight: h } = map;
+  // On a phone, the map may be on another page.
+  if (!w) return {};
   // Both scenes grow around the middle of the map.
   scene().layout(w, h, { ...(heading ?? camera), zoom: 1, x: 0, y: 0 }, look);
   const points = nuclides.map((x) => scene().centre(x)).map(([x, y]) => [x - w / 2, y - h / 2] as const);
@@ -928,7 +1008,7 @@ const release = (event: PointerEvent) => {
   const clicked = drag && !drag.moved && event.type === 'pointerup';
   drag = null;
   if (!clicked || timeline.skip()) return;
-  const nuclide = visible(scene().hit(event.offsetX, event.offsetY));
+  const nuclide = visible(scene().hit(event.offsetX, event.offsetY, event.pointerType === 'touch'));
   if (nuclide) select(nuclide);
 };
 over.addEventListener('pointerup', release);
@@ -992,13 +1072,19 @@ addEventListener('click', (event) => {
   if (!nuclide) return;
   event.preventDefault();
   select(nuclide);
+  if (isPhone.matches && page === 'nuclide') scrollTo(0, 0);
 });
-addEventListener('hashchange', () => {
-  // Back or forward in the browser: the tour's card would no longer fit.
+// Back or forward in the browser, or another address.
+addEventListener('popstate', () => {
   const nuclide = asked();
   if (!nuclide) return;
+  const { page: next = 'nuclide', scrolled = 0 } = entry();
+  page = next;
+  // The tour's card would no longer fit.
   guide.end();
   select(nuclide);
+  if (isPhone.matches) scrollTo(0, scrolled);
+  approach();
 });
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', showAll);
 matchMedia('(prefers-contrast: more)').addEventListener('change', showAll);
@@ -1017,11 +1103,12 @@ new ResizeObserver(() => {
 
 showMode();
 // So that there is something to go back to.
-if (isOpening || !asked()) window.history.replaceState(isOpening ? 'opening' : null, '', `#${selected.id}`);
+window.history.replaceState({ ...entry(), isOpening, page }, '', `#${selected.id}`);
 showAll();
 if (hasIntro) {
   play();
   isIntro = true;
+  isFollowing = false;
 }
 if (members) moveTo(closeTo(framed()));
 void document.fonts.ready.then(() => redraw());

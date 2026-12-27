@@ -580,3 +580,102 @@ for (const [scheme, view] of [['light', 'flat'], ['dark', 'table']]) {
     expect(violations.map(({ id, nodes }) => `${id}: ${nodes.map(({ target }) => target).join(' | ')}`)).toEqual([]);
   });
 }
+
+test.describe('on a phone', () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+
+  const swipe = (page: Page, from: number, to: number) =>
+    page.evaluate(([a, b]) => {
+      const target = document.querySelector('#details h2, #details')!;
+      const at = (x: number) => [new Touch({ identifier: 1, target, clientX: x, clientY: 400 })];
+      target.dispatchEvent(new TouchEvent('touchstart', { bubbles: true, touches: at(a!), changedTouches: at(a!) }));
+      target.dispatchEvent(new TouchEvent('touchend', { bubbles: true, touches: [], changedTouches: at(b!) }));
+    }, [from, to]);
+
+  test('swipes to the isotope beside', async ({ page }) => {
+    await page.goto('/?intro=false&lang=en#U-238');
+    await swipe(page, 300, 150);
+    await expect(heading(page)).toHaveText('239U');
+    await swipe(page, 150, 300);
+    await swipe(page, 150, 300);
+    await expect(heading(page)).toHaveText('237U');
+  });
+
+  test('goes back through the pages, to the place each was left at', async ({ page }) => {
+    await page.goto('/?intro=false&lang=en#U-238');
+    const tabs = page.locator('#tabs');
+    await page.evaluate(() => scrollTo(0, 500));
+    await tabs.getByRole('button', { name: 'Map' }).click();
+    await expect(page.locator('#map')).toBeVisible();
+    await tabs.getByRole('button', { name: 'Explore' }).click();
+    await page.locator('#finder button', { hasText: 'The way to gold' }).click();
+    await page.locator('.card.tour .main').click();
+    await expect(page.locator('.card.tour')).toContainText('2 of');
+    await page.goBack();
+    await expect(page.locator('#finder')).toBeVisible();
+    await expect(page.locator('.card.tour')).toHaveCount(0);
+    await page.goBack();
+    await expect(page.locator('#map')).toBeVisible();
+    await page.goBack();
+    await expect(heading(page)).toHaveText('238U');
+    await expect(heading(page)).toBeVisible();
+    expect(await page.evaluate(() => scrollY)).toBe(500);
+    await page.goForward();
+    await expect(page.locator('#map')).toBeVisible();
+  });
+
+  test('takes one step for a search from another page', async ({ page }) => {
+    await page.goto('/?intro=false&lang=en#U-238');
+    await page.locator('#tabs').getByRole('button', { name: 'Explore' }).click();
+    await page.locator('#search').fill('Co-60');
+    await page.locator('#search').press('Enter');
+    await expect(heading(page)).toHaveText('60Co');
+    await page.goBack();
+    await expect(page.locator('#finder')).toBeVisible();
+  });
+
+  test('moves along with the decay it plays', async ({ page }) => {
+    await page.goto('/?intro=false&lang=en#U-238');
+    await page.locator('#play').click();
+    await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(200);
+    await expect(page.locator('.steps .here')).toBeInViewport();
+  });
+
+  test('has a way out of the nerd mode', async ({ page }) => {
+    await page.goto('/nerd?intro=false&lang=en#U-238');
+    await page.locator('#tabs').getByRole('button', { name: 'Explore' }).click();
+    await expect(page.locator('#finder h2', { hasText: 'nerdier' })).toBeVisible();
+    await page.getByRole('button', { name: 'Leave the nerd mode' }).click();
+    await expect(page).toHaveURL(/localhost:\d+\/\?/);
+    await expect(page.locator('#finder h2', { hasText: 'nerdier' })).toHaveCount(0);
+  });
+
+  test('is accessible on every page', async ({ page }) => {
+    await page.goto('/?intro=false&lang=en#U-238');
+    for (const name of ['Nuclide', 'Map', 'Explore']) {
+      await page.locator('#tabs').getByRole('button', { name }).click();
+      // The row of isotopes is taken for links that skip to a part of the page.
+      const { violations } = await new AxeBuilder({ page }).disableRules('skip-link').analyze();
+      expect(violations.map(({ id, nodes }) => `${name}, ${id}: ${nodes.map(({ target }) => target).join(' | ')}`)).toEqual([]);
+    }
+  });
+
+  test('keeps the map between the bars on the smallest phone', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 568 });
+    await page.goto('/?intro=false#U-238');
+    await page.locator('#tabs').getByRole('button', { name: 'Karte' }).click();
+    const [peek, tabs] = [(await page.locator('#peek').boundingBox())!, (await page.locator('#tabs').boundingBox())!];
+    expect(peek.y + peek.height).toBeLessThanOrEqual(tabs.y + 1);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+  });
+
+  test('shows a tour beside the map when held sideways', async ({ page }) => {
+    await page.setViewportSize({ width: 844, height: 390 });
+    await page.goto('/?intro=false&lang=en#U-238');
+    await page.locator('#tabs').getByRole('button', { name: 'Explore' }).click();
+    await page.locator('#finder button', { hasText: 'The way to gold' }).click();
+    const [map, card] = [(await page.locator('#map').boundingBox())!, (await page.locator('.card.tour').boundingBox())!];
+    expect(map.x + map.width).toBeLessThanOrEqual(card.x);
+    expect(map.height).toBeGreaterThan(200);
+  });
+});
