@@ -74,7 +74,7 @@ export interface Scene {
   readonly unit: number;
   /** How far lines between nuclides curve, as a part of their length. */
   readonly bend: number;
-  hit(x: number, y: number): Nuclide | null;
+  hit(x: number, y: number, isFinger?: boolean): Nuclide | null;
   /** The nuclide next to this one on the screen. */
   neighbour(nuclide: Nuclide, dx: number, dy: number): Nuclide | null;
 }

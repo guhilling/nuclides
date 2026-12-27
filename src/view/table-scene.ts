@@ -224,11 +224,13 @@ export class TableScene implements Scene {
     return [...this.#tiles].some(([z, [x, y, w, h]]) => z > 0 && x + w > left + 6 && x < left + width - 6 && y + h > top + 6 && y < top + height - 6);
   }
 
-  hit(x: number, y: number): Nuclide | null {
+  /** A finger cannot choose between isotopes of a few pixels; it gets the element's main one. */
+  hit(x: number, y: number, isFinger = false): Nuclide | null {
     for (const { z, isotopes, main } of this.#elements) {
       if (!z && !this.hasNeutron) continue;
       const [left, top, w, h] = this.#tiles.get(z)!;
       if (x < left || x > left + w || y < top || y > top + h) continue;
+      if (isFinger && this.#cells.get(main)![2] < 14) return main;
       const bars = isotopes.every((isotope) => this.#cells.get(isotope)![1] + this.#cells.get(isotope)![3] > top + h * 0.8);
       for (const isotope of isotopes) {
         const [cx, cy, cw, ch] = this.#cells.get(isotope)!;
