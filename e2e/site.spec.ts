@@ -70,11 +70,13 @@ for (const view of ['flat', 'space', 'table']) {
     await page.click('#play');
     await expect(page.locator('#now')).toContainText('Ra-226');
     await page.click('#play');
-    await page.focus('#over');
     await page.keyboard.press('ArrowRight');
+    // A new size draws the chain anew, and must not lose where the decay is.
+    await page.setViewportSize({ width: 1100, height: 700 });
     await expect(page.locator('#now')).toContainText('Rn-222');
     await expect(page.locator('#strip a.here')).toHaveAttribute('data-id', 'Rn-222');
     await expect(page.locator('#now')).toContainText('Heliumkern');
+    await page.focus('#over');
     await page.keyboard.press('ArrowLeft');
     await expect(page.locator('#now')).toContainText('Ra-226');
     await page.keyboard.press('Escape');
