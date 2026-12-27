@@ -7,6 +7,7 @@ import './style.css';
 import { AREAS, GROUPS, membersOf, remarkOn, type Area } from './content/areas.ts';
 import { ELEMENTS } from './content/elements.ts';
 import { TEXTS } from './content/texts.ts';
+import { TOURS, type Tour } from './content/tours.ts';
 import file from './data/nuclides.json';
 import { Chart } from './model/chart.ts';
 import { daughterOf, familyOf, type Family } from './model/decay.ts';
@@ -23,15 +24,17 @@ import { describe } from './view/details.ts';
 import { find, h, rebuild } from './view/dom.ts';
 import { Guide } from './view/guide.ts';
 import { icon } from './view/icons.ts';
-import { drawGlow, drawHint, drawOverlay, drawRoute, type Focus } from './view/overlay.ts';
+import { signAt } from './view/explain.ts';
+import { drawGlow, drawHint, drawOverlay, drawRoute, goalsOf, type Focus } from './view/overlay.ts';
+import { legend } from './view/legend.ts';
 import { helpPanel, settingsPanel, toursPanel } from './view/panels.ts';
 import { Clicker, Player } from './view/player.ts';
 import { explainOnHover } from './view/tips.ts';
 import { picker } from './view/picker.ts';
 import { articleOf, preview } from './view/preview.ts';
-import { BEHIND, FAINT, START, type Camera, type Look, type Scene } from './view/scene.ts';
+import { BEHIND, FAINT, START, type Arrow, type Camera, type Look, type Scene } from './view/scene.ts';
 import { drawChain } from './view/strip.ts';
-import { TableScene } from './view/table-scene.ts';
+import { TableScene, type Box } from './view/table-scene.ts';
 import { Timeline } from './view/timeline.ts';
 
 const chart = new Chart(file as unknown as NuclideFile);
@@ -39,6 +42,7 @@ const root = document.documentElement;
 const flatScene = new ChartScene(chart);
 const tableScene = new TableScene(chart);
 const clicker = new Clicker();
+const tips = explainOnHover();
 for (const type of ['click', 'keydown'] as const) addEventListener(type, () => { if (settings.clicks) clicker.wake(); }, { capture: true });
 const names = { de: ELEMENTS.map(({ name }) => name.de), en: ELEMENTS.map(({ name }) => name.en) };
 const elementYears = ELEMENTS.map(({ year }) => year);
@@ -89,14 +93,51 @@ const focused = () => (player ? selected : (settled ?? selected));
 /** The finest ways are left out of the drawing; the list of decays names them all. */
 const LEAST = 1e-3;
 const focusCache = new Map<Nuclide, Focus>();
+/** The chain of a nuclide, or for one that does not decay the ways that lead to it. */
 function focusOn(nuclide: Nuclide): Focus {
   let focus = focusCache.get(nuclide);
   if (!focus) {
-    const origins = chart.parents(nuclide).filter(({ from, share }) => from.year && share > 0.05);
-    focus = { nuclide, flow: chart.flow(nuclide, LEAST), origins };
+    const flow = chart.flow(nuclide, LEAST);
+    const isInto = !flow.edges.length;
+    // The neutron has no place in the periodic table that a line could start from.
+    focus = { nuclide, flow: isInto ? chart.waysTo(nuclide, ({ z }) => z > 0 || settings.view !== 'table') : flow, isInto };
     focusCache.set(nuclide, focus);
   }
+  // Where reactions lead to a nuclide, the decays that do so too would only mislead.
+  if (focus.isInto && area?.route) return { nuclide, flow: { nuclides: [nuclide], edges: [], reached: new Map([[nuclide, 1]]) }, isInto: true };
   return focus;
+}
+
+/** The same, except that a tour along the arrows is not about where else its nuclides go. */
+function shownFocus(nuclide: Nuclide): Focus {
+  return way && !player && nuclide === wayStart ? { nuclide, flow: { nuclides: [nuclide], edges: [], reached: new Map([[nuclide, 1]]) }, isInto: false } : focusOn(nuclide);
+}
+
+let minor: { selected: Nuclide; members: Set<Nuclide>; found: Set<Nuclide> } | null = null;
+/** What belongs to the chain of the chosen nuclide, but not to the area. */
+function isMinor(nuclide: Nuclide): boolean {
+  if (!members) return false;
+  if (minor?.selected !== selected || minor.members !== members) {
+    const found = new Set(focusOn(selected).flow.nuclides.map(({ z, n }) => chart.at(z, n)[0]!).filter((x) => !members!.has(x)));
+    minor = { selected, members, found };
+  }
+  return minor.found.has(nuclide);
+}
+
+/** The arrows of the area that a tour is about at the moment, in their order; `null` without a tour. */
+let way: string[] | null = null;
+/** The nuclide it chose; visitors may go on to others. */
+let wayStart: Nuclide | null = null;
+let wayBegin = 0;
+const EACH = 700;
+const isDrawingWay = () => way !== null && way.length > 0 && !calm.matches && performance.now() - wayBegin < way.length * EACH;
+function arrows(): Arrow[] {
+  if (!area?.route || !isPresent() || player) return [];
+  return area.route.steps.map(([from, to, kind]) => {
+    const at = way?.indexOf(`${from}>${to}`) ?? 0;
+    const passed = calm.matches ? 1 : (performance.now() - wayBegin) / EACH - at;
+    return { from: chart.get(from)!, to: chart.get(to)!, isDecay: kind === 'decay', isAside: at < 0, done: way && at >= 0 ? Math.max(0, Math.min(1, passed)) : 1 };
+  });
 }
 
 // ---- Drawing ----
@@ -121,7 +162,7 @@ function prepare(): void {
   const isOutside = (nuclide: Nuclide) => members !== null && !members.has(nuclide);
   const isDim = (nuclide: Nuclide) =>
     isAhead(nuclide) ||
-    isOutside(nuclide) ||
+    (isOutside(nuclide) && !isMinor(nuclide)) ||
     (family !== null && !familiesOf(nuclide).has(family)) ||
     (basin !== null && !basin.has(nuclide));
   // Around whole regions, rims would be a grid.
@@ -136,7 +177,7 @@ function prepare(): void {
     if (isAhead(nuclide)) return colours.dim;
     let result = fills.get(nuclide);
     if (!result) fills.set(nuclide, (result = colourOf(nuclide, chart, settings.colour, colours)));
-    if (isOutside(nuclide)) return grey(result);
+    if (isOutside(nuclide) && !isMinor(nuclide)) return grey(result);
     // The stable ones have the strongest contrast of all, and would outshine what is chosen.
     return isDim(nuclide) ? mix(result, colours.background, nuclide.stable ? BEHIND - 0.2 : BEHIND) : result;
   };
@@ -149,7 +190,8 @@ function prepare(): void {
     fill,
     ink: (nuclide) => inkOn(fill(nuclide)),
     isDim,
-    isMarked: (nuclide) => hasRims() && !isDim(nuclide),
+    isMinor,
+    isMarked: (nuclide) => hasRims() && !isDim(nuclide) && !isOutside(nuclide),
     bands(nuclide) {
       if (isDim(nuclide)) return null;
       if (!bands.has(nuclide)) bands.set(nuclide, partsOf(nuclide, chart, colours, settings));
@@ -207,33 +249,37 @@ function tick(now: number): void {
     // At the end of a chain the map is free again; a swarm's result stays to be seen.
     if (player.isDone && (isIntro || !player.atoms.length)) stop();
   }
+  if (isDrawingWay()) redraw('over');
   tableScene.hasNeutron = selected.z === 0;
   if (dirty.base) {
     scene().layout(map.clientWidth, map.clientHeight, camera, look);
     const g = context(base);
-    if (isPresent()) drawGlow(g, scene(), selected, look);
+    if (isPresent()) {
+      const focus = shownFocus(selected);
+      const goal = goalsOf(focus).sort((a, b) => focus.flow.reached.get(b)! - focus.flow.reached.get(a)!)[0];
+      if (goal) drawGlow(g, scene(), goal, look.colours.goal);
+      drawGlow(g, scene(), selected, look.colours.chosen);
+    }
     scene().draw(g, look);
   }
   if (dirty.over) {
     const g = context(over);
-    let focus = focusOn(focused());
-    // The neutron has no place in the periodic table that a line could start from.
-    if (settings.view === 'table' && !tableScene.hasNeutron) focus = { ...focus, origins: focus.origins.filter(({ from }) => from.z > 0) };
-    if (settings.view === 'table' && timeline.year === LAST_YEAR) {
+    const focus = shownFocus(focused());
+    const goals = isPresent() ? goalsOf(focus) : [];
+    if (settings.view === 'table' && isPresent()) {
       for (const z of new Set([focus.nuclide, ...focus.flow.nuclides].map((x) => x.z))) tableScene.outline(g, z, look.colours.accent, 3.5);
+      for (const { z } of goals) tableScene.outline(g, z, look.colours.goal, 4);
       tableScene.outline(g, selected.z, look.colours.chosen, 4);
     }
+    for (const goal of goals) drawMark(g, look.colours, scene().corners(goal), scene().unit, look.colours.goal);
     if (isPresent()) drawMark(g, look.colours, scene().corners(selected), scene().unit, look.colours.chosen);
-    if (area?.route) {
-      // What decays into a nuclide has nothing to do with this way.
-      focus = { ...focus, origins: [] };
-      if (isPresent() && !player) drawRoute(g, scene(), area.route.steps.map(([from, to, kind]) => ({ from: chart.get(from)!, to: chart.get(to)!, isDecay: kind === 'decay' })), look);
-    }
+    drawRoute(g, scene(), arrows(), look);
     // While the past is shown, the last choice would only be in the way.
     if (settled || isPresent()) drawOverlay(g, scene(), focus, look, player, selected);
     if (hovered && hovered !== settled && (hovered !== selected || !isPresent())) drawHint(g, scene(), hovered, look);
   }
-  dirty = { base: false, over: Boolean(player?.running) };
+  dirty = { base: false, over: Boolean(player?.running) || isDrawingWay() };
+  updateLegend();
 }
 
 /** Where the camera is on its way to; `null` when it rests. */
@@ -319,26 +365,50 @@ function showTop(): void {
   );
 }
 
+const legendBox = find('#legend');
+const isNarrow = matchMedia('(max-width: 62rem)');
+/** Shown by hand, even where it covers something. */
+let isLegendAsked = false;
+/** Its place on the map, which it keeps while hidden. */
+let legendPlace: Box = [0, 0, 0, 0];
+
 function showLegend(): void {
   const t = texts();
-  const colours = pageColours;
-  const square = (colour: string) => h('i', { style: `background:${colour}` });
-  const items: Node[] = [];
-  if (settings.colour === 'decay') {
-    items.push(h('span', {}, square(colours.stable), t.stable));
-    for (const key of ['beta-minus', 'beta-plus', 'alpha', 'fission', 'proton', 'neutron'] as const) {
-      items.push(h('button', { 'aria-pressed': String(family === key), title: t.emits[key], onclick: () => filterBy(family === key ? null : key) }, square(colours.family[key]), t.families[key]));
-    }
-    if (settings.primordial) items.push(h('span', {}, square(`linear-gradient(${colours.stable} 50%, ${colours.family.alpha} 50%)`), t.primordial));
-    if (family) items.push(h('button', { onclick: () => filterBy(null) }, t.legendAll));
-  } else {
-    const [first, , , end] = t.ramp[settings.colour];
-    if (settings.colour === 'life') items.push(h('span', {}, square(colours.stable), t.stable));
-    const inner = t.ramp[settings.colour].slice(1, 3).filter(Boolean);
-    items.push(h('span', {}, first!, h('span', { class: 'ramp', title: inner.join(' · ') }, colours.ramp.map(square)), end!));
+  const reaction = area?.route?.reaction[settings.lang].replace(/ \(.*/, '') ?? null;
+  legendBox.setAttribute('aria-label', t.legend.title);
+  rebuild(legendBox, legend(t, { settings, colours: pageColours, family, reaction, hasArea: area !== null }, { filter: filterBy, close: toggleLegend }));
+  legendBox.hidden = false;
+  legendPlace = [legendBox.offsetLeft, legendBox.offsetTop, legendBox.offsetWidth, legendBox.offsetHeight];
+  rebuild(find('#key'), [h('button', { class: 'quiet', id: 'show-legend', 'data-tip': t.legend.tip, 'aria-description': t.legend.tip, onclick: toggleLegend }, t.legend.title)]);
+  updateLegend();
+}
+
+/** Closer to the map, on a small screen or beside cards, it would cover what is looked at. */
+const isLegendInWay = () =>
+  isNarrow.matches || find('#cards').childElementCount > 0 || (heading ?? camera).zoom > 1.15 || (settings.view === 'table' && tableScene.isUnder(legendPlace));
+
+function updateLegend(): void {
+  const isInWay = isLegendInWay();
+  if (!isInWay) isLegendAsked = false;
+  legendBox.hidden = !(isLegendAsked || (settings.legend && !isInWay));
+  document.querySelector('#show-legend')?.setAttribute('aria-pressed', String(!legendBox.hidden));
+}
+
+function toggleLegend(): void {
+  const isOpen = !legendBox.hidden;
+  // Where it hides by itself, it is asked for just this once.
+  if (isLegendInWay()) isLegendAsked = !isOpen;
+  else {
+    settings = { ...settings, legend: !isOpen };
+    save(settings, nerd);
   }
-  items.push(h('span', {}, square(colours.unknown), t.unknown));
-  rebuild(find('#legend'), items);
+  updateLegend();
+  if (isOpen) find('#show-legend').focus({ preventScroll: true });
+  else if (isNarrow.matches) {
+    // The map may be far above its button there.
+    legendBox.scrollIntoView({ block: 'center' });
+    legendBox.querySelector('button')!.focus({ preventScroll: true });
+  }
 }
 
 function filterBy(next: Family | null): void {
@@ -347,8 +417,15 @@ function filterBy(next: Family | null): void {
   redraw();
 }
 
+/** What the button beside the half-life plays: the decay, or for a stable nuclide the ways to it. */
+function playable(nuclide: Nuclide): { label: string; tip: string; action: () => void } | null {
+  const { flow, isInto } = focusOn(nuclide);
+  const t = texts();
+  return flow.edges.length ? { label: isInto ? t.origin : t.decay, tip: isInto ? t.tips.playWays : t.tips.play, action: toggle } : null;
+}
+
 function showDetails(): void {
-  rebuild(details, describe(focused(), chart, texts(), settings.lang, pageColours, toggle, settings.previews && isPinned, nerd));
+  rebuild(details, describe(focused(), chart, texts(), settings.lang, pageColours, playable(focused()), settings.previews && isPinned, nerd));
   showPlay();
   showGlance();
   showArea();
@@ -360,10 +437,12 @@ function showArea(): void {
   const { lang } = settings;
   if (!area) return find('#area').replaceChildren();
   const remark = remarkOn(area, focused(), chart);
+  const tour = TOURS.find((x) => x.area === area!.id);
   const url = `https://${lang}.wikipedia.org/wiki/${encodeURIComponent(area.article[lang].replaceAll(' ', '_'))}`;
   rebuild(find('#area'), [
     h('div', {}, h('h2', {}, area.title[lang]), h('p', {}, area.text[lang], ' ', h('a', { href: url, target: '_blank', rel: 'noreferrer' }, 'Wikipedia')),
-      area.route && h('p', { class: 'route' }, h('b', {}, '→'), ` ${area.route.reaction[lang]} · `, h('b', { class: 'falls' }, '→'), ` ${t.routeDecay}`)),
+      area.route && h('p', { class: 'route' }, h('b', {}, '→'), ` ${area.route.reaction[lang]} · `, h('b', { class: 'falls' }, '→'), ` ${t.routeDecay}`,
+        tour && h('button', { class: 'quiet way', 'data-tip': t.tips.way, 'aria-description': t.tips.way, onclick: () => startTour(tour) }, icon('play'), t.showWay))),
     h(
       'div',
       {},
@@ -374,8 +453,8 @@ function showArea(): void {
   ]);
 }
 
-/** What the camera has to show of the area: predicted nuclides only while they are drawn. */
-const framed = () => [...members!].filter((x) => x.year !== null || settings.predicted);
+/** What the camera has to show of the area, with the chain through it: predicted nuclides only while they are drawn. */
+const framed = () => [...members!, ...chart.ground.filter(isMinor)].filter((x) => x.year !== null || settings.predicted);
 
 /** Highlights an area and moves closer to it; an empty name ends that. */
 function explore(id: string): void {
@@ -443,23 +522,34 @@ function showGlance(): void {
   else if (isLow && pointer.x < offsetWidth + 40) glance.classList.remove('left');
 }
 
+let late = 0;
+/** While someone walks through the nuclides, the chain below only follows where they stay; until then the last one is grey. */
+function showStripLater(): void {
+  strip.classList.add('stale');
+  strip.setAttribute('aria-busy', 'true');
+  clearTimeout(late);
+  late = window.setTimeout(showStrip, 2000);
+}
+
 function showStrip(): void {
+  clearTimeout(late);
+  strip.classList.remove('stale');
+  strip.removeAttribute('aria-busy');
   const t = texts();
-  const { flow } = focusOn(selected);
-  const chain = settings.strip === 'chain';
-  const decays = flow.edges.length > 0;
-  const title = !decays ? t.noDecay(selected.id) : chain ? t.chainOf(selected.id) : t.amountsOf(selected.id);
+  const { flow, isInto } = focusOn(selected);
+  const chain = settings.strip === 'chain' || isInto;
+  const hasLines = flow.edges.length > 0;
+  const title = isInto ? (hasLines ? t.waysTo(selected.id) : t.noDecay(selected.id)) : chain ? t.chainOf(selected.id) : t.amountsOf(selected.id);
   const width = strip.clientWidth - 40;
   rebuild(strip, [
     h(
       'div',
       { class: 'head' },
       h('h2', {}, title),
-      nerd && h('div', { class: 'nav', role: 'group', 'aria-label': t.stripLabel }, OPTIONS.strip.map((value) => h('button', { 'aria-pressed': String(settings.strip === value), onclick: () => change({ strip: value }) }, t.strips[value]))),
-      !decays && !area?.route && focusOn(selected).origins.some(({ from }) => from.z > 0 || settings.view !== 'table') && h('span', { class: 'dashed' }, t.dashed),
+      nerd && !isInto && h('div', { class: 'nav', role: 'group', 'aria-label': t.stripLabel }, OPTIONS.strip.map((value) => h('button', { 'aria-pressed': String(settings.strip === value), onclick: () => change({ strip: value }) }, t.strips[value]))),
       h('output', { id: 'now' }),
     ),
-    ...(decays ? [chain ? drawChain(chart, flow, pageLook(), t, settings.lang, width) : drawAmounts(chart, selected, t, settings.lang, width)] : []),
+    ...(hasLines ? [chain ? drawChain(chart, flow, pageLook(), t, settings.lang, width, isInto) : drawAmounts(chart, selected, t, settings.lang, width)] : []),
   ]);
   showPlayer();
 }
@@ -468,13 +558,11 @@ function showStrip(): void {
 function showPlay(): void {
   const button = details.querySelector<HTMLElement>('#play');
   if (!button) return;
-  const [name, label] = player?.running ? ['pause', texts().pause] : ['play', texts().play];
+  const { isInto } = focusOn(focused());
+  const [name, label] = player?.running ? ['pause', texts().pause] : ['play', isInto ? texts().playWays : texts().play];
   if (button.dataset.icon === name) return;
   button.dataset.icon = name;
   button.setAttribute('aria-label', label);
-  button.dataset.tip = texts().tips.play;
-  button.setAttribute('aria-description', texts().tips.play);
-  button.setAttribute('aria-keyshortcuts', 'Space');
   button.querySelector('.round')!.replaceChildren(icon(name));
 }
 
@@ -533,9 +621,14 @@ function showPanel(): void {
   const contents = {
     help: () => helpPanel(texts(), close),
     settings: () => settingsPanel(settings, texts(), change, reset, close),
-    tours: () => toursPanel(texts(), settings.lang, (tour) => { close(); explore(''); guide.start(tour); }, close),
+    tours: () => toursPanel(texts(), settings.lang, (tour) => { close(); startTour(tour); }, close),
   };
   panelBox.replaceChildren(...contents[panel]());
+}
+
+function startTour(tour: Tour): void {
+  explore(tour.area ?? '');
+  guide.start(tour);
 }
 
 /** The visitor's own settings while a tour uses others, and those. */
@@ -552,13 +645,19 @@ const guide = new Guide(find('#cards'), {
     duringTour = { view, colour, strip: 'chain', ...step.settings };
     change(duringTour, false);
     select(chart.get(step.id)!);
+    way = area ? (step.way ?? []).map((ends) => ends.join('>')) : null;
+    wayStart = selected;
+    wayBegin = performance.now();
+    if (area) moveTo(closeTo(step.way ? step.way.flat().map((id) => chart.get(id)!) : framed()));
     if (step.play) play();
   },
   onEnd() {
     // What the tour changed goes back; what visitors changed themselves stays.
     const own = Object.entries(duringTour).filter(([key, value]) => settings[key as keyof Settings] === value).map(([key]) => [key, beforeTour![key as keyof Settings]]);
     beforeTour = null;
+    way = null;
     change(Object.fromEntries(own));
+    if (members) moveTo(closeTo(framed()));
   },
 });
 
@@ -584,6 +683,7 @@ function change(part: Partial<Settings>, keep = true): void {
   if (changed('playback')) stop();
   if (changed('history')) history = new History(chart.ground, elementYears, settings.history);
   if (changed('view')) {
+    focusCache.clear();
     forgetPointer();
     // From and to the table there is nothing to turn.
     away = null;
@@ -634,17 +734,19 @@ function showAll(): void {
   redraw();
 }
 
-function select(nuclide: Nuclide, trace: 'push' | 'replace' = 'push'): void {
+/** `isPassing`: on the way with the arrow keys, where not every tile is worth a step back in the browser. */
+function select(nuclide: Nuclide, isPassing = false): void {
   stop();
   selected = nuclide;
   forgetPointer();
-  if (location.hash.slice(1) !== nuclide.id) window.history[`${trace}State`](null, '', `#${nuclide.id}`);
+  if (location.hash.slice(1) !== nuclide.id) window.history[isPassing ? 'replaceState' : 'pushState'](null, '', `#${nuclide.id}`);
   document.title = `${nuclide.id} · ${texts().title}`;
   find('#status').textContent = `${nuclide.id}, ${lifeOf(nuclide, settings.lang)}`;
   basin = settings.basin ? chart.basin(selected) : null;
   details.scrollTop = 0;
   showDetails();
-  showStrip();
+  if (isPassing) showStripLater();
+  else showStrip();
   redraw();
 }
 
@@ -673,15 +775,16 @@ details.addEventListener('keydown', (event) => {
 });
 
 function play(): void {
-  const { flow } = focusOn(selected);
+  const { flow, isInto } = focusOn(selected);
   if (!flow.edges.length) return;
+  if (strip.classList.contains('stale')) showStrip();
   if (timeline.year < LAST_YEAR) timeline.stop();
   forgetPointer();
   if (settings.follow && !away) {
     away = heading ?? camera;
     moveTo(closeTo(flow.nuclides));
   }
-  player = new Player(chart, selected, flow, settings.playback === 'swarm');
+  player = new Player(chart, selected, flow, settings.playback === 'swarm' && !isInto);
   last = performance.now();
   showDetails();
   showPlayer();
@@ -741,7 +844,17 @@ over.addEventListener('pointermove', (event) => {
     drag = null;
   }
   pointer = { x: event.offsetX, y: event.offsetY };
-  if (!drag || !pointers.has(event.pointerId)) return hover(visible(scene().hit(event.offsetX, event.offsetY)));
+  if (!drag || !pointers.has(event.pointerId)) {
+    const sign = isPresent() && event.pointerType === 'mouse' ? signAt(scene(), shownFocus(focused()), arrows(), area?.route?.reaction[settings.lang] ?? '', texts(), settings.lang, [event.offsetX, event.offsetY]) : null;
+    tips.at(sign, event.clientX, event.clientY);
+    if (!sign) return hover(visible(scene().hit(event.offsetX, event.offsetY)));
+    // The chain the sign belongs to has to stay.
+    clearTimeout(resting);
+    if (hovered !== settled) redraw('over');
+    hovered = settled;
+    return;
+  }
+  tips.at(null, 0, 0);
   pointers.set(event.pointerId, { x: event.offsetX, y: event.offsetY });
   if (pointers.size === 2) {
     const now = apart();
@@ -772,7 +885,10 @@ const release = (event: PointerEvent) => {
 };
 over.addEventListener('pointerup', release);
 over.addEventListener('pointercancel', release);
-over.addEventListener('pointerleave', () => hover(null));
+over.addEventListener('pointerleave', () => {
+  tips.at(null, 0, 0);
+  hover(null);
+});
 // What was under the pointer may have moved away.
 for (const type of ['pointerdown', 'wheel']) over.addEventListener(type, () => hover(null), { passive: true });
 over.addEventListener('wheel', (event) => {
@@ -788,8 +904,7 @@ over.addEventListener('keydown', (event) => {
   else if (arrow) {
     let next = scene().neighbour(selected, ...arrow);
     while (next && !visible(next)) next = scene().neighbour(next, ...arrow);
-    // Not every tile on the way is worth a step back in the browser.
-    if (next) select(next, 'replace');
+    if (next) select(next, true);
   } else if (event.key === 'Enter') toggle();
   else if (event.key === '+') zoom(1.4);
   else if (event.key === '-') zoom(1 / 1.4);
@@ -840,17 +955,21 @@ addEventListener('hashchange', () => {
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', showAll);
 matchMedia('(prefers-contrast: more)').addEventListener('change', showAll);
 new ResizeObserver(() => redraw()).observe(map);
+new MutationObserver(() => {
+  isLegendAsked = false;
+  updateLegend();
+}).observe(find('#cards'), { childList: true });
 let width = 0;
 new ResizeObserver(() => {
   if (strip.clientWidth === width) return;
   width = strip.clientWidth;
+  showLegend();
   showStrip();
 }).observe(strip);
 
 showMode();
 // So that there is something to go back to.
 if (isOpening || !asked()) window.history.replaceState(isOpening ? 'opening' : null, '', `#${selected.id}`);
-explainOnHover();
 showAll();
 if (hasIntro) {
   play();

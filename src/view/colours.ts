@@ -46,6 +46,8 @@ export interface Colours {
   unknown: string;
   /** Around the nuclide that was chosen; nothing else has it. */
   chosen: string;
+  /** Around where its decays end. */
+  goal: string;
   /** For what is not discovered yet. */
   dim: string;
   family: Record<Family, string>;
@@ -76,6 +78,7 @@ export function readColours({ tiles, cards }: Settings, stage: boolean): Colours
     stable: step(dark ? 'white' : 'black'),
     unknown: step(dark ? 'grey-soft' : 'grey'),
     chosen: step(dark ? 'orange-soft' : 'logo-dot-dark'),
+    goal: step(dark ? 'emerald-soft' : 'emerald-strong'),
     dim: step(dark ? 'charcoal' : 'grey-light'),
     family,
     ramp: RAMP.map(step),

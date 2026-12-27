@@ -1,4 +1,4 @@
-import type { Flow, FlowEdge, Origin } from '../model/chart.ts';
+import type { Flow, FlowEdge } from '../model/chart.ts';
 import { daughterOf, familyOf } from '../model/decay.ts';
 import { lifeOf } from '../model/format.ts';
 import type { Nuclide } from '../model/nuclide.ts';
@@ -6,7 +6,7 @@ import { TRAVEL } from '../model/playback.ts';
 import { lifeScale } from '../model/scale.ts';
 import { drawMark, mix } from './colours.ts';
 import type { Player } from './player.ts';
-import { FONT, type Look, type Point, type Scene } from './scene.ts';
+import { FONT, type Arrow, type Look, type Point, type Scene } from './scene.ts';
 
 /** From one point to another in a gentle curve: to the right above, to the left below. */
 class Curve {
@@ -35,6 +35,18 @@ class Curve {
   }
 }
 
+export const chainCurve = (scene: Scene, from: Nuclide, to: Nuclide): Curve => new Curve(scene.centre(from), scene.centre(to), scene.bend);
+
+/** Long arrows are flat, so that they stay on the map. */
+export function routeCurve(scene: Scene, from: Nuclide, to: Nuclide): Curve {
+  const [a, b] = [scene.centre(from), scene.centre(to)];
+  return new Curve(a, b, Math.min(scene.bend || 0.12, 70 / (Math.hypot(b[0] - a[0], b[1] - a[1]) || 1)));
+}
+
+/** Where the decays of a nuclide end, those that only a trace leads to left out. */
+export const goalsOf = ({ flow, isInto }: Focus): Nuclide[] =>
+  isInto ? [] : flow.nuclides.filter((x) => flow.edges.length > 0 && flow.reached.get(x)! > 0.02 && !flow.edges.some(({ from }) => from === x));
+
 /** One of the two is told by the line's width, the other by how saturated its colour is. */
 export function lineStyle({ from, mode, probability }: FlowEdge, { settings, colours }: Look, widest: number): { width: number; colour: string } {
   const life = lifeScale(from) / 0.92;
@@ -47,19 +59,19 @@ export function lineStyle({ from, mode, probability }: FlowEdge, { settings, col
 export interface Focus {
   nuclide: Nuclide;
   flow: Flow;
-  /** Shown instead of a chain for what does not decay: where it comes from. */
-  origins: Origin[];
+  /** The flow leads to the nuclide, not away from it: it does not decay, and this is where it comes from. */
+  isInto: boolean;
 }
 
 /** A glow behind the tiles, so that it covers none of the neighbours: it shines through the gaps and over the background. */
-export function drawGlow(g: CanvasRenderingContext2D, scene: Scene, nuclide: Nuclide, { colours }: Look): void {
+export function drawGlow(g: CanvasRenderingContext2D, scene: Scene, nuclide: Nuclide, colour: string): void {
   const { at: [x, y], size } = scene.glow(nuclide);
   const light = g.createRadialGradient(x, y, 0, x, y, size);
   // An S-curve, level at both ends: neither the bright middle nor the rim of the glow shows an edge.
   for (let i = 0; i <= 16; i++) {
     const t = i / 16;
     const strength = 1 - t ** 3 * (t * (6 * t - 15) + 10);
-    light.addColorStop(t, colours.chosen + Math.round(strength * 230).toString(16).padStart(2, '0'));
+    light.addColorStop(t, colour + Math.round(strength * 230).toString(16).padStart(2, '0'));
   }
   g.fillStyle = light;
   g.fillRect(x - size, y - size, 2 * size, 2 * size);
@@ -72,20 +84,22 @@ export function drawHint(g: CanvasRenderingContext2D, scene: Scene, nuclide: Nuc
 }
 
 /** The way through an area, as arrows: reactions in the colour of text, decays in that of the chains. */
-export function drawRoute(g: CanvasRenderingContext2D, scene: Scene, steps: { from: Nuclide; to: Nuclide; isDecay: boolean }[], { colours }: Look): void {
+export function drawRoute(g: CanvasRenderingContext2D, scene: Scene, arrows: Arrow[], { colours }: Look): void {
   g.lineCap = g.lineJoin = 'round';
-  for (const { from, to, isDecay } of steps) {
+  // What the tour is about lies on top.
+  for (const { from, to, isDecay, done, isAside } of [...arrows].sort((a, b) => Number(b.isAside) - Number(a.isAside))) {
+    if (!done) continue;
     const [a, b] = [scene.centre(from), scene.centre(to)];
     const length = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
-    // Long ones are flat, so that they stay on the map.
-    const curve = new Curve(a, b, Math.min(scene.bend || 0.12, 70 / length));
+    const curve = routeCurve(scene, from, to);
     const head = Math.min(length * 0.35, Math.max(6, Math.min(11, scene.unit * 0.3)));
     // Between the names of the two, but never less than a third of the way.
     const cut = Math.min(0.32, (scene.unit * 0.42) / length);
-    const points = Array.from({ length: 25 }, (_, i) => curve.at(cut + (i / 24) * (1 - 2 * cut)));
+    const points = Array.from({ length: 25 }, (_, i) => curve.at(cut + (i / 24) * (1 - 2 * cut) * done));
     const [tip, before] = [points[24]!, points[21]!];
     const angle = Math.atan2(tip[1] - before[1], tip[0] - before[0]);
     const wings = [2.6, -2.6].map((turn): Point => [tip[0] + head * Math.cos(angle + turn), tip[1] + head * Math.sin(angle + turn)]);
+    g.globalAlpha = isAside ? 0.3 : 1;
     for (const [colour, width] of [[colours.halo, 6], [isDecay ? colours.accent : colours.text, 2.4]] as const) {
       g.strokeStyle = g.fillStyle = colour;
       g.lineWidth = width;
@@ -99,6 +113,7 @@ export function drawRoute(g: CanvasRenderingContext2D, scene: Scene, steps: { fr
       g.stroke();
       g.fill();
     }
+    g.globalAlpha = 1;
   }
 }
 
@@ -106,26 +121,11 @@ export function drawRoute(g: CanvasRenderingContext2D, scene: Scene, steps: { fr
 export function drawOverlay(g: CanvasRenderingContext2D, scene: Scene, focus: Focus | null, look: Look, player: Player | null, selected: Nuclide): void {
   if (!focus) return;
   const { colours, settings } = look;
-  const { nuclide, flow, origins } = focus;
+  const { nuclide, flow, isInto } = focus;
+  const goals = new Set(goalsOf(focus));
   const widest = Math.max(5, Math.min(13, scene.unit * 0.6));
   g.lineCap = g.lineJoin = 'round';
   const labels: { nuclide: Nuclide; text: string; strong: boolean }[] = [];
-  const curveOf = (from: Nuclide, to: Nuclide) => new Curve(scene.centre(from), scene.centre(to), scene.bend);
-
-  if (!flow.edges.length) {
-    g.setLineDash([5, 5]);
-    for (const { from, share } of origins.slice(0, 12)) {
-      g.strokeStyle = colours.halo;
-      g.lineWidth = 4;
-      const curve = curveOf(from, nuclide);
-      curve.trace(g);
-      g.stroke();
-      g.strokeStyle = mix(colours.accent, colours.muted, 0.3 + 0.7 * share);
-      g.lineWidth = 2;
-      g.stroke();
-    }
-    g.setLineDash([]);
-  }
 
   const time = player?.time ?? Infinity;
   const flowing = settings.playback === 'flow' || !player;
@@ -135,12 +135,14 @@ export function drawOverlay(g: CanvasRenderingContext2D, scene: Scene, focus: Fo
   for (const pass of ['halo', 'line'] as const) {
     for (const { edge, start, end } of sorted) {
       const done = flowing ? Math.max(0, Math.min(1, end > start ? (time - start) / (end - start) : 1)) : 1;
-      const { width, colour } = lineStyle(edge, look, widest);
+      // At rest, what leads to a nuclide is only hinted at.
+      const isHint = isInto && !player;
+      const { width, colour } = isHint ? { width: 2, colour: mix(colours.accent, colours.muted, 0.4 + 0.6 * edge.share) } : lineStyle(edge, look, widest);
       if (!edge.to) {
         if (pass === 'line' && done > 0 && !daughterOf(edge.from, edge.mode)) burst(g, scene.centre(edge.from), scene.unit, done, colours.family.fission);
         continue;
       }
-      const curve = curveOf(edge.from, edge.to);
+      const curve = chainCurve(scene, edge.from, edge.to);
       if (pass === 'halo') {
         if (!done || (!flowing && player)) continue;
         g.globalAlpha = 0.8;
@@ -161,7 +163,8 @@ export function drawOverlay(g: CanvasRenderingContext2D, scene: Scene, focus: Fo
       }
       if (!done || (!flowing && player)) continue;
       g.save();
-      if (edge.probability > 0.3) {
+      if (isHint) g.setLineDash([5, 5]);
+      else if (edge.probability > 0.3) {
         g.shadowColor = colour;
         g.shadowBlur = colours.dark ? 14 : 5;
       }
@@ -180,13 +183,14 @@ export function drawOverlay(g: CanvasRenderingContext2D, scene: Scene, focus: Fo
     if (flowing && time < arrival) continue;
     const share = flow.reached.get(x)!;
     const first = x === nuclide;
-    const size = Math.max(first ? 5 : 2.5, Math.min(9, scene.unit * (first ? 0.34 : 0.2)));
+    const isGoal = goals.has(x);
+    const size = Math.max(first || isGoal ? 5 : 2.5, Math.min(9, scene.unit * (first || isGoal ? 0.34 : 0.2)));
     const [cx, cy] = scene.centre(x);
     g.beginPath();
     g.arc(cx, cy, size, 0, 7);
-    g.fillStyle = x === selected ? colours.chosen : first ? colours.accent : colours.halo;
+    g.fillStyle = x === selected ? colours.chosen : isGoal ? colours.goal : first ? colours.accent : colours.halo;
     g.fill();
-    g.strokeStyle = first ? colours.halo : colours.accent;
+    g.strokeStyle = first || isGoal ? colours.halo : colours.accent;
     g.lineWidth = share > 0.3 ? 2 : 1;
     g.stroke();
     const waiting = player && flow.edges.some(({ from }) => from === x) ? 1 - (time - arrival) / player.schedule.dwell(x) : 0;
@@ -206,8 +210,8 @@ export function drawOverlay(g: CanvasRenderingContext2D, scene: Scene, focus: Fo
     labels.push({ nuclide, text: nuclide.id, strong: true });
     for (const end of flow.nuclides) {
       const share = flow.reached.get(end)!;
-      if (end !== nuclide && share > 0.02 && !flow.edges.some(({ from }) => from === end)) {
-        labels.push({ nuclide: end, text: share > 0.995 ? end.id : `${end.id} · ${Math.round(share * 100)} %`, strong: true });
+      if (end !== nuclide && (goals.has(end) || (isInto && !flow.edges.some(({ to }) => to === end)))) {
+        labels.push({ nuclide: end, text: share > 0.995 ? end.id : `${end.id} · ${Math.round(share * 100)} %`, strong: !isInto });
       }
     }
   }
@@ -228,9 +232,11 @@ function light(g: CanvasRenderingContext2D, [x, y]: Point, size: number, { colou
   g.stroke();
 }
 
+export const burstSize = (unit: number): number => Math.max(12, Math.min(34, unit * 1.6));
+
 /** Fission: the nucleus flies apart. */
 function burst(g: CanvasRenderingContext2D, [x, y]: Point, unit: number, done: number, colour: string): void {
-  const reach = Math.max(12, Math.min(34, unit * 1.6)) * done;
+  const reach = burstSize(unit) * done;
   g.strokeStyle = colour;
   g.lineWidth = 2.5;
   for (let i = 0; i < 8; i++) {

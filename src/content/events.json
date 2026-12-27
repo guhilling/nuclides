@@ -199,12 +199,12 @@
   "year": 1844,
   "kind": "world",
   "de": {
-   "title": "Die erste Nachricht per Telegraf",
-   "text": "Samuel Morse sendet eine Nachricht von Washington nach Baltimore. Botschaften reisen nun in Sekunden."
+   "title": "Morses Telegraf",
+   "text": "Samuel Morse sendet eine Nachricht von Washington nach Baltimore. Botschaften reisen nun über weite Strecken in Sekunden."
   },
   "en": {
-   "title": "The first message by telegraph",
-   "text": "Samuel Morse sends a message from Washington to Baltimore. News can now travel in seconds."
+   "title": "Morse's telegraph",
+   "text": "Samuel Morse sends a message from Washington to Baltimore. News now travels long distances in seconds."
   },
   "source": "https://en.wikipedia.org/wiki/Electrical_telegraph",
   "article": "Electrical telegraph"
@@ -220,7 +220,7 @@
    "title": "Bunsen and Kirchhoff find caesium",
    "text": "Using the spectroscope, they spot a new element by a blue line in its light: caesium."
   },
-  "source": "https://sciencehistory.org/education/scientific-biographies/robert-bunsen-and-gustav-kirchhoff/",
+  "source": "https://en.wikipedia.org/wiki/Caesium",
   "article": "Robert Bunsen"
  },
  {
@@ -242,13 +242,13 @@
   "kind": "science",
   "de": {
    "title": "Mendelejews Periodensystem",
-   "text": "Dmitri Mendelejew ordnet die damals 66 bekannten Elemente nach ihrer Masse und ihren Eigenschaften in einer Tabelle."
+   "text": "Dmitri Mendelejew ordnet die damals 63 bekannten Elemente nach ihrer Masse und ihren Eigenschaften in einer Tabelle."
   },
   "en": {
    "title": "Mendeleev's periodic table",
-   "text": "Dmitri Mendeleev arranges the 66 elements then known in a table by their mass and properties."
+   "text": "Dmitri Mendeleev arranges the 63 elements then known in a table by their mass and properties."
   },
-  "source": "https://en.wikipedia.org/wiki/Timeline_of_chemistry",
+  "source": "https://www.scientificamerican.com/article/the-evolution-of-the-periodic-system/",
   "article": "Dmitri Mendeleev"
  },
  {
@@ -381,11 +381,11 @@
   "year": 1903,
   "kind": "world",
   "de": {
-   "title": "Der erste Motorflug",
+   "title": "Der erste gesteuerte Motorflug",
    "text": "Die Brüder Wright fliegen bei Kitty Hawk zwölf Sekunden lang mit einem Motorflugzeug."
   },
   "en": {
-   "title": "The first powered flight",
+   "title": "The first controlled powered flight",
    "text": "The Wright brothers fly a powered aeroplane for twelve seconds at Kitty Hawk."
   },
   "source": "https://en.wikipedia.org/wiki/Wright_brothers",
@@ -480,13 +480,13 @@
   "kind": "science",
   "de": {
    "title": "Moseley und die Ordnungszahl",
-   "text": "Henry Moseley führt die Ordnungszahl ein. Sie ordnet die Elemente im Periodensystem genauer als die Masse."
+   "text": "Henry Moseley misst mit Röntgenlicht: Die Ordnungszahl ist die Ladung des Kerns. Sie ordnet die Elemente genauer als die Masse."
   },
   "en": {
    "title": "Moseley and the atomic number",
-   "text": "Henry Moseley introduces the atomic number. It orders the elements in the periodic table better than mass does."
+   "text": "Henry Moseley measures with X-rays that the atomic number is the charge of the nucleus. It orders the elements better than mass does."
   },
-  "source": "https://en.wikipedia.org/wiki/Timeline_of_chemistry",
+  "source": "https://en.wikipedia.org/wiki/Henry_Moseley",
   "article": "Henry Moseley"
  },
  {
@@ -522,11 +522,11 @@
   "kind": "science",
   "de": {
    "title": "Aston zeigt: Neon hat zwei Sorten",
-   "text": "Mit seinem Massenspektrographen findet Francis Aston bei Neon Atome mit den Massen 20 und 22."
+   "text": "Mit seinem Massenspektrographen bestätigt Francis Aston: Neon besteht aus Atomen mit den Massen 20 und 22."
   },
   "en": {
    "title": "Aston shows neon has two kinds",
-   "text": "With his mass spectrograph Francis Aston finds neon atoms with masses of 20 and 22."
+   "text": "With his mass spectrograph Francis Aston confirms that neon consists of atoms with masses of 20 and 22."
   },
   "source": "https://en.wikipedia.org/wiki/Isotope",
   "article": "Francis William Aston"
@@ -746,11 +746,11 @@
   "kind": "science",
   "de": {
    "title": "Hahn und Strassmann spalten Uran",
-   "text": "Berliner Chemiker finden bei Uran nach Neutronenbeschuss das leichtere Barium. Der Kern ist zerplatzt."
+   "text": "Berliner Chemiker finden bei Uran nach Neutronenbeschuss das leichtere Barium. Lise Meitner und Otto Frisch erklären es kurz darauf: Der Kern ist zerplatzt."
   },
   "en": {
    "title": "Hahn and Strassmann split uranium",
-   "text": "Chemists in Berlin find the lighter element barium after bombarding uranium with neutrons. The nucleus has split."
+   "text": "Chemists in Berlin find the lighter element barium after bombarding uranium with neutrons. Lise Meitner and Otto Frisch soon explain it: the nucleus has split."
   },
   "source": "https://en.wikipedia.org/wiki/Nuclear_fission",
   "article": "Nuclear fission"
@@ -864,7 +864,7 @@
    "title": "Hiroshima and Nagasaki",
    "text": "On 6 and 9 August the USA uses two atomic bombs in Japan. The Second World War ends soon after."
   },
-  "source": "https://en.wikipedia.org/wiki/Trinity_(nuclear_test)",
+  "source": "https://en.wikipedia.org/wiki/Atomic_bombings_of_Hiroshima_and_Nagasaki",
   "article": "Atomic bombings of Hiroshima and Nagasaki"
  },
  {
@@ -872,11 +872,11 @@
   "kind": "world",
   "de": {
    "title": "Der Transistor",
-   "text": "Bei Bell Labs zeigen Bardeen, Brattain und Shockley den Transistor. Er macht kleine Computer möglich."
+   "text": "Bei Bell Labs führen John Bardeen und Walter Brattain aus der Gruppe von William Shockley den ersten Transistor vor. Er macht kleine Computer möglich."
   },
   "en": {
    "title": "The transistor",
-   "text": "At Bell Labs, Bardeen, Brattain and Shockley demonstrate the transistor. It makes small computers possible."
+   "text": "At Bell Labs, John Bardeen and Walter Brattain of William Shockley's group demonstrate the first transistor. It makes small computers possible."
   },
   "source": "https://en.wikipedia.org/wiki/Transistor",
   "article": "Transistor"
@@ -946,7 +946,7 @@
   },
   "en": {
    "title": "Obninsk: nuclear electricity",
-   "text": "Near Moscow, the first nuclear power station in the world feeds electricity into a grid."
+   "text": "Near Moscow, the first nuclear power station in the world feeds electricity into the grid."
   },
   "source": "https://en.wikipedia.org/wiki/Nuclear_power_plant",
   "article": "Obninsk Nuclear Power Plant"
@@ -1012,13 +1012,13 @@
   "kind": "world",
   "de": {
    "title": "Shippingport: Kernkraftwerk in den USA",
-   "text": "In Pennsylvania geht das erste US-Kernkraftwerk ans Netz, das nur Strom erzeugt."
+   "text": "In Pennsylvania geht das erste große Kernkraftwerk der USA ans Netz. Es dient nur der Stromerzeugung."
   },
   "en": {
    "title": "Shippingport: nuclear power in the USA",
-   "text": "In Pennsylvania, the first US nuclear station built only for electricity joins the grid."
+   "text": "In Pennsylvania, the first full-scale nuclear power station in the USA joins the grid. Its only purpose is electricity."
   },
-  "source": "https://en.wikipedia.org/wiki/Nuclear_power_plant",
+  "source": "https://en.wikipedia.org/wiki/Shippingport_Atomic_Power_Station",
   "article": "Shippingport Atomic Power Station"
  },
  {
@@ -1082,11 +1082,11 @@
   "kind": "science",
   "de": {
    "title": "Quarks in Protonen",
-   "text": "Streuversuche in Kalifornien zeigen, dass das Proton aus kleineren Teilchen besteht, den Quarks."
+   "text": "Streuversuche in Kalifornien zeigen, dass das Proton aus kleineren Teilchen besteht. Später werden sie als Quarks erkannt."
   },
   "en": {
    "title": "Quarks inside protons",
-   "text": "Scattering experiments in California show that the proton is built of smaller particles, the quarks."
+   "text": "Scattering experiments in California show that the proton is built of smaller particles, later recognised as quarks."
   },
   "source": "https://en.wikipedia.org/wiki/Timeline_of_particle_discoveries",
   "article": "Quark"
@@ -1250,11 +1250,11 @@
   "kind": "nobel",
   "de": {
    "title": "Nobelpreis Physik: Davis, Koshiba, Giacconi",
-   "text": "Raymond Davis und Masatoshi Koshiba werden für den Nachweis kosmischer Neutrinos geehrt."
+   "text": "Raymond Davis und Masatoshi Koshiba werden für den Nachweis kosmischer Neutrinos geehrt, Riccardo Giacconi für die Entdeckung kosmischer Röntgenquellen."
   },
   "en": {
    "title": "Nobel Prize in Physics: Davis, Koshiba, Giacconi",
-   "text": "Raymond Davis and Masatoshi Koshiba are honoured for detecting cosmic neutrinos."
+   "text": "Raymond Davis and Masatoshi Koshiba are honoured for detecting cosmic neutrinos, Riccardo Giacconi for discovering cosmic X-ray sources."
   },
   "source": "https://en.wikipedia.org/wiki/List_of_Nobel_laureates_in_Physics",
   "article": "Raymond Davis Jr."

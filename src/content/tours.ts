@@ -7,6 +7,8 @@ export interface Step {
   /** What else to change; a step without it goes back to the chain below the chart. */
   settings?: Partial<Pick<Settings, 'strip' | 'view' | 'colour' | 'height'>>;
   play?: true;
+  /** The part of the area's way it is about, by the names of the first and the last nuclide of each arrow. */
+  way?: [from: string, to: string][];
   de: string;
   en: string;
 }
@@ -14,6 +16,8 @@ export interface Step {
 export interface Tour {
   id: string;
   title: Record<Lang, string>;
+  /** The area it leads through. */
+  area?: string;
   /** Where the statements come from that the chart's own data does not show: name and address. */
   sources: [name: string, url: string][];
   steps: Step[];
@@ -189,8 +193,8 @@ export const TOURS: Tour[] = [
         id: 'Th-229m',
         play: true,
         settings: { view: 'flat' },
-        de: 'Ein einzelnes Thoriumatom gibt die Energie in Millionstelsekunden an eines seiner Elektronen ab. In einem passenden Kristall geht das nicht: Dort hält der Zustand rund zehn Minuten.',
-        en: 'A single thorium atom passes the energy to one of its electrons within millionths of a second. In a suitable crystal it cannot: there the state lasts for about ten minutes.',
+        de: 'Ein einzelnes Thoriumatom gibt die Energie in Millionstelsekunden an eines seiner Elektronen ab. In einem passenden Kristall geht das nicht: Dort lebt der Zustand im Mittel rund zehn Minuten.',
+        en: 'A single thorium atom passes the energy to one of its electrons within millionths of a second. In a suitable crystal it cannot: there the state lives for about ten minutes on average.',
       },
       {
         id: 'Th-229',
@@ -282,6 +286,135 @@ export const TOURS: Tour[] = [
         settings: { view: 'flat' },
         de: 'Mit mehr Neutronen leben die schwersten Kerne etwas länger. Um 184 Neutronen, rechts vom heutigen Rand der Karte, erwartet man eine „Insel der Stabilität“. Erreicht hat sie noch niemand.',
         en: 'With more neutrons, the heaviest nuclei live a little longer. Around 184 neutrons, to the right of today’s edge of the chart, an “island of stability” is expected. Nobody has reached it yet.',
+      },
+    ],
+  },
+  {
+    id: 'sun',
+    area: 'sun',
+    sources: [
+      ['Wikipedia: Proton–proton chain', 'https://en.wikipedia.org/wiki/Proton%E2%80%93proton_chain'],
+      ['Wikipedia: CNO cycle', 'https://en.wikipedia.org/wiki/CNO_cycle'],
+    ],
+    title: { de: 'Wie die Sonne brennt', en: 'How the Sun burns' },
+    steps: [
+      {
+        id: 'H-1',
+        settings: { view: 'flat' },
+        way: [['H-1', 'H-2']],
+        de: 'Im Innern der Sonne stoßen ständig Protonen zusammen. Fast nie bleiben zwei als Wasserstoff-2 beieinander: Ein Proton wartet darauf im Mittel Milliarden Jahre. Deshalb brennt die Sonne so lange.',
+        en: 'Inside the Sun, protons collide all the time. Two of them almost never stay together as hydrogen-2: a proton waits billions of years for that on average. This is why the Sun burns for so long.',
+      },
+      {
+        id: 'He-3',
+        settings: { view: 'flat' },
+        way: [['H-2', 'He-3'], ['He-3', 'He-4']],
+        de: 'Danach geht es schnell: Wasserstoff-2 nimmt nach Sekunden ein weiteres Proton auf und wird zu Helium-3. Treffen sich zwei davon, entsteht Helium-4, und zwei Protonen werden wieder frei. Das ist der Hauptweg.',
+        en: 'Then it goes quickly: within seconds, hydrogen-2 takes up another proton and becomes helium-3. When two of these meet, they make helium-4 and set two protons free again. This is the main path.',
+      },
+      {
+        id: 'Be-7',
+        settings: { view: 'flat' },
+        way: [['He-3', 'Be-7'], ['Be-7', 'Li-7'], ['Li-7', 'He-4']],
+        de: 'Manchmal trifft Helium-3 stattdessen auf Helium-4. Daraus wird Beryllium-7, dann Lithium-7, und mit einem weiteren Proton entstehen zwei Kerne Helium-4.',
+        en: 'Sometimes helium-3 meets helium-4 instead. They make beryllium-7, which becomes lithium-7, and with one more proton this turns into two nuclei of helium-4.',
+      },
+      {
+        id: 'B-8',
+        settings: { view: 'flat' },
+        way: [['Be-7', 'B-8'], ['B-8', 'Be-8'], ['Be-8', 'He-4']],
+        de: 'Ganz selten nimmt Beryllium-7 ein Proton auf und wird zu Bor-8. Wichtig ist dieser Weg für die Forschung: Die Neutrinos aus dem Zerfall von Bor-8 haben so viel Energie, dass Detektoren auf der Erde sie nachweisen.',
+        en: 'Very rarely, beryllium-7 takes up a proton and becomes boron-8. This path matters to research: the neutrinos from the decay of boron-8 have so much energy that detectors on Earth can find them.',
+      },
+      {
+        id: 'C-12',
+        settings: { view: 'flat' },
+        way: [['C-12', 'N-13'], ['N-13', 'C-13'], ['C-13', 'N-14'], ['N-14', 'O-15'], ['O-15', 'N-15'], ['N-15', 'C-12']],
+        de: 'Etwa ein Prozent der Energie kommt aus einem Kreislauf. Kohlenstoff-12 nimmt nacheinander vier Protonen auf. Am Ende sind Helium-4 und wieder Kohlenstoff-12 da. In schwereren Sternen ist das der Hauptweg.',
+        en: 'About one per cent of the energy comes from a cycle. Carbon-12 takes up four protons, one after the other. In the end there are helium-4 and, once more, carbon-12. In heavier stars this is the main path.',
+      },
+    ],
+  },
+  {
+    id: 'gold',
+    area: 'gold',
+    sources: [
+      ['Wikipedia: r-process', 'https://en.wikipedia.org/wiki/R-process'],
+      ['Wikipedia: GW170817', 'https://en.wikipedia.org/wiki/GW170817'],
+    ],
+    title: { de: 'Der Weg zum Gold', en: 'The way to gold' },
+    steps: [
+      {
+        id: 'Ni-78',
+        settings: { view: 'flat' },
+        way: [['Ni-78', 'Cu-79'], ['Cu-79', 'Zn-80']],
+        de: 'Verschmelzen zwei Neutronensterne, gibt es Neutronen im Überfluss. Kerne fangen in Sekunden viele davon ein; dazwischen wird immer wieder ein Neutron zum Proton. Bei 50 Neutronen, einer magischen Zahl, stockt es.',
+        en: 'When two neutron stars merge, there are neutrons in abundance. Nuclei capture many of them within seconds; in between, a neutron turns into a proton again and again. At 50 neutrons, a magic number, things are held up.',
+      },
+      {
+        id: 'Cd-130',
+        settings: { view: 'flat' },
+        way: [['Zn-80', 'Ag-129'], ['Ag-129', 'Cd-130'], ['Cd-130', 'In-131']],
+        de: 'Dann geht es schnell weiter bis zum nächsten Stau bei 82 Neutronen. Was hier liegen bleibt, wird später vor allem zu Tellur und Xenon.',
+        en: 'Then it goes on quickly to the next hold-up at 82 neutrons. What is left here later turns mostly into tellurium and xenon.',
+      },
+      {
+        id: 'W-197',
+        settings: { view: 'flat' },
+        way: [['In-131', 'W-197']],
+        de: 'Der dritte Stau liegt bei 126 Neutronen, so weit rechts, dass er vom Rand der Karte fällt: Diese Kerne mit etwa 66 bis 70 Protonen hat noch niemand gesehen. Der Pfeil kürzt den Weg deshalb ab. Hier sammeln sich Kerne mit Massen um 195.',
+        en: 'The third hold-up is at 126 neutrons, so far to the right that it is off the chart: nobody has seen these nuclei, with about 66 to 70 protons, yet. So the arrow takes a short cut. Nuclei with masses around 195 gather here.',
+      },
+      {
+        id: 'W-197',
+        settings: { view: 'flat' },
+        play: true,
+        de: 'Sind die Neutronen verbraucht, zerfallen die Kerne. Von Masse 197 führt ein Betazerfall nach dem anderen zu Gold, dem einzigen stabilen Kern mit dieser Masse.',
+        en: 'Once the neutrons are used up, the nuclei decay. From mass 197, one beta decay after another leads to gold, the only stable nucleus with this mass.',
+      },
+      {
+        id: 'U-238',
+        settings: { view: 'flat' },
+        de: 'Die allerschwersten Kerne spalten sich, und ihre Bruchstücke fangen wieder Neutronen ein. Uran und Thorium bleiben übrig. 2017 wurde erstmals beobachtet, wie zwei Neutronensterne verschmelzen; ihr Licht zeigte frisch entstandene schwere Elemente.',
+        en: 'The very heaviest nuclei split, and their fragments capture neutrons again. Uranium and thorium are left. In 2017, two neutron stars were seen to merge for the first time; their light showed newly made heavy elements.',
+      },
+    ],
+  },
+  {
+    id: 'fuel',
+    area: 'fuel',
+    sources: [
+      ['World Nuclear Association: Physics of nuclear energy', 'https://world-nuclear.org/information-library/nuclear-fuel-cycle/introduction/physics-of-nuclear-energy'],
+      ['World Nuclear Association: Thorium', 'https://world-nuclear.org/information-library/current-and-future-generation/thorium'],
+    ],
+    title: { de: 'Wie Brennstoff entsteht', en: 'How fuel is made' },
+    steps: [
+      {
+        id: 'U-235',
+        settings: { view: 'flat' },
+        de: 'Uran-235 ist der einzige Kern, der in der Natur in nennenswerter Menge vorkommt und den langsame Neutronen gut spalten. Davon gibt es wenig. Aus zwei häufigeren Kernen kann aber im Reaktor neuer Spaltstoff werden.',
+        en: 'Uranium-235 is the only nucleus found in nature in more than traces that slow neutrons split well. There is little of it. But in a reactor, two more abundant nuclei can turn into new fissile material.',
+      },
+      {
+        id: 'U-238',
+        settings: { view: 'flat' },
+        way: [['U-238', 'U-239'], ['U-239', 'Np-239'], ['Np-239', 'Pu-239']],
+        de: 'Uran-238 fängt ein Neutron ein und wird zu Uran-239. Nach zwei Betazerfällen, in wenigen Tagen, ist es Plutonium-239. Ein guter Teil der Energie eines Reaktors stammt daraus.',
+        en: 'Uranium-238 captures a neutron and becomes uranium-239. After two beta decays, within a few days, it is plutonium-239. A good part of a reactor’s energy comes from this.',
+      },
+      {
+        id: 'Pu-240',
+        settings: { view: 'flat' },
+        way: [['Pu-239', 'Pu-240'], ['Pu-240', 'Pu-241']],
+        de: 'Nicht jedes Neutron spaltet Plutonium-239. Manchmal fängt es das Neutron nur ein und wird zu Plutonium-240. Mit einem weiteren entsteht Plutonium-241, das sich wieder gut spalten lässt.',
+        en: 'Not every neutron splits plutonium-239. Sometimes it only captures the neutron and becomes plutonium-240. One more makes plutonium-241, which again splits well.',
+      },
+      {
+        id: 'Th-232',
+        settings: { view: 'flat' },
+        way: [['Th-232', 'Th-233'], ['Th-233', 'Pa-233'], ['Pa-233', 'U-233']],
+        de: 'Mit Thorium-232 geht es ebenso: Es fängt ein Neutron ein und wird über Protactinium-233 zu Uran-233. Reaktoren mit Thorium gab es bisher vor allem als Versuch.',
+        en: 'Thorium-232 does the same: it captures a neutron and becomes uranium-233 by way of protactinium-233. So far, reactors running on thorium have mostly been experiments.',
       },
     ],
   },

@@ -94,7 +94,7 @@ test('works by keyboard', async ({ page }) => {
   await expect(heading(page)).toHaveText('13C');
   await page.keyboard.press('ArrowUp');
   await expect(heading(page)).toHaveText('14N');
-  await expect(page.locator('#strip h2')).toHaveText('N-14 zerfällt nicht');
+  await expect(page.locator('#strip h2')).toHaveText('Zerfälle, die zu N-14 führen');
 });
 
 test('plays a swarm of 100 atoms to the end', async ({ page }) => {
@@ -279,7 +279,7 @@ test('gives back the visitor’s settings after a tour, and Back ends it', async
   await page.goto('/nerd?strip=amounts&intro=false');
   await expect(page).toHaveURL(/#U-238$/);
   await page.getByRole('button', { name: 'Touren' }).click();
-  await page.locator('.tours button').last().click();
+  await page.locator('.tours button', { hasText: 'Wo die Karte aufhört' }).click();
   const pressed = (view: string) => expect(page.locator(`#top [data-value="${view}"]`)).toHaveAttribute('aria-pressed', 'true');
   const card = page.locator('.card.tour');
   await card.getByRole('button', { name: 'Weiter' }).click();
@@ -314,12 +314,63 @@ test('has a legal notice and a privacy policy', async ({ page }) => {
   }
 });
 
-test('explains the arrows of an area and the dashed lines', async ({ page }) => {
+test('explains the arrows of an area', async ({ page }) => {
   await page.goto('/?area=sun&lang=en');
   await expect(page.locator('#area .route')).toContainText('fuses, mostly with a proton');
-  await expect(page.getByText('Dashed: nuclei')).toHaveCount(0);
-  await page.goto('/?intro=false&lang=en#Pb-206');
-  await expect(page.getByText('Dashed: nuclei that decay into it')).toBeVisible();
+  await page.getByRole('button', { name: 'Show the way' }).click();
+  const card = page.locator('.card.tour');
+  await expect(card).toContainText('protons collide');
+  await expect(page.locator('#top [data-value="flat"]')).toHaveAttribute('aria-pressed', 'true');
+  await card.getByRole('button', { name: 'Next' }).click();
+  await expect(heading(page)).toHaveText('3He');
+  await card.getByRole('button', { name: 'End the tour' }).click();
+  await expect(page.locator('#area')).toContainText('Nuclear fusion in the Sun');
+  await expect(page.locator('#top [data-value="table"]')).toHaveAttribute('aria-pressed', 'true');
+});
+
+test('plays the ways to a stable nuclide', async ({ page }) => {
+  await page.goto('/?intro=false&lang=en#Kr-80');
+  await expect(page.locator('#strip h2')).toHaveText('Decays that lead to Kr-80');
+  await expect(page.locator('#strip a[data-id="Rb-80"]')).toBeVisible();
+  await page.getByRole('button', { name: 'Play the origin' }).click();
+  await expect(page.locator('#now')).not.toBeEmpty();
+  await expect(page.locator('#play')).toHaveAttribute('aria-label', 'Play the origin', { timeout: 15_000 });
+});
+
+test('waits with the chain until the arrow keys have come to rest', async ({ page }) => {
+  await page.goto('/?intro=false&lang=en#U-238');
+  await page.focus('#over');
+  await page.keyboard.press('ArrowLeft');
+  await expect(heading(page)).toHaveText('237U');
+  await expect(page.locator('#strip')).toHaveClass(/stale/);
+  await expect(page.locator('#strip h2')).toHaveText('Decay chain of U-238');
+  await expect(page.locator('#strip h2')).toHaveText('Decay chain of U-237');
+  await expect(page.locator('#strip')).not.toHaveClass(/stale/);
+});
+
+test('shows and hides the legend, and explains what is on the map', async ({ page }) => {
+  await page.goto('/?intro=false&lang=en&view=flat#Fm-258');
+  const legend = page.locator('#legend');
+  const button = page.getByRole('button', { name: 'Legend', exact: true });
+  await expect(legend).toContainText('breaks apart');
+  await legend.getByRole('button', { name: 'Hide the legend' }).click();
+  await expect(legend).toBeHidden();
+  await page.reload();
+  await expect(heading(page)).toHaveText('258Fm');
+  await expect(legend).toBeHidden();
+  await button.click();
+  await expect(legend).toBeVisible();
+  await expect(button).toHaveAttribute('aria-pressed', 'true');
+  await page.locator('#details .modes li', { hasText: 'fragments' }).hover();
+  await expect(page.locator('.tip')).toContainText('fragments are different every time');
+  await page.locator('#strip .sign').first().hover();
+  await expect(page.locator('.tip')).toContainText('bursts into two fragments');
+  // Where the periodic table leaves no gap, it is there only when asked for, just this once.
+  await page.goto('/?intro=false&lang=en&area=sun');
+  await expect(page.locator('#area')).toBeVisible();
+  await expect(legend).toBeHidden();
+  await button.click();
+  await expect(legend).toBeVisible();
 });
 
 test('explores an area', async ({ page }) => {

@@ -3,7 +3,7 @@ import type { Nuclide } from '../model/nuclide.ts';
 import { isPrimordial, lifeScale } from '../model/scale.ts';
 import { mainNuclide } from '../model/search.ts';
 import { drawMark, greyOf, inkOn, mix, rimOn } from './colours.ts';
-import { BEHIND, FAINT, FONT, type Camera, type Look, type Point, type Scene, SMALL } from './scene.ts';
+import { BEHIND, FAINT, FONT, type Camera, type Look, type Point, type Scene, MINOR, SMALL } from './scene.ts';
 
 /** Column and row in the periodic table, both from 0. The lanthanides and actinides have rows of their own. */
 export function placeOf(z: number): [column: number, row: number] {
@@ -44,7 +44,7 @@ function spread(places: number[], isWide: (place: number) => boolean): { at: Map
   return { at, length };
 }
 
-type Box = [x: number, y: number, width: number, height: number];
+export type Box = [x: number, y: number, width: number, height: number];
 
 /** The periodic table; each element's tile holds all its isotopes, the lightest first. */
 export class TableScene implements Scene {
@@ -120,7 +120,8 @@ export class TableScene implements Scene {
       const [x, y, w, h] = this.#tiles.get(z)!;
       const shown = Math.max(...isotopes.map(look.opacity));
       const isDim = isotopes.every(look.isDim);
-      const isOutside = isotopes.every(look.isOutside);
+      const isOutside = isotopes.every(look.isOutside) && !isotopes.some(look.isMinor);
+      const isSmall = isotopes.every(look.isOutside);
       const back = (colour: string) => (isOutside ? mix(greyOf(colour), colours.background, 0.6) : isDim ? mix(colour, colours.background, BEHIND) : colour);
       g.globalAlpha = shown;
       g.fillStyle = back(colours.card.fill);
@@ -149,11 +150,13 @@ export class TableScene implements Scene {
         const opacity = look.opacity(isotope);
         if (!opacity) continue;
         let [cx, cy, cw, ch] = this.#cells.get(isotope)!;
-        if (!isOutside && look.isOutside(isotope)) {
+        // Those of a small tile are small already.
+        if (!isOutside && look.isOutside(isotope) && !(isSmall && look.isMinor(isotope))) {
           // A bar's height says something, so it only gets thinner.
-          const high = settings.cells === 'grid' ? SMALL : 1;
-          [cx, cy] = [cx + (cw * (1 - SMALL)) / 2, cy + (ch * (1 - high)) / 2];
-          [cw, ch] = [cw * SMALL, ch * high];
+          const wide = look.isMinor(isotope) ? MINOR : SMALL;
+          const high = settings.cells === 'grid' ? wide : 1;
+          [cx, cy] = [cx + (cw * (1 - wide)) / 2, cy + (ch * (1 - high)) / 2];
+          [cw, ch] = [cw * wide, ch * high];
         }
         const gap = settings.cells === 'bars' ? cw * 0.1 : Math.min(1, cw * 0.08);
         g.globalAlpha = opacity;
@@ -214,6 +217,11 @@ export class TableScene implements Scene {
     const aside = level ? this.unit * 0.3 : 0;
     // On a bar the lines meet at its top.
     return [x + w / 2 + aside, (h > w * 1.01 || h < w * 0.99 ? y : y + h / 2) - aside];
+  }
+
+  /** Whether something laid over the map covers a tile by more than its edge. */
+  isUnder([left, top, width, height]: Box): boolean {
+    return [...this.#tiles].some(([z, [x, y, w, h]]) => z > 0 && x + w > left + 6 && x < left + width - 6 && y + h > top + 6 && y < top + height - 6);
   }
 
   hit(x: number, y: number): Nuclide | null {

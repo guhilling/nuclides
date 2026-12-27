@@ -23,9 +23,13 @@ export function nameOf(mode: string, texts: Texts, isShort = false): string {
   return /^\d+[A-Z]/.test(mode) ? `${texts.families.cluster}: ${signOf(mode)}` : signOf(mode);
 }
 
+/** What happens in a decay, in a sentence. */
+export const emits = (mode: string, texts: Texts): string =>
+  mode.endsWith('SF') ? `${texts.emits.fission}. ${texts.legend.burstLong}` : texts.emits[familyOf(mode)];
+
 const link = (nuclide: Nuclide) => h('a', { href: `#${nuclide.id}` }, nuclide.id);
 
-export function describe(nuclide: Nuclide, chart: Chart, texts: Texts, lang: Lang, colours: Colours, play: () => void, withPreview: boolean, nerd: boolean): Node[] {
+export function describe(nuclide: Nuclide, chart: Chart, texts: Texts, lang: Lang, colours: Colours, play: { label: string; tip: string; action: () => void } | null, withPreview: boolean, nerd: boolean): Node[] {
   const element = ELEMENTS[nuclide.z]!;
   const branches = chart.branches(nuclide);
   const chain = chart.mainChain(nuclide);
@@ -48,7 +52,7 @@ export function describe(nuclide: Nuclide, chart: Chart, texts: Texts, lang: Lan
       nuclide.abundance ? fact(texts.abundance, formatShare(nuclide.abundance, lang), isPrimordial(nuclide) && h('small', {}, texts.primordialLong)) : [],
       nuclide.level ? [] : fact(texts.discovered, nuclide.year ? String(nuclide.year) : texts.neverSeen),
       ),
-      branches.length > 0 && h('button', { id: 'play', class: 'decay', onclick: play }, h('span', { class: 'round' }, icon('play')), texts.decay),
+      play && h('button', { id: 'play', class: 'decay', 'data-tip': play.tip, 'aria-description': play.tip, 'aria-keyshortcuts': 'Space', onclick: play.action }, h('span', { class: 'round' }, icon('play')), play.label),
     ),
     branches.length > 0 && h('h3', {}, texts.decays),
     branches.length > 0 &&
@@ -60,7 +64,7 @@ export function describe(nuclide: Nuclide, chart: Chart, texts: Texts, lang: Lan
         branches.map(({ mode, to, share, assumed }) =>
           h(
             'li',
-            {},
+            { 'data-tip': emits(mode, texts) },
             h('i', { style: `background:${colours.family[familyOf(mode)]}` }),
             h('span', {}, `${nameOf(mode, texts, !nerd)} → `, to ? link(to) : (daughterOf(nuclide, mode) ?? texts.fissionTo)),
             h('span', {}, assumed && share > 0.99 ? '' : `${assumed ? '≈ ' : ''}${formatShare(share * 100, lang)}`),
