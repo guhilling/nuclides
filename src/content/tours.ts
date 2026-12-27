@@ -14,12 +14,19 @@ export interface Step {
 export interface Tour {
   id: string;
   title: Record<Lang, string>;
+  /** Where the statements come from that the chart's own data does not show: name and address. */
+  sources: [name: string, url: string][];
   steps: Step[];
 }
 
 export const TOURS: Tour[] = [
   {
     id: 'carbon',
+    sources: [
+      ['NOAA: Radioactive decay of 14C', 'https://gml.noaa.gov/ccgg/isotopes/decay.html'],
+      ['Wikipedia: Radiocarbon dating', 'https://en.wikipedia.org/wiki/Radiocarbon_dating'],
+      ['Südtiroler Archäologiemuseum', 'https://www.iceman.it/en/oetzi/the-iceman'],
+    ],
     title: { de: 'Wie alt ist der Fund? Kohlenstoff-14', en: 'How old is this find? Carbon-14' },
     steps: [
       {
@@ -54,6 +61,11 @@ export const TOURS: Tour[] = [
   },
   {
     id: 'radon',
+    sources: [
+      ['Bundesamt für Strahlenschutz: Radon', 'https://www.bfs.de/DE/themen/ion/umwelt/radon/radon_node.html'],
+      ['WHO: Radon and health', 'https://www.who.int/news-room/fact-sheets/detail/radon-and-health'],
+      ['Wikipedia: Radon', 'https://en.wikipedia.org/wiki/Radon'],
+    ],
     title: { de: 'Radon im Keller', en: 'Radon in the cellar' },
     steps: [
       {
@@ -87,6 +99,9 @@ export const TOURS: Tour[] = [
   },
   {
     id: 'technetium',
+    sources: [
+      ['World Nuclear Association: Radioisotopes in medicine', 'https://world-nuclear.org/information-library/non-power-nuclear-applications/radioisotopes-research/radioisotopes-in-medicine'],
+    ],
     title: { de: 'Ein Blick in den Körper: Technetium', en: 'A look inside the body: technetium' },
     steps: [
       {
@@ -97,8 +112,8 @@ export const TOURS: Tour[] = [
       {
         id: 'Mo-99',
         settings: { strip: 'amounts' },
-        de: 'Seine Halbwertszeit von knapp drei Tagen reicht für den Weg ins Krankenhaus. Dort entsteht daraus ständig Technetium-99m, das man jeden Morgen frisch abzapfen kann.',
-        en: 'Its half-life of just under three days is enough for the journey to the hospital. There it constantly turns into technetium-99m, which can be drawn off fresh every morning.',
+        de: 'Seine Halbwertszeit von knapp drei Tagen reicht für den Weg ins Krankenhaus. Dort entsteht daraus ständig Technetium-99m, das man immer wieder frisch abzapfen kann.',
+        en: 'Its half-life of just under three days is enough for the journey to the hospital. There it constantly turns into technetium-99m, which can be drawn off fresh again and again.',
       },
       {
         id: 'Tc-99m',
@@ -115,6 +130,10 @@ export const TOURS: Tour[] = [
   },
   {
     id: 'reactor',
+    sources: [
+      ['World Nuclear Association: Physics of nuclear energy', 'https://world-nuclear.org/information-library/nuclear-fuel-cycle/introduction/physics-of-nuclear-energy'],
+      ['Bundesamt für Strahlenschutz: Tschornobyl', 'https://www.bfs.de/SharedDocs/Pressemitteilungen/BfS/DE/2026/009.html'],
+    ],
     title: { de: 'Was im Kernkraftwerk geschieht', en: 'What happens in a nuclear power station' },
     steps: [
       {
@@ -149,6 +168,12 @@ export const TOURS: Tour[] = [
   },
   {
     id: 'edge',
+    sources: [
+      ['Physics World: Bismuth breaks half-life record', 'https://physicsworld.com/a/bismuth-breaks-half-life-record-for-alpha-decay/'],
+      ['Wikipedia: Primordial nuclide', 'https://en.wikipedia.org/wiki/Primordial_nuclide'],
+      ['Wikipedia: Oganesson', 'https://en.wikipedia.org/wiki/Oganesson'],
+      ['Wikipedia: Island of stability', 'https://en.wikipedia.org/wiki/Island_of_stability'],
+    ],
     title: { de: 'Wo die Karte aufhört', en: 'Where the chart ends' },
     steps: [
       {
