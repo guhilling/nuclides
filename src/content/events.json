@@ -949,6 +949,19 @@
   "source": "https://en.wikipedia.org/wiki/Nuclear_power_plant"
  },
  {
+  "year": 1958,
+  "kind": "science",
+  "de": {
+   "title": "Die erste Karlsruher Nuklidkarte",
+   "text": "Seelmann-Eggebert und Pfennig stellen 1517 Nuklide auf einer Wandkarte zusammen. Ihre Farben für die Zerfallsarten sind bis heute üblich."
+  },
+  "en": {
+   "title": "The first Karlsruhe Nuclide Chart",
+   "text": "Seelmann-Eggebert and Pfennig bring 1517 nuclides together on a wall chart. Its colours for the kinds of decay are still in use."
+  },
+  "source": "https://doi.org/10.1051/epjn/2024009"
+ },
+ {
   "year": 1960,
   "kind": "nobel",
   "de": {

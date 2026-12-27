@@ -17,6 +17,8 @@ interface Corrections {
 
 /** Isomers that live shorter than this say little to the site's visitors. */
 const SHORTEST_ISOMER = 1e-3;
+/** Shorter, but with a story: the nuclear clock. */
+const NOTABLE = ['Th-229m'];
 
 /** Refuses a correction whose original value has changed: the source may have been corrected. */
 export function correct(records: Record_[], corrections: Corrections): void {
@@ -64,7 +66,7 @@ export function build(): NuclideFile {
   correct(records, JSON.parse(read('corrections.json')) as Corrections);
   checkModes(records);
   const kept = records.filter(
-    ({ nuclide: x }) => !x.level || x.stable || (x.halfLife && Number(x.halfLife.value) * SECONDS[x.halfLife.unit]! >= SHORTEST_ISOMER),
+    ({ nuclide: x }) => !x.level || x.stable || NOTABLE.includes(x.id) || (x.halfLife && Number(x.halfLife.value) * SECONDS[x.halfLife.unit]! >= SHORTEST_ISOMER),
   );
   return {
     nuclides: kept.map(({ nuclide }) => rowOf(nuclide)),

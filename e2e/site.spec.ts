@@ -167,7 +167,7 @@ test('a choice wins over the address after a reload', async ({ page }) => {
 
 test('leads through every tour', async ({ page }) => {
   await page.goto('/?pace=2');
-  for (let i = 0; i < 5; i++) {
+  for (let i = 0; i < 7; i++) {
     await page.getByRole('button', { name: 'Touren' }).click();
     await page.locator('.tours button').nth(i).click();
     await expect(page.locator('.card.tour')).toContainText('Station 1 von');
@@ -183,7 +183,7 @@ test('gives back the visitor’s settings after a tour, and Back ends it', async
   await page.goto('/?strip=amounts');
   await expect(page).toHaveURL(/#U-238$/);
   await page.getByRole('button', { name: 'Touren' }).click();
-  await page.locator('.tours button').nth(4).click();
+  await page.locator('.tours button').last().click();
   const pressed = (view: string) => expect(page.locator(`#top [data-value="${view}"]`)).toHaveAttribute('aria-pressed', 'true');
   const card = page.locator('.card.tour');
   await card.getByRole('button', { name: 'Weiter' }).click();

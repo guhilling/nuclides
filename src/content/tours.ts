@@ -129,6 +129,70 @@ export const TOURS: Tour[] = [
     ],
   },
   {
+    id: 'actinium',
+    sources: [
+      ['Karlsruhe Nuclide Chart – a tradition in progress', 'https://doi.org/10.1051/epjn/2024009'],
+      ['US Department of Energy: The Journey of Actinium-225', 'https://www.energy.gov/science/articles/journey-actinium-225-how-scientists-discovered-new-way-produce-rare-medical'],
+      ['Review in PubMed Central', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC11103494/'],
+    ],
+    title: { de: 'Krebszellen gezielt treffen: Actinium-225', en: 'Aiming at cancer cells: actinium-225' },
+    steps: [
+      {
+        id: 'Ac-225',
+        de: 'Actinium-225 soll Krebszellen aus nächster Nähe treffen. Dazu wird es an ein Molekül gebunden, das bestimmte Krebszellen erkennt und sich an sie heftet.',
+        en: 'Actinium-225 is meant to hit cancer cells at close range. It is bound to a molecule that recognises certain cancer cells and attaches itself to them.',
+      },
+      {
+        id: 'Ac-225',
+        play: true,
+        de: 'Die gelben Kacheln zeigen, warum gerade dieses Nuklid: Auf dem Weg zu Bismut-209 sendet die Reihe vier Alphateilchen aus. Sie kommen im Gewebe höchstens einen Zehntelmillimeter weit und schonen so die Umgebung.',
+        en: 'The yellow tiles show why this nuclide was chosen: on the way to bismuth-209, the series emits four alpha particles. In tissue they travel no more than a tenth of a millimetre, which spares the surroundings.',
+      },
+      {
+        id: 'Bi-213',
+        de: 'Nur zwei Schritte der Hauptreihe sind Beta-Zerfälle, dieser hier und der von Blei-209. Nach Bismut-213 folgt Polonium-213: Es zerfällt schon nach Millionstelsekunden.',
+        en: 'Only two steps of the main series are beta decays, this one and that of lead-209. After bismuth-213 comes polonium-213, which decays within millionths of a second.',
+      },
+      {
+        id: 'Th-229',
+        de: 'Actinium-225 ist knapp. Ein großer Teil stammt aus Thorium-229, das aus altem Uran-233 gewonnen wird. Noch werden die Medikamente in Studien erprobt (Stand 2026).',
+        en: 'Actinium-225 is scarce. Much of it comes from thorium-229, which is extracted from old uranium-233. The medicines are still being tested in trials (as of 2026).',
+      },
+    ],
+  },
+  {
+    id: 'clock',
+    sources: [
+      ['Karlsruhe Nuclide Chart – a tradition in progress', 'https://doi.org/10.1051/epjn/2024009'],
+      ['Physics Magazine 17, 71', 'https://physics.aps.org/articles/v17/71'],
+      ['TU Wien: Atomkern mit Laser angeregt', 'https://www.tuwien.at/tu-wien/aktuelles/news/news/lange-erhoffter-durchbruch-erstmals-atomkern-mit-laser-angeregt'],
+    ],
+    title: { de: 'Die Uhr im Atomkern: Thorium-229', en: 'The clock in the nucleus: thorium-229' },
+    steps: [
+      {
+        id: 'Th-229',
+        de: 'Thorium-229 zerfällt gemächlich, mit einer Halbwertszeit von rund 7900 Jahren. Berühmt ist es für etwas anderes: einen zweiten Zustand seines Kerns, der fast dieselbe Energie hat.',
+        en: 'Thorium-229 decays at a leisurely pace, with a half-life of about 7,900 years. It is famous for something else: a second state of its nucleus with almost the same energy.',
+      },
+      {
+        id: 'Th-229m',
+        de: 'Dieser Zustand liegt nur gut 8 Elektronenvolt höher. Bei anderen Kernen ist es meist mindestens tausendmal so viel. So wenig Energie kann ein Laser liefern.',
+        en: 'This state lies only a little over 8 electronvolts higher. In other nuclei it is usually at least a thousand times as much. So little energy can come from a laser.',
+      },
+      {
+        id: 'Th-229m',
+        play: true,
+        de: 'Ein einzelnes Thoriumatom gibt die Energie in Millionstelsekunden an eines seiner Elektronen ab. In einem passenden Kristall geht das nicht: Dort hält der Zustand rund zehn Minuten.',
+        en: 'A single thorium atom passes the energy to one of its electrons within millionths of a second. In a suitable crystal it cannot: there the state lasts for about ten minutes.',
+      },
+      {
+        id: 'Th-229',
+        de: '2024 berichteten Forschende aus Wien und Braunschweig, dass sie den Kern erstmals mit einem Laser angeregt haben. Daraus könnte eine Uhr werden, die noch genauer geht als heutige Atomuhren, denn Störungen von außen erreichen den Kern kaum.',
+        en: 'In 2024, researchers from Vienna and Braunschweig reported that they had excited the nucleus with a laser for the first time. This could become a clock even more accurate than today’s atomic clocks, because disturbances from outside hardly reach the nucleus.',
+      },
+    ],
+  },
+  {
     id: 'reactor',
     sources: [
       ['World Nuclear Association: Physics of nuclear energy', 'https://world-nuclear.org/information-library/nuclear-fuel-cycle/introduction/physics-of-nuclear-energy'],
