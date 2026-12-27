@@ -1,7 +1,7 @@
 # Deployment
 
 Every push to `main` builds the site (`npm run build`, Vite, into `dist/`).
-`.github/workflows/deploy.yml` then copies `dist/` into the site bucket with
+`.github/workflows/deploy.yml` then runs the tests and copies `dist/` into the site bucket with
 `scripts/publish-site.sh`, if the repository variables `AWS_DEPLOY_ROLE_ARN` and `SITE_BUCKET` are
 set; without them, a push only builds. The infrastructure is
 [deployment/aws-tofu](../deployment/aws-tofu/README.md), modelled on hilling-it-website's.
@@ -111,7 +111,7 @@ hilling-it-website setup:
 | Route 53 hosted zone | $0.00: the zone `hilling.it` exists already and is shared |
 | Route 53 queries for the new name (a few thousand; $0.40 per million) | < $0.01 |
 | CloudFront: 1 TB transfer, 10 million requests and 2 million function runs a month are free, and the allowance is per account | $0.00 |
-| S3: the site (a few MB, possibly tens of MB with the nuclide data) and the state | < $0.01 |
+| S3: the site (about 2 MB) and the state | < $0.01 |
 | ACM certificate | $0.00 |
 | IAM roles, origin access control, CloudFront function | $0.00 |
 | **Total** | **under $0.05, in practice about $0.01, so about €0.01-0.05 a month** |

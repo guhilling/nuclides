@@ -29,7 +29,11 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci --ignore-scripts
+      # The same checks as for a pull request: nothing on this private repository enforces those.
+      - run: npm test
+      - run: npm run check
       - run: npm run build
+      - run: npm run test:e2e
       - name: Keep the build for the deploy
         if: vars.AWS_DEPLOY_ROLE_ARN != '' && vars.SITE_BUCKET != ''
         uses: actions/upload-artifact@v7

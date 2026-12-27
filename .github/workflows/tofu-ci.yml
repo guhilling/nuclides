@@ -8,12 +8,14 @@ on:
   pull_request:
     paths:
       - 'deployment/aws-tofu/**'
+      - 'scripts/publish-site.sh'
       - '.github/workflows/tofu-ci.yml'
   push:
     branches:
       - main
     paths:
       - 'deployment/aws-tofu/**'
+      - 'scripts/publish-site.sh'
       - '.github/workflows/tofu-ci.yml'
 
 permissions:

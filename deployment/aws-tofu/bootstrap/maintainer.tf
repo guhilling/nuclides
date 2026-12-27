@@ -156,11 +156,30 @@ data "aws_iam_policy_document" "maintainer" {
       values   = [local.domain]
     }
   }
+  # Without this, the statement above would also let the role put our tag on another project's
+  # certificate and then manage it: tagging an existing one sends no domain names, and a
+  # ForAllValues condition is met when there are none.
+  statement {
+    sid       = "CertificateKeepOthers"
+    effect    = "Deny"
+    actions   = ["acm:AddTagsToCertificate", "acm:RemoveTagsFromCertificate"]
+    resources = ["*"]
+    condition {
+      test     = "Null"
+      variable = "aws:ResourceTag/project"
+      values   = ["false"]
+    }
+    condition {
+      test     = "StringNotEquals"
+      variable = "aws:ResourceTag/project"
+      values   = [local.project]
+    }
+  }
   statement {
     sid = "CertificateManage"
     actions = [
       "acm:DescribeCertificate", "acm:GetCertificate", "acm:ListTagsForCertificate",
-      "acm:DeleteCertificate", "acm:UpdateCertificateOptions",
+      "acm:DeleteCertificate", "acm:UpdateCertificateOptions", "acm:RemoveTagsFromCertificate",
     ]
     resources = ["arn:aws:acm:us-east-1:${local.account_id}:certificate/*"]
     condition {
