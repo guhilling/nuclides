@@ -7,6 +7,7 @@ import type { Settings } from '../settings.ts';
 import { elementFacts } from './details.ts';
 import { h, rebuild, s } from './dom.ts';
 import { icon } from './icons.ts';
+import { articleOf, preview } from './preview.ts';
 
 type Event_ = (typeof events)[number];
 type Kind = 'science' | 'nobel' | 'world';
@@ -174,11 +175,18 @@ export class Timeline {
           h('span', { class: 'kind', style: `border-left:0.6rem solid var(--palette-${MARK[event.kind as Kind]});padding-left:0.5rem` }, `${event.year} · ${texts.kinds[event.kind as Kind]}`),
           h('h2', {}, event[lang].title),
           h('p', {}, event[lang].text),
-          h('small', {}, h('a', { href: event.source, target: '_blank', rel: 'noreferrer' }, texts.eventSource)),
+          this.#preview(event.article),
+          h('small', {}, h('a', { href: event.source, target: '_blank', rel: 'noreferrer' }, new URL(event.source).hostname.endsWith('wikipedia.org') ? 'Wikipedia' : texts.eventSource)),
         ),
       ),
     );
     return true;
+  }
+
+  /** Whoever opens the text wants to read it: the years wait. */
+  #preview(article: string): HTMLElement | false {
+    const { previews, lang } = this.#host.settings();
+    return previews && preview(article, this.#host.texts(), lang, () => this.pause());
   }
 
   #showElement(): void {
@@ -195,12 +203,13 @@ export class Timeline {
             h('span', { class: 'kind' }, String(this.year)),
             h('h2', {}, h('b', {}, ELEMENTS[z]!.symbol), ELEMENTS[z]!.name[lang]),
             h('dl', {}, elementFacts(z, texts, lang)),
+            this.#preview(articleOf(z)),
           ]),
       h('small', {}, texts.skipStop),
       ' ',
       h('button', { class: 'quiet', onclick: (event: Event) => { event.stopPropagation(); this.#host.change({ stops: false }); this.skip(true); } }, texts.noStops),
     );
-    card.addEventListener('click', () => (this.isPlaying ? this.skip() : this.play()));
+    card.addEventListener('click', (event) => !(event.target as Element).closest('.preview') && (this.isPlaying ? this.skip() : this.play()));
     this.#cards.querySelector('.element')?.remove();
     this.#cards.prepend(card);
     this.#wait(PAUSE.element);

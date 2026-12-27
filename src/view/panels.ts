@@ -44,6 +44,7 @@ export function helpPanel(texts: Texts, close: () => void): Node[] {
     ...help.body.map((text) => h('p', {}, text)),
     h('h3', {}, help.sources),
     h('p', {}, `${help.data} F.G. Kondev, M. Wang, W.J. Huang, S. Naimi, G. Audi, Chinese Physics C 45, 030001 (2021), `, h('a', { href: 'https://doi.org/10.1088/1674-1137/abddae' }, 'doi:10.1088/1674-1137/abddae'), ', ', h('a', { href: 'https://creativecommons.org/licenses/by/3.0/' }, help.licence), '.'),
+    h('p', {}, help.wikipedia),
     h('p', {}, help.warning),
     h('p', {}, help.privacy),
   ];

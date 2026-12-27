@@ -268,7 +268,7 @@ function filterBy(next: Family | null): void {
 }
 
 function showDetails(): void {
-  rebuild(details, describe(focused(), chart, texts(), settings.lang, pageColours, play));
+  rebuild(details, describe(focused(), chart, texts(), settings.lang, pageColours, play, settings.previews));
 }
 
 function showStrip(): void {

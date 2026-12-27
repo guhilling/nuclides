@@ -104,6 +104,10 @@ const de = {
   skipStop: 'Klicken, um weiterzumachen',
   noStops: 'Nicht mehr anhalten',
   eventSource: 'Quelle',
+  readOn: 'Weiterlesen',
+  excerpt: 'gekürzter Auszug,',
+  picture: 'Bild',
+  pictureOf: (title: string) => `Bild aus dem Artikel „${title}“`,
   kinds: { science: 'Physik und Chemie', nobel: 'Nobelpreis', world: 'Welt und Erfindungen' },
   legendAll: 'Alle zeigen',
   families: {
@@ -148,6 +152,7 @@ const de = {
     primordial: 'Uralte radioaktive Nuklide oben schwarz',
     magic: 'Magische Zahlen zeigen',
     basin: 'Alles hervorheben, was zum gewählten Nuklid führt',
+    previews: 'Bilder und Texte aus Wikipedia',
     height: 'Höhe in 3D zeigt',
     stage: '3D immer auf dunkler Bühne',
     cells: 'Isotope im Periodensystem als',
@@ -202,6 +207,7 @@ const de = {
     data: 'Alle Kerndaten stammen aus NUBASE2020, für diese Seite umgerechnet und an wenigen Stellen berichtigt:',
     licence: 'Lizenz CC BY 3.0',
     warning: 'Diese Seite dient dem Lernen. Für Strahlenschutz, Medizin oder Technik sind die Originaldaten maßgeblich.',
+    wikipedia: 'Die Bilder und Auszüge aus Wikipedia liegen auf dieser Seite selbst, verkleinert und gekürzt. Autor und Lizenz stehen jeweils dabei.',
     privacy: 'Diese Seite speichert nur deine Einstellungen, und nur in deinem Browser. Sie sendet nichts an andere.',
   },
 };
@@ -309,6 +315,10 @@ const en: Texts = {
   skipStop: 'Click to go on',
   noStops: 'Stop no more',
   eventSource: 'Source',
+  readOn: 'Read on',
+  excerpt: 'shortened excerpt,',
+  picture: 'Picture',
+  pictureOf: (title: string) => `Picture from the article “${title}”`,
   kinds: { science: 'Physics and chemistry', nobel: 'Nobel Prize', world: 'World and inventions' },
   legendAll: 'Show all',
   families: {
@@ -353,6 +363,7 @@ const en: Texts = {
     primordial: 'Ancient radioactive nuclides with a black top',
     magic: 'Show magic numbers',
     basin: 'Highlight everything that leads to the chosen nuclide',
+    previews: 'Pictures and texts from Wikipedia',
     height: 'Height in 3D shows',
     stage: '3D always on a dark stage',
     cells: 'Isotopes in the periodic table as',
@@ -407,6 +418,7 @@ const en: Texts = {
     data: 'All nuclear data comes from NUBASE2020, converted for this site and corrected in a few places:',
     licence: 'licensed under CC BY 3.0',
     warning: 'This site is for learning. For radiation protection, medicine or engineering, rely on the original data.',
+    wikipedia: 'The pictures and excerpts from Wikipedia are kept on this site itself, scaled down and shortened. Author and licence are named beside each.',
     privacy: 'This site stores only your settings, and only in your browser. It sends nothing to anyone.',
   },
 };

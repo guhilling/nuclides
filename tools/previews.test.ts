@@ -1,0 +1,25 @@
+import { expect, it } from 'vitest';
+import { isUsable, plain, shorten } from './previews.ts';
+
+it('takes only licences for which naming the author and the licence is enough', () => {
+  for (const licence of ['CC0', 'CC BY 3.0', 'CC BY-SA 4.0', 'CC BY-SA 3.0 de', 'Public domain']) expect(isUsable(licence), licence).toBe(true);
+  for (const licence of ['', 'GFDL', 'GFDL 1.2', 'GPL', 'CC BY-NC 2.0', 'CC BY-ND 4.0', 'Fair use', 'Attribution']) expect(isUsable(licence), licence).toBe(false);
+});
+
+it('reads the author out of the HTML', () => {
+  expect(plain('<a href="//x">Jurii</a> &amp;  <span>B&#39;s</span>, 2009')).toBe("Jurii & B's, 2009");
+});
+
+it('shortens at the end of a sentence', () => {
+  expect(shorten('Im Periodensystem steht es in der 7. Periode. Es ist selten.', 'de', 50)).toBe('Im Periodensystem steht es in der 7. Periode.');
+  expect(shorten('Sir J. J. Thomson was a physicist. He found the electron.', 'en', 40)).toBe('Sir J. J. Thomson was a physicist.');
+  expect(shorten('Radon [ˈʁaːdɔn], auch: [ʁaˈdoːn] ist ein Element.', 'de')).toBe('Radon ist ein Element.');
+  expect(shorten('Robert Boyle (; 25 January 1627 – 31 December 1691) was a chemist.', 'en')).toBe('Robert Boyle (25 January 1627 – 31 December 1691) was a chemist.');
+  expect(shorten('Dmitri Mendelejew (russisch Дмитрий; * 27. Januarjul. / 8. Februar 1834greg. in Tobolsk; † 1907) war ein Chemiker.', 'de')).toBe(
+    'Dmitri Mendelejew (* 27. Januar jul. / 8. Februar 1834 greg. in Tobolsk; † 1907) war ein Chemiker.',
+  );
+  expect(shorten('Quarks ( oder) sind Teilchen. Silicon (, SILL-ih-kən) is one (CP-1).', 'en')).toBe('Quarks sind Teilchen. Silicon is one (CP-1).');
+  expect(shorten('Schwefel (über mittelhochdeutsch swëbel von althochdeutsch swëbal (alt); lateinisch sulpur) ist gelb.', 'de')).toBe('Schwefel ist gelb.');
+  expect(shorten('It opened in 1825. Then it grew.', 'en', 20)).toBe('It opened in 1825.');
+  expect(shorten('One long sentence stays whole.', 'en', 5)).toBe('One long sentence stays whole.');
+});

@@ -114,7 +114,7 @@ canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .player output small { display: block; font-weight: 400; }
 
 /* What the timeline tells: over the empty corner of the chart. */
-.cards { position: absolute; left: 1rem; top: 1rem; display: grid; gap: 0.7rem; width: min(25rem, calc(100% - 5rem)); pointer-events: none; }
+.cards { position: absolute; left: 0; top: 0; display: grid; gap: 0.7rem; width: min(27rem, calc(100% - 3rem)); max-height: 100%; overflow-y: auto; padding: 1rem; pointer-events: none; }
 .card {
   padding: 0.9rem 1.2rem 1rem;
   border-radius: 1.2rem;
@@ -132,10 +132,23 @@ canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .card.element h2 b { font-size: 2.6rem; line-height: 1; }
 .card.element dl { display: grid; gap: 0.35rem; margin: 0.6rem 0; }
 .card.element dt { font-size: 0.85rem; opacity: 0.85; }
-.card.element dd { margin: 0; }
+.card.element dd { margin: 0; hyphens: auto; overflow-wrap: anywhere; }
 .card.element .quiet { margin-top: 0.3rem; border-color: currentColor; }
+.preview { margin-top: 0.7rem; font-size: 0.92rem; overflow-wrap: anywhere; }
+.preview figure { margin: 0 0 0.5rem; }
+.preview img { display: block; max-width: 100%; height: auto; border-radius: 0.7rem; background: var(--palette-white); }
+.preview figcaption, .preview small { font-size: 0.8rem; color: var(--color-text-muted); }
+.preview figcaption { margin-top: 0.2rem; }
+.preview figcaption span { display: block; color: var(--color-text); font-size: 0.88rem; }
+.preview p { margin: 0.2rem 0; }
+.preview summary { cursor: pointer; font-weight: 600; }
+.card .preview figure { display: flex; flex-wrap: wrap; align-items: end; gap: 0.3rem 0.8rem; }
+.card .preview img { max-width: min(10rem, 100%); max-height: 7.5rem; width: auto; }
+.card .preview figcaption { flex: 1 1 8rem; margin: 0; }
+.card.element .preview { cursor: auto; }
+.card.element .preview :is(a, small, figcaption, figcaption span) { color: inherit; }
 /* In the periodic table, the gap above the transition metals is free. */
-.map.table .cards { left: 13%; width: 53%; display: flex; align-items: flex-start; }
+.map.table .cards { left: calc(13% - 1rem); width: calc(53% + 2rem); display: flex; align-items: flex-start; }
 .map.table .card { flex: 1 1 0; min-width: 0; }
 .map.table .card.element { flex-grow: 2; }
 .map.table .card.element dl { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
@@ -219,7 +232,7 @@ svg text { fill: var(--color-text); font: 500 13px var(--heading); }
   .foot, .amounts { grid-template-columns: minmax(0, 1fr); }
   .timeline { flex-wrap: wrap; }
   .player output { min-width: 0; }
-  .map.table .cards { left: 0.5rem; width: calc(100% - 1rem); flex-direction: column; }
+  .map.table .cards { left: 0; width: 100%; flex-direction: column; }
   .map.table .card.element dl { grid-template-columns: minmax(0, 1fr); gap: 0.3rem; }
 }
 @media (prefers-reduced-motion: reduce) {

@@ -7,6 +7,7 @@ import type { Nuclide } from '../model/nuclide.ts';
 import { bindingEnergy, compare, isPrimordial } from '../model/scale.ts';
 import type { Colours } from './colours.ts';
 import { h } from './dom.ts';
+import { articleOf, preview } from './preview.ts';
 
 /** "Beta minus, then neutron": the words for a mode, put together from its parts. */
 export function nameOf(mode: string, texts: Texts): string {
@@ -21,7 +22,7 @@ export function nameOf(mode: string, texts: Texts): string {
 
 const link = (nuclide: Nuclide) => h('a', { href: `#${nuclide.id}` }, nuclide.id);
 
-export function describe(nuclide: Nuclide, chart: Chart, texts: Texts, lang: Lang, colours: Colours, play: () => void): Node[] {
+export function describe(nuclide: Nuclide, chart: Chart, texts: Texts, lang: Lang, colours: Colours, play: () => void, withPreview: boolean): Node[] {
   const element = ELEMENTS[nuclide.z]!;
   const branches = chart.branches(nuclide);
   const chain = chart.mainChain(nuclide);
@@ -73,6 +74,7 @@ export function describe(nuclide: Nuclide, chart: Chart, texts: Texts, lang: Lan
     levels.length > 0 && h('ul', { class: 'links' }, levels.map((x) => h('li', {}, link(x), ` ${lifeOf(x, lang)}`))),
     h('h3', {}, texts.element),
     h('dl', {}, elementFacts(nuclide.z, texts, lang)),
+    withPreview && preview(articleOf(nuclide.z), texts, lang),
     h('h3', {}, texts.binding),
     h('p', {}, energy === null ? texts.unknown : `${formatNumber(energy.toFixed(3), lang)} MeV`),
     nuclide.spin !== '' && h('p', {}, h('small', {}, `${texts.spin}: ${nuclide.spin.replace(/[*&]/g, '').trim()}`)),

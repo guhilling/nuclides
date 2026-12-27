@@ -114,6 +114,32 @@ test('tells the history: stops at an element, goes on by a click, and can do wit
   await expect(page.locator('#timeline b')).toHaveText('2020');
 });
 
+test('previews Wikipedia with picture, author and licence, and asks nobody else for it', async ({ page }) => {
+  const elsewhere: string[] = [];
+  page.on('request', (request) => !/^(http:\/\/localhost|data:)/.test(request.url()) && elsewhere.push(request.url()));
+  await page.goto('/#He-4');
+  const preview = page.locator('#details .preview');
+  await preview.scrollIntoViewIfNeeded();
+  await expect.poll(() => preview.locator('img').evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(100);
+  await expect(preview).toContainText('Wikipedia: Helium');
+  await expect(preview.locator('figcaption')).toContainText('CC BY-SA');
+  await page.locator('#timeline input').evaluate((input: HTMLInputElement) => {
+    input.value = '1942';
+    input.dispatchEvent(new Event('input'));
+  });
+  await expect(page.locator('.card img')).toBeVisible();
+  await expect(page.locator('.card a', { hasText: /^Wikipedia$/ })).toHaveCount(1);
+  // Whoever reads stops the years.
+  await page.click('#timeline button');
+  await page.locator('.card summary').first().click();
+  const year = await page.locator('#timeline b').textContent();
+  await page.waitForTimeout(3000);
+  await expect(page.locator('#timeline b')).toHaveText(year!);
+  await page.goto('/?previews=false#He-4');
+  await expect(page.locator('.preview')).toHaveCount(0);
+  expect(elsewhere).toEqual([]);
+});
+
 test('every setting can be changed, is kept, and can be reset', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('button', { name: 'Einstellungen' }).click();
