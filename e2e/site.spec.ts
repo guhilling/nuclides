@@ -374,6 +374,11 @@ test('picks from a menu by keyboard', async ({ page }) => {
   await page.keyboard.press('Enter');
   await page.keyboard.press('Escape');
   await expect(page.getByRole('listbox')).toHaveCount(0);
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('listbox')).toBeVisible();
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('listbox')).toHaveCount(0);
+  await expect(page.locator('#search')).toBeFocused();
   // Esc closed only the menu.
   await expect(page.locator('#area h2')).toHaveText('Medizin');
 });

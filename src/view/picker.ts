@@ -61,6 +61,11 @@ export function picker({ id, label, value, groups, onpick }: Choice): HTMLElemen
     else if (event.key === 'Escape') {
       list.hidePopover();
       button.focus();
+    } else if (event.key === 'Tab') {
+      // On from the button, not from the end of a list that is gone.
+      list.hidePopover();
+      button.focus();
+      return;
     } else if (event.key.length === 1 && !event.ctrlKey && !event.metaKey) {
       typed = event.timeStamp - since > 800 ? event.key : typed + event.key;
       since = event.timeStamp;

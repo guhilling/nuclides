@@ -23,7 +23,9 @@ function fill<E extends HTMLElement | SVGElement>(element: E, props: Props, chil
 /** Rebuilds a part of the page, and gives the focus back to the control that had it. */
 export function rebuild(root: HTMLElement, children: (Node | string)[]): void {
   const controls = () => [...root.querySelectorAll<HTMLElement>('a, button, input, select')];
-  const at = controls().indexOf(document.activeElement as HTMLElement);
+  const active = document.activeElement as HTMLElement | null;
+  // An open menu goes with the old page; its button takes the focus.
+  const at = controls().indexOf(active?.closest('.picker')?.querySelector('button') ?? active!);
   root.replaceChildren(...children);
   if (at >= 0) controls()[at]?.focus({ preventScroll: true });
 }

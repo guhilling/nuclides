@@ -98,6 +98,14 @@ function focusOn(nuclide: Nuclide): Focus {
 
 // ---- Drawing ----
 
+const families = new Map<Nuclide, Set<string>>();
+/** The families of the decays a nuclide shows more than a trace of; asked for every tile of every frame. */
+function familiesOf(nuclide: Nuclide): Set<string> {
+  let found = families.get(nuclide);
+  if (!found) families.set(nuclide, (found = new Set(chart.branches(nuclide).filter(({ share }) => share >= 0.03).map(({ mode }) => familyOf(mode)))));
+  return found;
+}
+
 function prepare(): void {
   const stage = settings.view === 'space' && settings.stage;
   map.classList.toggle('stage', stage);
@@ -110,7 +118,7 @@ function prepare(): void {
   const isDim = (nuclide: Nuclide) =>
     isAhead(nuclide) ||
     (members !== null && !members.has(nuclide)) ||
-    (family !== null && !chart.branches(nuclide).some(({ mode, share }) => share >= 0.03 && familyOf(mode) === family)) ||
+    (family !== null && !familiesOf(nuclide).has(family)) ||
     (basin !== null && !basin.has(nuclide));
   const fill = (nuclide: Nuclide) => {
     if (isAhead(nuclide)) return colours.dim;
@@ -127,7 +135,7 @@ function prepare(): void {
     ink: (nuclide) => inkOn(fill(nuclide)),
     isDim,
     // Rims around whole regions would only be a grid.
-    isMarked: (nuclide) => members !== null && members.size <= 40 && members.has(nuclide) && !isAhead(nuclide),
+    isMarked: (nuclide) => members !== null && members.size <= 40 && !isDim(nuclide),
     bands(nuclide) {
       if (isDim(nuclide)) return null;
       if (!bands.has(nuclide)) bands.set(nuclide, partsOf(nuclide, chart, colours, settings));
