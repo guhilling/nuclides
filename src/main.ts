@@ -245,6 +245,7 @@ function showTop(): void {
   find('#skip').textContent = t.skip;
   find('#title').textContent = t.title;
   find('#imprint').textContent = t.imprint;
+  find('#privacy').textContent = t.privacy;
   over.setAttribute('aria-label', t.mapLabel);
   find('#zoom').replaceChildren(
     button('plus', t.zoomIn, () => zoom(1.6)),

@@ -27,6 +27,13 @@ button { cursor: pointer; }
 .skip { position: absolute; left: 1rem; top: -4rem; z-index: 9; padding: 0.5rem 1rem; background: var(--color-background); }
 .skip:focus { top: 0.5rem; }
 
+/* Text only, such as the privacy policy. */
+body.page { display: block; height: auto; }
+.page .name { text-decoration: none; }
+.page main { display: block; max-width: 46rem; margin: 0 auto; padding: 1.5rem var(--gutter) 4rem; overflow-wrap: break-word; }
+.page h2 { margin-top: 2.5rem; }
+.page h3 { margin-top: 1.6rem; }
+
 .top { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; padding: 0.6rem var(--gutter); border-bottom: 2px solid var(--color-accent); }
 .top .name { font: 700 1.55rem/1 var(--heading); color: var(--color-heading); }
 .top .end { margin-inline-start: auto; display: flex; gap: 0.3rem; align-items: center; }
