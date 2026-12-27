@@ -21,8 +21,12 @@ aws s3 cp "$dir" "s3://$bucket" --recursive --only-show-errors \
 aws s3 cp "$dir" "s3://$bucket" --recursive --only-show-errors \
   --exclude 'assets/*' --cache-control 'no-cache'
 
+# The nerd mode is the same page at an address of its own; without an extension, S3 needs its type.
+aws s3 cp "$dir/index.html" "s3://$bucket/nerd" --only-show-errors \
+  --content-type 'text/html' --cache-control 'no-cache'
+
 # 3. What the build no longer has, except hashed assets: a page loaded before this deploy may
 #    still need those of the last one, and they are a few kilobytes. --size-only keeps sync from
 #    uploading anything again (without its Cache-Control), so this only deletes.
 aws s3 sync "$dir" "s3://$bucket" --delete --size-only --only-show-errors \
-  --exclude 'assets/*'
+  --exclude 'assets/*' --exclude 'nerd'

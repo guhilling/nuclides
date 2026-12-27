@@ -7,6 +7,6 @@ import '@guhilling/design/layout.css';
 import './style.css';
 import { load } from './settings.ts';
 
-const { scheme } = load();
+const { scheme } = load(true);
 if (scheme === 'auto') delete document.documentElement.dataset.scheme;
 else document.documentElement.dataset.scheme = scheme;
