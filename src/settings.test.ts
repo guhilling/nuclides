@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { OPTIONS, PANEL, PLAIN, plain, readSettings } from './settings.ts';
+import { nextScheme, OPTIONS, PANEL, PLAIN, plain, readSettings } from './settings.ts';
 import { TEXTS } from './content/texts.ts';
 
 it('starts with the first option of each, in the browser’s language', () => {
@@ -35,4 +35,9 @@ it('keeps to the defaults of what the normal mode does not offer, unless the add
   expect(plain(readSettings('{"view":"space"}', '', ['en']), '')).toMatchObject({ view: 'space', lang: 'en' });
   // Nothing the normal mode keeps would need the settings it does not have.
   for (const key of PLAIN) expect(Object.values(PANEL).flat()).not.toContain(key);
+});
+
+it('goes round the schemes like the button of hilling.it', () => {
+  expect(['auto', 'dark', 'light'].map((x) => nextScheme(x as 'auto', false))).toEqual(['dark', 'light', 'auto']);
+  expect(['auto', 'light', 'dark'].map((x) => nextScheme(x as 'auto', true))).toEqual(['light', 'dark', 'auto']);
 });

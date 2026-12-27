@@ -2,7 +2,7 @@ import type { Flow, FlowEdge, Origin } from '../model/chart.ts';
 import { daughterOf, familyOf } from '../model/decay.ts';
 import { lifeOf } from '../model/format.ts';
 import type { Nuclide } from '../model/nuclide.ts';
-import { dwell, TRAVEL } from '../model/playback.ts';
+import { TRAVEL } from '../model/playback.ts';
 import { lifeScale } from '../model/scale.ts';
 import { drawMark, mix } from './colours.ts';
 import type { Player } from './player.ts';
@@ -158,7 +158,7 @@ export function drawOverlay(g: CanvasRenderingContext2D, scene: Scene, focus: Fo
     g.strokeStyle = first ? colours.halo : colours.accent;
     g.lineWidth = share > 0.3 ? 2 : 1;
     g.stroke();
-    const waiting = flow.edges.some(({ from }) => from === x) ? 1 - (time - arrival) / dwell(x) : 0;
+    const waiting = player && flow.edges.some(({ from }) => from === x) ? 1 - (time - arrival) / player.schedule.dwell(x) : 0;
     if (player && flowing && waiting > 0 && waiting <= 1) {
       // The ring runs out while the nuclide waits, the slower the longer it lives.
       g.beginPath();

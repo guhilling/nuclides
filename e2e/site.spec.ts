@@ -403,6 +403,39 @@ for (const lang of ['de', 'en']) {
   });
 }
 
+test('plays by the space bar, and leaves it to whatever was reached by Tab', async ({ page }) => {
+  await page.goto('/?intro=false&view=table#Ra-226');
+  await page.click('#top [data-value="flat"]');
+  await page.keyboard.press('Space');
+  await expect(page.locator('#now')).toContainText('Ra-226');
+  await expect(page.locator('#play')).toHaveAttribute('aria-label', 'Zerfall anhalten');
+  await page.keyboard.press('Space');
+  await expect(page.locator('#play')).toHaveAttribute('aria-label', 'Zerfall abspielen');
+  await page.focus('#search');
+  await page.keyboard.press('Space');
+  await expect(page.locator('#search')).toHaveValue(' ');
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Space');
+  await expect(page.locator('#panel')).toBeVisible();
+});
+
+test('changes between light and dark, in both modes alike', async ({ page }) => {
+  await page.goto('/?intro=false');
+  await page.emulateMedia({ colorScheme: 'dark' });
+  const scheme = page.getByRole('button', { name: /^Farbschema/ });
+  await expect(scheme).toHaveAccessibleName('Farbschema: dunkel');
+  await scheme.click();
+  await expect(scheme).toHaveAccessibleName('Farbschema: automatisch');
+  await scheme.click();
+  await expect(page.locator('html')).toHaveAttribute('data-scheme', 'light');
+  for (let i = 0; i < 2; i++) {
+    await page.click('#nerd');
+    await expect(page.locator('html')).toHaveAttribute('data-scheme', 'light');
+  }
+  await page.reload();
+  await expect(page.locator('html')).toHaveAttribute('data-scheme', 'light');
+});
+
 test('explains the buttons at the top after a rest', async ({ page }) => {
   await page.goto('/?intro=false');
   const tip = page.locator('.tip');

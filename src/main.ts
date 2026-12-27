@@ -15,7 +15,7 @@ import { History, LAST_YEAR } from './model/history.ts';
 import type { NuclideFile } from './model/load.ts';
 import type { Nuclide } from './model/nuclide.ts';
 import { find as findNuclide } from './model/search.ts';
-import { isNerd, load, OPTIONS, readSettings, save, saveMode, type Settings } from './settings.ts';
+import { nextScheme, isNerd, load, OPTIONS, readSettings, save, saveMode, type Settings } from './settings.ts';
 import { drawAmounts } from './view/amounts-chart.ts';
 import { ChartScene } from './view/chart-scene.ts';
 import { drawMark, colourOf, inkOn, mix, partsOf, readColours, type Band, type Colours } from './view/colours.ts';
@@ -291,6 +291,7 @@ function showTop(): void {
       h('button', { class: 'quiet', ...told(t.tips.tours), onclick: () => openPanel('tours') }, t.tours),
       h('button', { class: 'quiet', id: 'nerd', 'aria-pressed': String(nerd), ...told(nerd ? t.tips.nerdOff : t.tips.nerd), onclick: () => setMode(!nerd) }, t.nerdMode),
       button('help', t.helpLabel, () => openPanel('help'), t.tips.help),
+      button(settings.scheme, t.schemes[settings.scheme], () => change({ scheme: nextScheme(settings.scheme, matchMedia('(prefers-color-scheme: dark)').matches) }), t.tips.scheme),
       h('button', { class: 'quiet', lang: settings.lang === 'de' ? 'en' : 'de', ...told(t.tips.language), onclick: () => change({ lang: settings.lang === 'de' ? 'en' : 'de' }) }, t.otherLang),
     ),
   ]);
@@ -457,7 +458,9 @@ function showPlay(): void {
   if (button.dataset.icon === name) return;
   button.dataset.icon = name;
   button.setAttribute('aria-label', label);
-  button.title = label;
+  button.dataset.tip = texts().tips.play;
+  button.setAttribute('aria-description', texts().tips.play);
+  button.setAttribute('aria-keyshortcuts', 'Space');
   button.querySelector('.round')!.replaceChildren(icon(name));
 }
 
@@ -773,13 +776,30 @@ over.addEventListener('keydown', (event) => {
     while (next && !visible(next)) next = scene().neighbour(next, ...arrow);
     // Not every tile on the way is worth a step back in the browser.
     if (next) select(next, 'replace');
-  } else if (event.key === 'Enter' || event.key === ' ') toggle();
+  } else if (event.key === 'Enter') toggle();
   else if (event.key === '+') zoom(1.4);
   else if (event.key === '-') zoom(1 / 1.4);
   else if (event.key === '0') moveTo({ ...START, tilt: camera.tilt });
   else return;
   event.preventDefault();
 });
+let isTabbed = false;
+addEventListener('pointerdown', () => (isTabbed = false), { capture: true });
+addEventListener('keydown', (event) => (isTabbed ||= event.key === 'Tab'), { capture: true });
+/** The space bar plays from anywhere, except where it has a meaning of its own: in text, in panels, and on a control reached by Tab. */
+function isForPlaying(event: KeyboardEvent): boolean {
+  if (event.key !== ' ' || event.ctrlKey || event.metaKey || event.altKey || panelBox.open) return false;
+  const target = event.target as HTMLElement;
+  if (target.closest('.menu, [type=search]')) return false;
+  return !isTabbed || !target.closest('button, a, summary, input');
+}
+addEventListener('keydown', (event) => {
+  if (event.defaultPrevented || !isForPlaying(event)) return;
+  event.preventDefault();
+  if (!event.repeat) toggle();
+});
+// Some browsers press the focused button only now.
+addEventListener('keyup', (event) => isForPlaying(event) && event.preventDefault());
 addEventListener('keydown', (event) => {
   if (event.key !== 'Escape') return;
   if (panelBox.open) panelBox.close();

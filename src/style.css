@@ -267,10 +267,11 @@ svg text { fill: var(--color-text); font: 500 13px var(--heading); }
 @media (max-width: 90rem) {
   .pick > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .top { column-gap: 0.5rem; }
-  .top .end { gap: 0.4rem; }
+  .top .end { gap: 0.3rem; }
+  .top .icon { width: 2.1rem; }
   .top .nav button { padding-inline: 0.7rem; }
-  .search { width: 8.4rem; padding-inline: 0.8rem 0.4rem; }
-  .pick-button { width: 9rem; }
+  .search { width: 7.4rem; padding-inline: 0.8rem 0.4rem; }
+  .pick-button { width: 8.5rem; padding-inline: 0.8rem; }
 }
 @media (max-width: 62rem) {
   .area { order: -1; grid-template-columns: minmax(0, 1fr) auto; }

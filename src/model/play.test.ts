@@ -3,7 +3,7 @@ import file from '../data/nuclides.json';
 import { amounts, type Amounts } from './amounts.ts';
 import { Chart } from './chart.ts';
 import type { NuclideFile } from './load.ts';
-import { dwell, schedule, swarm, TRAVEL } from './playback.ts';
+import { schedule, swarm, TRAVEL } from './playback.ts';
 import { bindingEnergy, compare, lifeScale } from './scale.ts';
 import { find } from './search.ts';
 
@@ -44,10 +44,19 @@ describe('scales', () => {
 
 describe('playback', () => {
   it('runs branches at the same time and joins them again', () => {
-    const { arrivals, edges, length } = schedule(chart.flow(get('Bi-212'), 1e-3));
+    const { arrivals, dwell, edges, length } = schedule(chart.flow(get('Bi-212'), 1e-3));
     expect(arrivals.get(get('Po-212'))).toBe(dwell(get('Bi-212')) + TRAVEL);
     expect(arrivals.get(get('Tl-208'))).toBe(arrivals.get(get('Po-212')));
     expect(length).toBe(Math.max(...edges.map(({ end }) => end)));
+  });
+  it('lets the quicker of two branches be quicker', () => {
+    // Bismuth-212 to lead-208: by polonium-212 (0.3 µs) or thallium-208 (3 minutes).
+    const { dwell } = schedule(chart.flow(get('Bi-212'), 1e-3));
+    expect(dwell(get('Tl-208'))).toBeGreaterThan(5 * dwell(get('Po-212')));
+    expect(dwell(get('Bi-212'))).toBeGreaterThan(dwell(get('Tl-208')));
+    // 66 and 6 hours are close, on the scale of a chain that goes on to 211,100 years.
+    const near = schedule(chart.flow(get('Mo-99'), 1e-3)).dwell;
+    expect(near(get('Mo-99')) - near(get('Tc-99m'))).toBeLessThan(400);
   });
   it('has nothing to play for a stable nuclide', () => expect(schedule(chart.flow(get('Pb-206'))).length).toBe(0));
   it('sends atoms by the shares', () => {

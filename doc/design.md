@@ -22,7 +22,8 @@ settings with their values; each can also be set by the address, such as `?view=
   uranium-235, thorium-232 or neptunium-237. Then the map is free again. A link to a nuclide shows that one instead;
   the setting `intro` and the browser's wish for less motion leave the playing out.
 - **Playing a decay:** *flow* sends light down all branches at once and lets it wait the longer, the longer a nuclide
-  lives; *swarm* lets 100 atoms decay by chance.
+  lives, on a logarithmic scale between the shortest and the longest half-life of the chain, so that the quicker of two
+  branches is quicker; *swarm* lets 100 atoms decay by chance.
 - **Timeline:** stable nuclides, and those as old as the Earth such as uranium-238, come up *with their element* (from 1650) or *in the year they were told apart* (from
   1896). It stops at each element that has stable nuclides, 80 in all, until a click or six seconds have passed.
 - **Tours:** short stories (`src/content/tours.ts`). Each stop selects a nuclide and can change settings and play the
@@ -33,8 +34,8 @@ settings with their values; each can also be set by the address, such as `?view=
   cards show the same of their event's article (`article` in `events.json`); opening the text there stops the years. All
   of it is on the site itself (`doc/data.md`), so visitors' browsers ask nobody else for anything. The setting
   `previews` turns it off.
-- **Modes:** the normal mode is at `/`, the nerd mode at `/nerd`, the same page. The normal mode offers only the view and
-  the language (`PLAIN` in `src/settings.ts`); every other setting has its default there, unless the address asks for
+- **Modes:** the normal mode is at `/`, the nerd mode at `/nerd`, the same page. The normal mode offers only the view,
+  the language and light or dark (`PLAIN` in `src/settings.ts`); every other setting has its default there, unless the address asks for
   it. The nerd mode adds the settings, the colours, amounts over time, the areas under "Even nerdier", and in the panel
   binding energy, spin, isomers and where a nuclide comes from. The normal mode also calls beta plus and electron capture
   just "beta plus" where the data does not tell them apart. The mode chosen with the button is remembered in the
@@ -50,7 +51,8 @@ settings with their values; each can also be set by the address, such as `?view=
   rim, to stand out from the map. The menus are the page's own (`src/view/picker.ts`), because the system's follow its
   colours instead of the page's.
 - **One play button:** beside the half-life; it plays and pauses. What happens stands beside the title of the decay
-  chain. With the map focused, the arrows left and right go step by step, and Esc ends it.
+  chain. So does the space bar, unless a control reached by Tab has the focus. With the map or the button focused, the arrows
+  left and right go step by step, and Esc ends it.
 - **Areas:** a selection beside the colours highlights an area, such as an element group, a decay chain, medicine or
   halo nuclei, and moves closer to it. A bar above the map says what it is about and what each notable nuclide is there
   for. The areas are in `src/content/areas.ts`; `?area=medicine` links to one.
