@@ -201,10 +201,10 @@ const de = {
   help: {
     title: 'So liest du die Karte',
     body: [
-      'Jede Kachel ist ein Nuklid: eine Atomsorte mit einer bestimmten Zahl von Protonen (nach oben) und Neutronen (nach rechts). Eine Zeile ist ein Element.',
-      'Zeige auf eine Kachel, um ihre Zerfallsreihe zu sehen, und klicke, um sie zu behalten. Ziehen verschiebt die Karte oder dreht sie in 3D, das Mausrad vergrößert.',
-      'Schwarze Kacheln (im dunklen Schema weiße) sind stabil. Blasse Nuklide wurden noch nie beobachtet, ihre Eigenschaften sind berechnet.',
-      'Die Linien mit Zahlen zeigen die magischen Zahlen 2, 8, 20, 28, 50, 82 und 126: Mit so vielen Protonen oder Neutronen sind die Schalen im Kern voll, und er hält besonders gut zusammen.',
+      'Jedes farbige Kästchen ist ein Nuklid: eine Atomsorte mit einer bestimmten Zahl von Protonen und Neutronen. Im Periodensystem enthält jede Karte ein Element mit allen seinen Nukliden, das leichteste zuerst. In 2D und 3D wächst die Zahl der Protonen nach oben und die der Neutronen nach rechts. Eine Zeile ist ein Element.',
+      'Zeige auf ein Nuklid, um seine Zerfallsreihe zu sehen, und klicke, um es zu behalten. Ziehen verschiebt die Karte oder dreht sie in 3D, das Mausrad vergrößert.',
+      'Weiße Nuklide (im hellen Schema schwarze) sind stabil. Blasse Nuklide wurden noch nie beobachtet, ihre Eigenschaften sind berechnet.',
+      'In 2D und 3D zeigen Linien mit Zahlen die magischen Zahlen 2, 8, 20, 28, 50, 82 und 126: Mit so vielen Protonen oder Neutronen sind die Schalen im Kern voll, und er hält besonders gut zusammen.',
       'Tasten: Pfeile wechseln das Nuklid, Eingabe spielt den Zerfall ab, + und − vergrößern und verkleinern, 0 zeigt alles, Esc beendet.',
     ],
     sources: 'Quellen',
@@ -416,10 +416,10 @@ const en: Texts = {
   help: {
     title: 'How to read the chart',
     body: [
-      'Each tile is a nuclide: a kind of atom with a certain number of protons (upwards) and neutrons (to the right). Each row is an element.',
-      'Point at a tile to see its decay chain, and click to keep it. Drag to move the chart, or to turn it in 3D; the mouse wheel zooms.',
-      'Black tiles (white ones in the dark scheme) are stable. Pale nuclides have never been observed; their properties are calculated.',
-      'The lines with numbers show the magic numbers 2, 8, 20, 28, 50, 82 and 126: with so many protons or neutrons, the shells in the nucleus are full, and it holds together especially well.',
+      'Each coloured square is a nuclide: a kind of atom with a certain number of protons and neutrons. In the periodic table, each card holds one element with all its nuclides, the lightest first. In 2D and 3D, the number of protons grows upwards and that of neutrons to the right. Each row is an element.',
+      'Point at a nuclide to see its decay chain, and click to keep it. Drag to move the chart, or to turn it in 3D; the mouse wheel zooms.',
+      'White nuclides (black in the light scheme) are stable. Pale nuclides have never been observed; their properties are calculated.',
+      'In 2D and 3D, lines with numbers show the magic numbers 2, 8, 20, 28, 50, 82 and 126: with so many protons or neutrons, the shells in the nucleus are full, and it holds together especially well.',
       'Keys: arrows move to another nuclide, Enter plays its decay, + and − zoom, 0 shows everything, Esc stops.',
     ],
     sources: 'Sources',
