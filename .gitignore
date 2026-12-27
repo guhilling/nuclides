@@ -9,3 +9,5 @@ dist/
 *.tfstate
 *.tfstate.*
 *.tfplan
+test-results/
+playwright-report/

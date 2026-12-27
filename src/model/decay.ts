@@ -1,4 +1,4 @@
-import { protonsOf } from './elements.ts';
+import { protonsOf, SYMBOLS } from './elements.ts';
 
 /** What a chart colours: every decay mode belongs to one family. */
 export type Family = 'alpha' | 'beta-minus' | 'beta-plus' | 'fission' | 'proton' | 'neutron' | 'cluster' | 'isomeric';
@@ -62,6 +62,12 @@ export function stepOf(mode: string): Step | null {
     rest = rest.slice(light[0].length);
   }
   return { dz, dn };
+}
+
+/** The daughter's name, even where the data has no such nuclide; `null` for fragments. */
+export function daughterOf({ z, n }: { z: number; n: number }, mode: string): string | null {
+  const step = stepOf(mode);
+  return step && `${SYMBOLS[z + step.dz]}-${z + n + step.dz + step.dn}`;
 }
 
 export function familyOf(mode: string): Family {

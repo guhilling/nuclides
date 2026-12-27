@@ -1,0 +1,231 @@
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test, type Page } from '@playwright/test';
+
+const heading = (page: Page) => page.locator('#details h2');
+const problems: string[] = [];
+test.beforeEach(({ page }) => {
+  problems.length = 0;
+  page.on('pageerror', (error) => problems.push(error.message));
+  page.on('console', (message) => message.type() === 'error' && problems.push(message.text()));
+});
+test.afterEach(() => expect(problems).toEqual([]));
+
+/** How many different colours a part of the canvas has: a blank one has one. */
+const coloursOf = (page: Page, canvas: string) =>
+  page.locator(canvas).evaluate((element: HTMLCanvasElement) => {
+    const { data } = element.getContext('2d')!.getImageData(0, 0, element.width, element.height);
+    const seen = new Set<number>();
+    for (let i = 0; i < data.length; i += 404) seen.add((data[i]! << 16) | (data[i + 1]! << 8) | data[i + 2]!);
+    return seen.size;
+  });
+
+test('finds a nuclide, and its address leads back to it', async ({ page }) => {
+  await page.goto('/');
+  await page.fill('#search', 'Blei-214');
+  await page.press('#search', 'Enter');
+  await expect(heading(page)).toHaveText('214Pb');
+  await expect(page).toHaveURL(/#Pb-214$/);
+  await page.reload();
+  await expect(heading(page)).toHaveText('214Pb');
+  await expect(page).toHaveTitle(/Pb-214/);
+  await page.fill('#search', 'Quatsch');
+  await page.press('#search', 'Enter');
+  await expect(heading(page)).toHaveText('214Pb');
+});
+
+test('follows links, back and forth', async ({ page }) => {
+  await page.goto('/#U-238');
+  await page.locator('#details a', { hasText: 'Th-234' }).click();
+  await expect(heading(page)).toHaveText('234Th');
+  await page.goBack();
+  await expect(heading(page)).toHaveText('238U');
+  await page.fill('#search', 'C-14');
+  await page.press('#search', 'Enter');
+  await page.goBack();
+  await expect(heading(page)).toHaveText('238U');
+  await page.locator('#strip a[data-id="Rn-222"]').click();
+  await expect(heading(page)).toHaveText('222Rn');
+});
+
+for (const view of ['flat', 'space', 'table']) {
+  test(`shows, hovers, zooms and plays: ${view}`, async ({ page }) => {
+    await page.goto(`/?view=${view}#Ra-226`);
+    await expect.poll(() => coloursOf(page, '#base')).toBeGreaterThan(5);
+    const box = (await page.locator('#over').boundingBox())!;
+    // Somewhere on the way across the middle there is another nuclide.
+    let found = '';
+    for (let x = 0.2; x < 0.8 && (!found || found === '226Ra'); x += 0.02) {
+      await page.mouse.move(box.x + box.width * x, box.y + box.height * 0.5);
+      found = (await heading(page).textContent())!;
+    }
+    expect(found).not.toBe('226Ra');
+    await page.mouse.move(5, 5);
+    await expect(heading(page)).toHaveText('226Ra');
+    await page.locator('#zoom button').first().click();
+    await page.click('#play');
+    await expect(page.locator('#player output')).toContainText('Ra-226');
+    await page.click('#step');
+    await expect(page.locator('#player output')).toContainText('Rn-222');
+    await expect(page.locator('#strip a.here')).toHaveAttribute('data-id', 'Rn-222');
+    await expect(page.locator('#player output')).toContainText('Heliumkern');
+    await page.click('#back');
+    await expect(page.locator('#player output')).toContainText('Ra-226');
+    await page.keyboard.press('Escape');
+    await expect(page.locator('#player')).toBeEmpty();
+  });
+}
+
+test('works by keyboard', async ({ page }) => {
+  await page.goto('/#C-14');
+  await page.focus('#over');
+  await page.keyboard.press('ArrowLeft');
+  await expect(heading(page)).toHaveText('13C');
+  await page.keyboard.press('ArrowUp');
+  await expect(heading(page)).toHaveText('14N');
+  await expect(page.locator('#strip h2')).toHaveText('N-14 zerfällt nicht');
+});
+
+test('plays a swarm of 100 atoms to the end', async ({ page }) => {
+  await page.goto('/?playback=swarm&pace=2#Tl-208');
+  await page.click('#play');
+  await expect(page.locator('#player output')).toHaveText('Alle Atome sind am Ziel', { timeout: 15_000 });
+});
+
+test('tells the history: stops at an element, goes on by a click, and can do without', async ({ page }) => {
+  await page.goto('/');
+  const at = (year: number) =>
+    page.locator('#timeline input').evaluate((input: HTMLInputElement, value) => {
+      input.value = String(value);
+      input.dispatchEvent(new Event('input'));
+    }, year);
+  await at(1885);
+  await expect(page.locator('#timeline b')).toHaveText('1885');
+  await page.click('#timeline button');
+  await expect(page.locator('.card.element h2')).toContainText('Fluor');
+  await expect(page.locator('.card.element')).toContainText('Henri Moissan');
+  await page.locator('.card.element h2').click();
+  await expect(page.locator('.card.element h2')).toContainText('Germanium');
+  await page.locator('.card.element button').click();
+  await expect(page.locator('.card.element')).toHaveCount(0);
+  await expect(page.locator('#timeline b')).toHaveText('1896', { timeout: 10_000 });
+  await expect(page.locator('.card')).toContainText('Radioaktivität');
+  await expect(page.locator('.card.element')).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#timeline b')).toHaveText('2020');
+});
+
+test('every setting can be changed, is kept, and can be reset', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Einstellungen' }).click();
+  for (const box of await page.locator('#panel input').all()) await box.click();
+  for (const box of await page.locator('#panel select').all()) await box.selectOption({ index: 1 });
+  const read = () => page.locator('#panel :is(input, select)').evaluateAll((all) => all.map((box) => (box instanceof HTMLInputElement ? box.checked : (box as HTMLSelectElement).value)));
+  const changed = await read();
+  await page.reload();
+  await page.getByRole('button', { name: 'Einstellungen' }).click();
+  expect(await read()).toEqual(changed);
+  await page.getByRole('button', { name: 'Alles zurücksetzen' }).click();
+  expect(await read()).not.toEqual(changed);
+});
+
+test('survives damaged links', async ({ page }) => {
+  await page.goto('/?constructor=1#U-238%');
+  await expect(heading(page)).toHaveText('238U');
+});
+
+test('keeps focus, filters and the browser’s own keys', async ({ page }) => {
+  await page.goto('/?predicted=false#U-238');
+  const alpha = page.getByRole('button', { name: 'Alpha' });
+  await alpha.focus();
+  await page.keyboard.press('Enter');
+  await expect(alpha).toBeFocused();
+  await expect(alpha).toHaveAttribute('aria-pressed', 'true');
+  await page.locator('#colour').focus();
+  await page.selectOption('#colour', 'life');
+  await expect(page.locator('#colour')).toBeFocused();
+  await page.locator('#over').focus();
+  await page.keyboard.press('Alt+ArrowUp');
+  await expect(heading(page)).toHaveText('238U');
+  for (let i = 0; i < 12; i++) await page.keyboard.press('ArrowRight');
+  await expect(page.locator('#details')).not.toContainText('noch nie');
+});
+
+test('a choice wins over the address after a reload', async ({ page }) => {
+  await page.goto('/?view=table&lang=en');
+  await page.getByRole('button', { name: 'Deutsch' }).click();
+  await page.reload();
+  await expect(page.getByRole('button', { name: 'Touren' })).toBeVisible();
+  await expect(page.locator('#top [data-value="table"]')).toHaveAttribute('aria-pressed', 'true');
+});
+
+test('leads through every tour', async ({ page }) => {
+  await page.goto('/?pace=2');
+  for (let i = 0; i < 5; i++) {
+    await page.getByRole('button', { name: 'Touren' }).click();
+    await page.locator('.tours button').nth(i).click();
+    await expect(page.locator('.card.tour')).toContainText('Station 1 von');
+    while (await page.locator('.card.tour').getByRole('button', { name: 'Weiter' }).count()) await page.locator('.card.tour').getByRole('button', { name: 'Weiter' }).click();
+    await page.locator('.card.tour').getByRole('button', { name: 'Zurück' }).click();
+    await page.keyboard.press('Escape');
+    await page.keyboard.press('Escape');
+    await expect(page.locator('.card.tour')).toHaveCount(0);
+  }
+});
+
+test('gives back the visitor’s settings after a tour, and Back ends it', async ({ page }) => {
+  await page.goto('/?strip=amounts');
+  await expect(page).toHaveURL(/#U-238$/);
+  await page.getByRole('button', { name: 'Touren' }).click();
+  await page.locator('.tours button').nth(4).click();
+  const pressed = (view: string) => expect(page.locator(`#top [data-value="${view}"]`)).toHaveAttribute('aria-pressed', 'true');
+  const card = page.locator('.card.tour');
+  await card.getByRole('button', { name: 'Weiter' }).click();
+  await card.getByRole('button', { name: 'Weiter' }).click();
+  await pressed('space');
+  await card.getByRole('button', { name: 'Zurück' }).click();
+  await pressed('flat');
+  await card.getByRole('button', { name: 'Weiter' }).click();
+  await page.goBack();
+  await expect(card).toHaveCount(0);
+  await pressed('flat');
+  await expect(page.locator('.amounts')).toBeVisible();
+});
+
+test('goes back to where the visit began', async ({ page }) => {
+  await page.goto('/');
+  await page.fill('#search', 'C-14');
+  await page.press('#search', 'Enter');
+  await page.goBack();
+  await expect(heading(page)).toHaveText('238U');
+});
+
+test('speaks English', async ({ page }) => {
+  await page.goto('/#U-235');
+  await page.getByRole('button', { name: 'English' }).click();
+  await expect(page.locator('#details')).toContainText('704 million years');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+});
+
+test('shows amounts over time', async ({ page }) => {
+  await page.goto('/?strip=amounts#Mo-99');
+  await expect(page.locator('.amounts polyline')).toHaveCount(4);
+  await page.locator('.amounts input').fill('0');
+  await expect(page.locator('.amounts li').first()).toHaveText(/Mo-99(100|99,99)/);
+});
+
+for (const width of [390, 1280, 1920, 2560]) {
+  test(`does not scroll sideways at ${width} px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/#U-238');
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+  });
+}
+
+for (const [scheme, view] of [['light', 'flat'], ['dark', 'table']]) {
+  test(`is accessible: ${scheme}`, async ({ page }) => {
+    await page.goto(`/?scheme=${scheme}&view=${view}#Bi-212`);
+    await page.getByRole('button', { name: 'Einstellungen' }).click();
+    const { violations } = await new AxeBuilder({ page }).analyze();
+    expect(violations.map(({ id, nodes }) => `${id}: ${nodes.map(({ target }) => target).join(' | ')}`)).toEqual([]);
+  });
+}

@@ -131,3 +131,15 @@ it('every measured decay leads to a nuclide in the data', () => {
   );
   expect(missing).toEqual([]);
 });
+
+describe('looking back', () => {
+  it('knows what decays into lead-208', () => {
+    expect(chart.parents(get('Pb-208')).map(({ from }) => from.id)).toEqual(expect.arrayContaining(['Tl-208', 'Po-212', 'Bi-208']));
+  });
+
+  it('finds all that end in lead-206, and nothing else', () => {
+    const basin = chart.basin(get('Pb-206'));
+    expect(basin).toContain(get('U-238'));
+    for (const nuclide of chart.all) expect(basin.has(nuclide), nuclide.id).toBe(chart.mainChain(nuclide).includes(get('Pb-206')));
+  });
+});

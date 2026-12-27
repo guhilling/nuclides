@@ -3,9 +3,31 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Nuklidkarte</title>
+    <title>Nuklidkarte · Chart of nuclides</title>
+    <meta name="description" content="Interaktive Nuklidkarte: Zerfallsreihen, Halbwertszeiten und Entdeckungsgeschichte. Interactive chart of nuclides with decay chains, half-lives and the history of discovery." />
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <script type="module" src="/src/main.ts"></script>
   </head>
   <body>
-    <h1>Nuklidkarte</h1>
+    <a class="skip" href="#search" id="skip"></a>
+    <header class="top" id="top"></header>
+    <main>
+      <h1 class="hidden" id="title"></h1>
+      <aside class="details" id="details"></aside>
+      <section class="map" id="map">
+        <canvas id="base"></canvas>
+        <canvas id="over" tabindex="0" role="application"></canvas>
+        <div class="zoom" id="zoom"></div>
+        <div class="player" id="player"></div>
+        <div class="cards" id="cards"></div>
+      </section>
+      <section class="strip" id="strip"></section>
+    </main>
+    <footer class="foot">
+      <div class="legend" id="legend"></div>
+      <div class="timeline" id="timeline"></div>
+    </footer>
+    <div class="hidden" id="status" role="status"></div>
+    <noscript>Diese Seite braucht JavaScript. This page needs JavaScript.</noscript>
   </body>
 </html>

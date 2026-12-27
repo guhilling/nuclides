@@ -8,6 +8,7 @@ A static site for curious people, schools and students, in German and English. N
 All rights reserved for now; the licence is decided later.
 
 - [The data](doc/data.md): where it comes from, its terms and our corrections
+- [How the site is made](doc/design.md): views, alternatives, code
 - [Rules for working here](CLAUDE.md)
 
 ```sh

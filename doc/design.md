@@ -1,0 +1,53 @@
+# How the site is made
+
+A static page: Vite, TypeScript, two canvases and no framework. Everything runs in the browser from one JSON file
+(`doc/data.md`).
+
+## What is shown how
+
+| Property | Shown by | Can be changed to |
+| --- | --- | --- |
+| Most frequent decay | colour of the tile | half-life, year of discovery, binding energy |
+| Several kinds of decay | divided tile, from 3 % on | undivided |
+| Never observed | pale tile | hidden |
+| Half-life | height in 3D, pillars in the periodic table | energy above the most stable isobar (valley of stability); squares |
+| Decay chain | glowing lines, and a diagram below | amounts over time |
+| Probability of a way | width of its line; saturation shows the half-life | the other way round |
+
+Where there are fundamentally different ways to show something, both exist and are a setting. `src/settings.ts` lists all
+settings with their values; each can also be set by the address, such as `?view=table&lang=en#U-235`.
+
+- **Playing a decay:** *flow* sends light down all branches at once and lets it wait the longer, the longer a nuclide
+  lives; *swarm* lets 100 atoms decay by chance.
+- **Timeline:** stable nuclides, and those as old as the Earth such as uranium-238, come up *with their element* (from 1650) or *in the year they were told apart* (from
+  1896). It stops at each element that has stable nuclides, 80 in all, until a click or six seconds have passed.
+- **Tours:** short stories (`src/content/tours.ts`). Each stop selects a nuclide and can change settings and play the
+  decay.
+- **Periodic table:** each tile holds the element's isotopes, the lightest first. Decays to the right run above, those
+  to the left below. The neutron stands beside hydrogen, into which it decays.
+
+## Code
+
+- `src/model/` calculates and knows nothing of the page: decays and chains (`chart.ts`), half-lives in words
+  (`format.ts`), search, playback times, amounts over time, history.
+- `src/view/` draws. A `Scene` (`scene.ts`) arranges the nuclides; the chart (2D and 3D) and the periodic table are
+  scenes. Chains, playback, search and timeline only ask a scene where a nuclide is, and so work in all of them.
+- `src/content/` holds the texts, elements, historic events and tours, each in German and English.
+- `src/main.ts` holds the state and connects it all.
+
+**Amounts over time** (`amounts.ts`) solves the decay equations nuclide by nuclide, on a time axis in steps of 2 %. What
+flows in counts as changing evenly within a step and is then integrated exactly, which stays stable even where
+half-lives differ by thirty orders of magnitude. The tests compare it with the exact solution for two steps.
+
+**Colours for everyone:** the tile colours "easy to tell apart" are tested for the three kinds of colour blindness
+(`src/view/colours.test.ts`).
+
+## Content
+
+The years and discoverers of the elements were compared with Wikipedia's *Discovery of chemical elements* on
+27 December 2026; where discovery and publication are a year apart, either may stand here. Every historic event names its
+source. The texts
+about elements and the tours were checked for facts on the same day, but not yet by a physicist.
+
+On that day, the colour and place of all 3558 tiles in the drawn chart were also read back from the picture and compared
+with the NUBASE file by a separate program; all agreed.
