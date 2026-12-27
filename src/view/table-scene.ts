@@ -121,7 +121,7 @@ export class TableScene implements Scene {
         const gap = settings.cells === 'bars' ? cw * 0.1 : Math.min(1, cw * 0.08);
         g.globalAlpha = opacity;
         const ancient = settings.primordial && isPrimordial(isotope);
-        const bands = settings.cells === 'grid' && (cw > 9 || ancient) ? look.bands(isotope) : null;
+        const bands = ancient || (cw > 9 && settings.cells === 'grid') ? look.bands(isotope) : null;
         g.fillStyle = look.fill(isotope);
         g.fillRect(cx + gap, cy + gap, cw - 2 * gap, Math.max(1, ch - 2 * gap));
         let from = cy + gap;
