@@ -9,6 +9,7 @@ All rights reserved for now; the licence is decided later.
 
 - [The data](doc/data.md): where it comes from, its terms and our corrections
 - [How the site is made](doc/design.md): views, alternatives, code
+- [Deployment](doc/deployment.md): infrastructure, first set-up, costs
 - [Rules for working here](CLAUDE.md)
 
 ```sh

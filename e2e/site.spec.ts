@@ -128,6 +128,13 @@ test('every setting can be changed, is kept, and can be reset', async ({ page })
   expect(await read()).not.toEqual(changed);
 });
 
+test('runs under the headers of the published site', async ({ page }) => {
+  const response = await page.goto('/');
+  expect(response!.headers()['content-security-policy']).toContain("default-src 'self'");
+  await expect(heading(page)).toHaveText('238U');
+  expect(await page.evaluate(async () => [...(await document.fonts.ready)].filter(({ status }) => status === 'loaded').length)).toBeGreaterThan(0);
+});
+
 test('survives damaged links', async ({ page }) => {
   await page.goto('/?constructor=1#U-238%');
   await expect(heading(page)).toHaveText('238U');
