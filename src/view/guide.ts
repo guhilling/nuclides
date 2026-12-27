@@ -7,6 +7,7 @@ interface Host {
   texts(): Texts;
   lang(): Lang;
   show(step: Step): void;
+  onEnd(): void;
 }
 
 /** Leads through a tour, one card for each stop. */
@@ -34,6 +35,7 @@ export class Guide {
     if (!this.#tour) return;
     this.#tour = null;
     this.#cards.replaceChildren();
+    this.#host.onEnd();
   }
 
   #go(at: number): void {

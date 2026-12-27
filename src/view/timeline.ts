@@ -34,6 +34,7 @@ export class Timeline {
   #timer: ReturnType<typeof setTimeout> | undefined;
   /** Elements whose card is still to come in this year. `null` among them: all known since antiquity. */
   #waiting: (number | null)[] = [];
+  #waitingFor = '';
   #slider = h('input', { type: 'range' });
   #label = h('b', {});
   #count = h('span', { class: 'count' });
@@ -61,6 +62,9 @@ export class Timeline {
     const { history, scheme: _, ...settings } = this.#host.settings();
     const texts = this.#host.texts();
     const first = firstYear(history);
+    // Other settings have other stops.
+    if (this.#waitingFor !== history + settings.stops) this.#waiting = [];
+    this.#waitingFor = history + settings.stops;
     this.#slider.min = String(first);
     this.#slider.max = String(LAST_YEAR);
     this.#slider.setAttribute('aria-label', texts.timeLabel);

@@ -379,14 +379,27 @@ function showPanel(): void {
   panelBox.replaceChildren(...contents[panel]());
 }
 
+/** The visitor's own settings while a tour uses others, and those. */
+let beforeTour: Settings | null = null;
+let duringTour: Partial<Settings> = {};
 const guide = new Guide(find('#cards'), {
   texts,
   lang: () => settings.lang,
   show(step) {
     if (timeline.year < LAST_YEAR || timeline.isPlaying) timeline.stop();
-    change({ strip: 'chain', ...step.settings });
+    beforeTour ??= settings;
+    // Each stop starts from the visitor's own view, whatever the one before has changed.
+    const { view, colour } = beforeTour;
+    duringTour = { view, colour, strip: 'chain', ...step.settings };
+    change(duringTour, false);
     select(chart.get(step.id)!);
     if (step.play) play();
+  },
+  onEnd() {
+    // What the tour changed goes back; what visitors changed themselves stays.
+    const own = Object.entries(duringTour).filter(([key, value]) => settings[key as keyof Settings] === value).map(([key]) => [key, beforeTour![key as keyof Settings]]);
+    beforeTour = null;
+    change(Object.fromEntries(own));
   },
 });
 
@@ -404,10 +417,10 @@ const timeline = new Timeline(find('#timeline'), find('#cards'), {
 
 // ---- What visitors do ----
 
-function change(part: Partial<Settings>): void {
+function change(part: Partial<Settings>, keep = true): void {
   const before = settings;
   settings = { ...settings, ...part };
-  save(settings);
+  if (keep) save(settings);
   const changed = (...keys: (keyof Settings)[]) => keys.some((key) => before[key] !== settings[key]);
   if (changed('playback')) stop();
   if (changed('history')) history = new History(chart.ground, elementYears, settings.history);
@@ -600,9 +613,20 @@ addEventListener('keydown', (event) => {
   else if (guide.isOpen) guide.end();
   else if (timeline.year < LAST_YEAR || timeline.isPlaying) timeline.stop();
 });
+addEventListener('click', (event) => {
+  if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+  const id = (event.target as Element).closest?.('a[href^="#"]')?.getAttribute('href')?.slice(1);
+  const nuclide = id && chart.get(id);
+  if (!nuclide) return;
+  event.preventDefault();
+  select(nuclide);
+});
 addEventListener('hashchange', () => {
+  // Back or forward in the browser: the tour's card would no longer fit.
   const nuclide = asked();
-  if (nuclide) select(nuclide);
+  if (!nuclide) return;
+  guide.end();
+  select(nuclide);
 });
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', showAll);
 matchMedia('(prefers-contrast: more)').addEventListener('change', showAll);
@@ -614,5 +638,7 @@ new ResizeObserver(() => {
   showStrip();
 }).observe(strip);
 
+// So that there is something to go back to.
+if (!asked()) window.history.replaceState(null, '', `#${selected.id}`);
 showAll();
 void document.fonts.ready.then(() => redraw());

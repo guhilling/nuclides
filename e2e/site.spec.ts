@@ -172,6 +172,33 @@ test('leads through every tour', async ({ page }) => {
   }
 });
 
+test('gives back the visitor’s settings after a tour, and Back ends it', async ({ page }) => {
+  await page.goto('/?strip=amounts');
+  await expect(page).toHaveURL(/#U-238$/);
+  await page.getByRole('button', { name: 'Touren' }).click();
+  await page.locator('.tours button').nth(4).click();
+  const pressed = (view: string) => expect(page.locator(`#top [data-value="${view}"]`)).toHaveAttribute('aria-pressed', 'true');
+  const card = page.locator('.card.tour');
+  await card.getByRole('button', { name: 'Weiter' }).click();
+  await card.getByRole('button', { name: 'Weiter' }).click();
+  await pressed('space');
+  await card.getByRole('button', { name: 'Zurück' }).click();
+  await pressed('flat');
+  await card.getByRole('button', { name: 'Weiter' }).click();
+  await page.goBack();
+  await expect(card).toHaveCount(0);
+  await pressed('flat');
+  await expect(page.locator('.amounts')).toBeVisible();
+});
+
+test('goes back to where the visit began', async ({ page }) => {
+  await page.goto('/');
+  await page.fill('#search', 'C-14');
+  await page.press('#search', 'Enter');
+  await page.goBack();
+  await expect(heading(page)).toHaveText('238U');
+});
+
 test('speaks English', async ({ page }) => {
   await page.goto('/#U-235');
   await page.getByRole('button', { name: 'English' }).click();
