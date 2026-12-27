@@ -106,7 +106,7 @@
    "width": 275,
    "height": 330,
    "shows": null,
-   "author": "Alchemist-hp = Alchemist-hp (pse-mendelejew.de)",
+   "author": "Alchemist-hp (www.pse-mendelejew.de)",
    "licence": "CC BY-SA 3.0",
    "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
    "source": "https://commons.wikimedia.org/wiki/File:Be-140g.jpg"
@@ -263,7 +263,7 @@
    "width": 330,
    "height": 248,
    "shows": null,
-   "author": "The original uploader was Dnn87 at English Wikipedia.",
+   "author": "Dnn87",
    "licence": "CC BY-SA 3.0",
    "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
    "source": "https://commons.wikimedia.org/wiki/File:Na_(Sodium).jpg"
@@ -464,7 +464,7 @@
    "width": 330,
    "height": 216,
    "shows": null,
-   "author": "Original upload by 范皓程",
+   "author": "范皓程",
    "licence": "CC BY 4.0",
    "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
    "source": "https://commons.wikimedia.org/wiki/File:Calcium_crystals_in_ampoule_cropped.jpg"
@@ -530,7 +530,7 @@
    "width": 330,
    "height": 252,
    "shows": null,
-   "author": "Alchemist-hp (pse-mendelejew.de).",
+   "author": "Alchemist-hp (www.pse-mendelejew.de)",
    "licence": "FAL",
    "licenceUrl": "https://artlibre.org/licence/lal/en",
    "source": "https://commons.wikimedia.org/wiki/File:Vanadium_crystal_bar_and_1cm3_cube.jpg"
@@ -907,7 +907,7 @@
    "width": 330,
    "height": 243,
    "shows": null,
-   "author": "Alchemist-hp (pse-mendelejew.de).",
+   "author": "Alchemist-hp (www.pse-mendelejew.de)",
    "licence": "FAL",
    "licenceUrl": "https://artlibre.org/licence/lal/en",
    "source": "https://commons.wikimedia.org/wiki/File:Zirconium_crystal_bar_and_1cm3_cube.jpg"
@@ -1237,7 +1237,7 @@
    "width": 330,
    "height": 248,
    "shows": null,
-   "author": "Dnn87 Contact email: Dnn87 yahoo.dk",
+   "author": "Dnn87",
    "licence": "CC BY-SA 3.0",
    "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
    "source": "https://commons.wikimedia.org/wiki/File:Cesium.jpg"
@@ -1281,7 +1281,7 @@
    "width": 330,
    "height": 330,
    "shows": null,
-   "author": "Jurii (Original uploader was Lanthanum-138 at en.wikipedia",
+   "author": "Jurii",
    "licence": "CC BY 3.0",
    "licenceUrl": "https://creativecommons.org/licenses/by/3.0",
    "source": "https://commons.wikimedia.org/wiki/File:Lanthanum-2.jpg"
@@ -2082,7 +2082,7 @@
    "width": 239,
    "height": 330,
    "shows": null,
-   "author": "Originally by James St. John, edited by Arònel123",
+   "author": "James St. John, Arònel123",
    "licence": "CC BY 2.0",
    "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
    "source": "https://commons.wikimedia.org/wiki/File:Neptunium_(Element_-_93)_3.jpg"
@@ -2198,7 +2198,7 @@
    "width": 176,
    "height": 158,
    "shows": null,
-   "author": "United States Department of Energy (see File:Einsteinium.jpg)",
+   "author": "US Department of Energy",
    "licence": "Public domain",
    "licenceUrl": "",
    "source": "https://commons.wikimedia.org/wiki/File:Californium.jpg"
@@ -2220,7 +2220,7 @@
    "width": 228,
    "height": 330,
    "shows": null,
-   "author": "Haire, R. G., US Department of Energy. Touched up by Materialscientist at en.wikipedia.",
+   "author": "R. G. Haire, US Department of Energy; Materialscientist",
    "licence": "Public domain",
    "licenceUrl": "",
    "source": "https://commons.wikimedia.org/wiki/File:Einsteinium.jpg"
@@ -2245,7 +2245,7 @@
     "de": "Ytterbium mit einer Spur Fermium",
     "en": "Ytterbium with a trace of fermium"
    },
-   "author": "Ben E. Lewis.",
+   "author": "Ben E. Lewis",
    "licence": "Public domain",
    "licenceUrl": "",
    "source": "https://commons.wikimedia.org/wiki/File:Fermium-Ytterbium_Alloy.jpg"
@@ -2932,7 +2932,7 @@
    "width": 273,
    "height": 330,
    "shows": null,
-   "author": "The original uploader was Anton at German Wikipedia.",
+   "author": "",
    "licence": "Public domain",
    "licenceUrl": "",
    "source": "https://commons.wikimedia.org/wiki/File:Amadeo_Avogadro.png"
@@ -3161,7 +3161,7 @@
     "de": "Röntgens Aufnahme der Hand seiner Frau, 1895",
     "en": "Röntgen’s picture of his wife’s hand, 1895"
    },
-   "author": "Wilhelm Röntgen.",
+   "author": "Wilhelm Röntgen",
    "licence": "Public domain",
    "licenceUrl": "",
    "source": "https://commons.wikimedia.org/wiki/File:First_medical_X-ray_by_Wilhelm_R%C3%B6ntgen_of_his_wife_Anna_Bertha_Ludwig%27s_hand_-_18951222.gif"
@@ -3978,15 +3978,15 @@
   "picture": {
    "file": "transistor",
    "width": 330,
-   "height": 296,
+   "height": 248,
    "shows": {
-    "de": "Nachbau des ersten Transistors",
-    "en": "Replica of the first transistor"
+    "de": "Der erste Transistor von 1947, ausgestellt in den Bell Labs",
+    "en": "The first transistor of 1947, on display at Bell Labs"
    },
-   "author": "Federal employee",
-   "licence": "Public domain",
-   "licenceUrl": "",
-   "source": "https://commons.wikimedia.org/wiki/File:Replica-of-first-transistor.jpg"
+   "author": "Windell Oskay",
+   "licence": "CC BY 2.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:The_First_Transistor_ever_made,_built_in_1947_-_Bell_Labs.jpg"
   }
  },
  "Radiocarbon dating": {
@@ -4027,7 +4027,7 @@
    "width": 266,
    "height": 330,
    "shows": null,
-   "author": "Atomic Energy Commission. (1946 - 01/19/1975)",
+   "author": "US Atomic Energy Commission",
    "licence": "Public domain",
    "licenceUrl": "",
    "source": "https://commons.wikimedia.org/wiki/File:Glenn_Seaborg_-_1964.jpg"
@@ -4412,7 +4412,7 @@
     "de": "Der Rechner, der am CERN als erster Webserver diente",
     "en": "The computer that was the first web server, at CERN"
    },
-   "author": "Coolcaesar at the English-language Wikipedia",
+   "author": "Coolcaesar",
    "licence": "CC BY-SA 3.0",
    "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
    "source": "https://commons.wikimedia.org/wiki/File:First_Web_Server.jpg"

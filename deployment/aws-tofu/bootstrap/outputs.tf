@@ -22,6 +22,15 @@ output "site_bucket" {
   value = local.site_bucket
 }
 
+output "logs_bucket" {
+  value = local.logs_bucket
+}
+
+output "logs_reader_arn" {
+  description = "Who fetches the access logs for the monitoring server."
+  value       = local.logs_reader_arn
+}
+
 output "name_prefix" {
   value = local.name_prefix
 }
