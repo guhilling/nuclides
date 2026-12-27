@@ -8,6 +8,7 @@ export const OPTIONS = {
   scheme: ['auto', 'light', 'dark'],
   tiles: ['classic', 'contrast'],
   divided: [true, false],
+  primordial: [true, false],
   predicted: [true, false],
   magic: [true, false],
   height: ['life', 'valley'],
@@ -34,7 +35,7 @@ export type Settings = { [K in Key]: (typeof OPTIONS)[K][number] };
 
 /** What the settings panel shows, in groups; the rest has its place elsewhere on the page. */
 export const PANEL = {
-  look: ['scheme', 'tiles', 'divided', 'predicted', 'magic', 'basin'],
+  look: ['scheme', 'tiles', 'divided', 'primordial', 'predicted', 'magic', 'basin'],
   views: ['height', 'stage', 'cells'],
   decay: ['playback', 'width', 'line', 'pace', 'follow', 'clicks'],
   timeline: ['history', 'stops', 'science', 'nobel', 'world', 'years'],

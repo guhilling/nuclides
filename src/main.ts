@@ -17,7 +17,7 @@ import { find as findNuclide } from './model/search.ts';
 import { load, OPTIONS, readSettings, save, type Settings } from './settings.ts';
 import { drawAmounts } from './view/amounts-chart.ts';
 import { ChartScene } from './view/chart-scene.ts';
-import { bandsOf, colourOf, inkOn, readColours, type Band, type Colours } from './view/colours.ts';
+import { colourOf, inkOn, partsOf, readColours, type Band, type Colours } from './view/colours.ts';
 import { describe } from './view/details.ts';
 import { find, h, rebuild } from './view/dom.ts';
 import { Guide } from './view/guide.ts';
@@ -104,7 +104,7 @@ function prepare(): void {
     fill,
     ink: (nuclide) => inkOn(fill(nuclide)),
     bands(nuclide) {
-      if (!bands.has(nuclide)) bands.set(nuclide, bandsOf(nuclide, chart, colours));
+      if (!bands.has(nuclide)) bands.set(nuclide, partsOf(nuclide, chart, colours, settings));
       return bands.get(nuclide)!;
     },
     opacity(nuclide) {
@@ -249,6 +249,7 @@ function showLegend(): void {
     for (const key of ['beta-minus', 'beta-plus', 'alpha', 'fission', 'proton', 'neutron'] as const) {
       items.push(h('button', { 'aria-pressed': String(family === key), title: t.emits[key], onclick: () => filterBy(family === key ? null : key) }, square(colours.family[key]), t.families[key]));
     }
+    if (settings.primordial) items.push(h('span', {}, square(`linear-gradient(${colours.stable} 50%, ${colours.family.alpha} 50%)`), t.primordial));
     if (family) items.push(h('button', { onclick: () => filterBy(null) }, t.legendAll));
   } else {
     const [first, , , end] = t.ramp[settings.colour];

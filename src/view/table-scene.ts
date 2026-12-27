@@ -1,7 +1,8 @@
 import type { Chart } from '../model/chart.ts';
 import type { Nuclide } from '../model/nuclide.ts';
-import { lifeScale } from '../model/scale.ts';
+import { isPrimordial, lifeScale } from '../model/scale.ts';
 import { mainNuclide } from '../model/search.ts';
+import { inkOn } from './colours.ts';
 import { FONT, type Camera, type Look, type Point, type Scene } from './scene.ts';
 
 /** Column and row in the periodic table, both from 0. The lanthanides and actinides have rows of their own. */
@@ -119,7 +120,8 @@ export class TableScene implements Scene {
         const [cx, cy, cw, ch] = this.#cells.get(isotope)!;
         const gap = settings.cells === 'bars' ? cw * 0.1 : Math.min(1, cw * 0.08);
         g.globalAlpha = opacity;
-        const bands = settings.colour === 'decay' && settings.divided && cw > 9 && settings.cells === 'grid' ? look.bands(isotope) : null;
+        const ancient = settings.primordial && isPrimordial(isotope);
+        const bands = settings.cells === 'grid' && (cw > 9 || ancient) ? look.bands(isotope) : null;
         g.fillStyle = look.fill(isotope);
         g.fillRect(cx + gap, cy + gap, cw - 2 * gap, Math.max(1, ch - 2 * gap));
         let from = cy + gap;
@@ -129,10 +131,10 @@ export class TableScene implements Scene {
           from += (ch - 2 * gap) * share;
         }
         if (cw > 17 && settings.cells === 'grid') {
-          g.fillStyle = look.ink(isotope);
+          g.fillStyle = bands ? inkOn(bands[0]![0]) : look.ink(isotope);
           g.textAlign = 'center';
           g.font = `600 ${cw * 0.4}px ${FONT}`;
-          g.fillText(String(isotope.a), cx + cw / 2, cy + ch * 0.64);
+          g.fillText(String(isotope.a), cx + cw / 2, cy + ch * (bands && ancient ? 0.44 : 0.64));
           g.textAlign = 'left';
         }
       }

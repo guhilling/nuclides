@@ -9,6 +9,7 @@ A static page: Vite, TypeScript, two canvases and no framework. Everything runs 
 | --- | --- | --- |
 | Most frequent decay | colour of the tile | half-life, year of discovery, binding energy |
 | Several kinds of decay | divided tile, from 3 % on | undivided |
+| As old as the Earth, though radioactive | black upper half, as in the Karlsruhe chart | left out |
 | Never observed | pale tile | hidden |
 | Half-life | height in 3D, pillars in the periodic table | energy above the most stable isobar (valley of stability); squares |
 | Decay chain | glowing lines, and a diagram below | amounts over time |
