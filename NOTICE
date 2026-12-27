@@ -1,0 +1,23 @@
+nuclides
+Copyright 2026 Gunnar Hilling
+
+An interactive chart of nuclides, https://nuclides.hilling.it
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE), except for the
+following parts, which keep the terms of their authors:
+
+- Nuclear data (data/nubase_4.mas20.txt and src/data/nuclides.json, converted and corrected in a
+  few places): NUBASE2020, F.G. Kondev, M. Wang, W.J. Huang, S. Naimi, G. Audi, Chinese Physics C
+  45, 030001 (2021), https://doi.org/10.1088/1674-1137/abddae, CC BY 3.0,
+  https://creativecommons.org/licenses/by/3.0/
+- Excerpts from Wikipedia (the texts in src/data/previews.json, shortened): the authors of the
+  articles linked there, CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/
+- Pictures from Wikimedia Commons (src/previews, scaled down): author, licence and source of each
+  are in src/data/previews.json.
+
+The built site also contains:
+
+- The fonts Inter Tight (Copyright 2022 The Inter Project Authors) and Source Sans 3 (Copyright
+  2010-2020 Adobe, with Reserved Font Name 'Source'), SIL Open Font License 1.1,
+  https://openfontlicense.org
+- Colours and styles from https://github.com/guhilling/design, Apache License, Version 2.0
