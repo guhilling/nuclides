@@ -23,7 +23,7 @@ settings with their values; each can also be set by the address, such as `?view=
 - **Timeline:** stable nuclides, and those as old as the Earth such as uranium-238, come up *with their element* (from 1650) or *in the year they were told apart* (from
   1896). It stops at each element that has stable nuclides, 80 in all, until a click or six seconds have passed.
 - **Tours:** short stories (`src/content/tours.ts`). Each stop selects a nuclide and can change settings and play the
-  decay.
+  decay. Its last stop names the sources; numbers without one come from the chart's own data.
 - **Periodic table:** each tile holds the element's isotopes, the lightest first. Decays to the right run above, those
   to the left below. The neutron stands beside hydrogen, into which it decays.
 

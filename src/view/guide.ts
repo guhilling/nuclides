@@ -47,7 +47,7 @@ export class Guide {
 
   render(): void {
     if (!this.#tour) return;
-    const { steps, title } = this.#tour;
+    const { steps, title, sources } = this.#tour;
     const [texts, lang] = [this.#host.texts(), this.#host.lang()];
     const last = this.#at === steps.length - 1;
     this.#cards.replaceChildren(
@@ -56,6 +56,7 @@ export class Guide {
         { class: 'card tour', 'aria-live': 'polite' },
         h('span', { class: 'kind' }, `${title[lang]} · ${texts.stepOf(this.#at + 1, steps.length)}`),
         h('p', {}, steps[this.#at]![lang]),
+        last && h('small', {}, `${texts.sources}: `, sources.flatMap(([name, url], i) => [i ? ' · ' : '', h('a', { href: url, target: '_blank', rel: 'noreferrer' }, name)])),
         h(
           'div',
           { class: 'row' },
