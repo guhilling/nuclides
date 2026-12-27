@@ -2,7 +2,7 @@ import type { Chart } from '../model/chart.ts';
 import type { Nuclide } from '../model/nuclide.ts';
 import { isPrimordial, lifeScale } from '../model/scale.ts';
 import { colourAt, drawMark, inkOn, luminance, mix, type Band, rimOn } from './colours.ts';
-import { FAINT, FONT, isInside, polygon, type Camera, type Look, type Point, type Scene, SMALL } from './scene.ts';
+import { FAINT, FONT, isInside, polygon, type Camera, type Look, type Point, type Scene, MINOR, SMALL } from './scene.ts';
 import { lifeOf } from '../model/format.ts';
 import type { Settings } from '../settings.ts';
 
@@ -61,7 +61,7 @@ export class ChartScene implements Scene {
     ];
   }
 
-  layout(width: number, height: number, camera: Camera, { settings, opacity, isDim, isOutside, isMarked }: Look): void {
+  layout(width: number, height: number, camera: Camera, { settings, opacity, isDim, isOutside, isMarked, isMinor }: Look): void {
     this.#size = { width, height, zoom: camera.zoom };
     const { tilt } = camera;
     this.#tilt = tilt;
@@ -107,7 +107,7 @@ export class ChartScene implements Scene {
     for (const x of this.#order) {
       const raised = isDim(x) || opacity(x) <= FAINT ? 0 : this.#heights.get(x)! * tilt;
       this.#raised.set(x, raised);
-      this.#gaps.set(x, isOutside(x) ? (1 - SMALL) / 2 : isMarked(x) && isAlone(x) ? -0.18 : gap);
+      this.#gaps.set(x, isOutside(x) ? (1 - (isMinor(x) ? MINOR : SMALL)) / 2 : isMarked(x) && isAlone(x) ? -0.18 : gap);
       const top = this.#top(x, this.#gaps.get(x)!, raised);
       const visible = top.some(([px, py]) => px > -50 && px < width + 50 && py > -300 && py < height + 300);
       if (visible) this.#polygons.set(x, top);

@@ -35,7 +35,10 @@ button { cursor: pointer; }
 /* On one line, so that the map keeps its size while the pointer moves over it. */
 .area .route { font-size: 0.85rem; }
 .area .route .falls { color: var(--color-accent); }
-.dashed { color: var(--color-text-muted); font-size: 0.9rem; }
+.way { display: inline-flex; align-items: center; gap: 0.3rem; margin-inline-start: 0.6rem; padding-block: 0.05rem; }
+/* The tour's card says it all, and the map needs the room. */
+main:has(.card.tour) .area :is(p, ul) { display: none; }
+.way svg { width: 1rem; height: 1rem; fill: currentColor; }
 .area .remark { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .chips { display: flex; flex-wrap: wrap; gap: 0.35rem; margin: 0; padding: 0; list-style: none; font-size: 0.92rem; }
 .chips a { display: block; padding: 0.1rem 0.6rem; border-radius: 99px; color: var(--color-text); background: var(--color-surface); text-decoration: none; }
@@ -185,6 +188,7 @@ canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .glance img { max-height: 10rem; width: auto; }
 /* In the periodic table, the gap above the transition metals is free. */
 .map.table .cards { left: calc(13% - 1rem); width: calc(53% + 2rem); display: flex; align-items: flex-start; }
+.map.table .legend { left: 12.6%; top: 0.4rem; width: 52.5%; padding: 0.3rem 0.5rem; font-size: 0.8rem; }
 .map.table .card { flex: 1 1 0; min-width: 0; }
 .map.table .card.element { flex-grow: 2; }
 .map.table .card.element dl { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
@@ -195,7 +199,11 @@ canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 #now { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 0.92rem; }
 .strip h2 { font-size: 1.05rem; }
 .strip .nav { font-size: 0.88rem; padding: 0.12rem; }
-svg.chain { display: block; }
+svg.chain { display: block; overflow: visible; }
+/* Not of the nuclide that was just reached with the arrow keys. */
+.strip.stale > :not(.head), .strip.stale h2 { opacity: 0.35; filter: grayscale(1); }
+.chain a.goal rect.tile { stroke: var(--goal); stroke-width: 3.5; }
+.chain [data-tip]:not(path) { cursor: help; }
 svg text { fill: var(--color-text); font: 500 13px var(--heading); }
 .chain a { text-decoration: none; }
 .chain a:hover rect, .chain a:focus-visible rect { stroke: var(--color-accent); stroke-width: 3; }
@@ -219,13 +227,19 @@ svg text { fill: var(--color-text); font: 500 13px var(--heading); }
 .amounts ul { margin: 0; padding: 0; list-style: none; columns: 2; column-gap: 1.2rem; font-size: 0.92rem; }
 .amounts li { display: flex; justify-content: space-between; break-inside: avoid; }
 
-.foot { display: grid; grid-template-columns: minmax(0, 1fr) minmax(20rem, 42%) auto; gap: 0.4rem 1.5rem; align-items: center; padding: 0.45rem var(--gutter); background: var(--color-surface); }
+.foot { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 0.4rem 1.5rem; align-items: center; padding: 0.45rem var(--gutter); background: var(--color-surface); }
 .legal { display: flex; flex-direction: column; font-size: 0.85rem; }
-.legend { display: flex; flex-wrap: wrap; align-items: center; gap: 0.1rem 0.3rem; font-size: 0.88rem; }
-.legend button, .legend span { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.15rem 0.55rem; border: 0; border-radius: 99px; background: none; }
-.legend button:hover { background: var(--color-nav-hover); color: var(--color-nav-on-hover); }
+.legend { position: absolute; left: 0.8rem; top: 0.8rem; width: min(21rem, calc(100% - 6rem)); padding: 0.4rem 0.7rem 0.5rem; border-radius: 1rem; font-size: 0.85rem; line-height: 1.25; background: color-mix(in srgb, var(--color-background) 88%, transparent); box-shadow: 0 0 0 1px var(--line); }
+.legend[hidden] { display: none; }
+.legend h2 { padding-inline: 0.45rem; font-size: 0.95rem; }
+.legend .icon { float: right; width: 1.5rem; height: 1.5rem; }
+.legend .colours, .legend ul { display: flex; flex-wrap: wrap; gap: 0.1rem 0.2rem; margin: 0; padding: 0; list-style: none; }
+.legend ul { margin-top: 0.25rem; }
+.legend :is(.colours > *, li) { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.08rem 0.45rem; border: 0; border-radius: 99px; background: none; }
+.legend button:not(.icon):hover { background: var(--color-nav-hover); color: var(--color-nav-on-hover); }
 .legend button[aria-pressed='true'] { background: var(--color-nav-current); color: var(--color-nav-on-current); }
-.legend i { width: 0.9rem; height: 0.9rem; border-radius: 3px; border: 1px solid var(--line); }
+.legend i { flex: none; width: 0.9rem; height: 0.9rem; border-radius: 3px; border: 1px solid var(--line); }
+.legend svg { flex: none; width: 2rem; height: 1.06rem; }
 .legend .ramp { display: inline-flex; }
 .legend .ramp i { width: 1.6rem; border-radius: 0; }
 
@@ -286,6 +300,7 @@ svg text { fill: var(--color-text); font: 500 13px var(--heading); }
   .foot, .amounts { grid-template-columns: minmax(0, 1fr); }
   .timeline { flex-wrap: wrap; }
   .legal { flex-direction: row; gap: 1.2rem; }
+  .legend, .map.table .legend { left: 0.5rem; top: 0.5rem; width: calc(100% - 4.5rem); max-height: calc(100% - 1rem); overflow-y: auto; }
   .map.table .cards { left: 0; width: 100%; flex-direction: column; }
   .map.table .card.element dl { grid-template-columns: minmax(0, 1fr); gap: 0.3rem; }
 }

@@ -35,20 +35,29 @@ settings with their values; each can also be set by the address, such as `?view=
   of it is on the site itself (`doc/data.md`), so visitors' browsers ask nobody else for anything. The setting
   `previews` turns it off.
 - **Modes:** the normal mode is at `/`, the nerd mode at `/nerd`, the same page. The normal mode offers only the view,
-  the language and light or dark (`PLAIN` in `src/settings.ts`); every other setting has its default there, unless the address asks for
+  the language, light or dark and the legend (`PLAIN` in `src/settings.ts`); every other setting has its default there, unless the address asks for
   it. The nerd mode adds the settings, the colours, amounts over time, the areas under "Even nerdier", and in the panel
-  binding energy, spin, isomers and where a nuclide comes from. The normal mode also calls beta plus and electron capture
+  binding energy, spin, isomers and where else a nuclide comes from. The normal mode also calls beta plus and electron capture
   just "beta plus" where the data does not tell them apart. The mode chosen with the button is remembered in the
   browser, so `/` leads back to it.
 - **Pointer and choice:** what the pointer is on gets its name at once; the panel, the chain and the article follow after
   a second's rest. The chosen nuclide, and its element in the periodic table, has an orange rim and a glow behind the
-  tiles. Some tiles are orange too; the dark edge around the rim sets it off from them.
+  tiles. Some tiles are orange too; the dark edge around the rim sets it off from them. Where its decays end is marked in
+  the same way in green (`goal`). While someone walks through the nuclides with the arrow keys, the chain below turns grey
+  and follows only after two seconds on the same one.
+- **Origin:** a stable nuclide has no chain, so the ways that lead to it take its place (`Chart.waysTo`), dashed on the map
+  and played by the same button. Each goes back to a nuclide as old as the Earth, or else up to five of the most frequent
+  decays; all ways would be hundreds. In areas with arrows they are left out, as reactions matter there.
+- **Legend:** over the free corner of the chart, or the gap in the periodic table; the button at the bottom left shows and
+  hides it. It gives way to cards, and wherever it would cover tiles, until asked for. Whatever the pointer rests on, in the
+  legend, on a line, arrow or star of the map, or on a sign of the chain below, is explained (`src/view/explain.ts`).
 - **Contrast:** text has at least 4.5 to 1 and the colours of the nuclides 3 to 1 against what is behind them
   (WCAG 2.2); where a colour alone does not reach that, the tile gets a rim (`rimOn` in `src/view/colours.ts`), once it is large
   enough to show one. Predicted nuclides are weaker on purpose. What a filter
   leaves out keeps its colour, but weaker. What is outside a chosen area is grey and small: in the periodic table, columns
   and rows without anything of the area are narrower, which leaves more room for it. The nuclides of an area with at
-  most 40 get a bright rim, and so do their elements in the periodic table. What is not discovered yet is grey. The cards of the timeline and the tours have the panel's grey and a bright
+  most 40 get a bright rim, and so do their elements in the periodic table. What belongs only to the chain of the chosen
+  nuclide keeps its colours, but is smaller (`isMinor`). What is not discovered yet is grey. The cards of the timeline and the tours have the panel's grey and a bright
   rim, to stand out from the map. The menus are the page's own (`src/view/picker.ts`), because the system's follow its
   colours instead of the page's.
 - **One play button:** beside the half-life; it plays and pauses. What happens stands beside the title of the decay
@@ -57,7 +66,8 @@ settings with their values; each can also be set by the address, such as `?view=
 - **Areas:** a selection beside the colours highlights an area, such as an element group, a decay chain, medicine or
   halo nuclei, and moves closer to it. A bar above the map says what it is about and what each notable nuclide is there
   for. Where an area is about reactions, such as fusion in the Sun, `route` draws them as arrows, as the chart's own lines
-  only know decays; they give way while a decay plays, and the dashed lines are left out there. The areas are in `src/content/areas.ts`; `?area=medicine` links to one.
+  only know decays; they give way while a decay plays. Such an area has a tour of its own (`area` and `way` in `tours.ts`) that draws the arrows
+  one after the other and explains them. The areas are in `src/content/areas.ts`; `?area=medicine` links to one.
 - **Periodic table:** each tile, backed in blue or grey and with a rim (`CARDS` in `src/view/colours.ts`), holds
   the element's isotopes, the lightest first. Decays to the right run above, those to the left below. The neutron is no element: it
   stands beside hydrogen, into which it decays, only while it is chosen.

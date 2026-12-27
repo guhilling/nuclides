@@ -45,13 +45,16 @@ it('has a preview with author and licence for every element and event', () => {
 
 it('has tours that only visit nuclides there are, and play only what decays', () => {
   const chart = new Chart(file as unknown as NuclideFile);
-  for (const { steps, title, sources } of TOURS) {
+  for (const { steps: stops, title, sources, area } of TOURS) {
     expect(sources.length).toBeGreaterThan(0);
     for (const [, url] of sources) expect(url).toMatch(/^https:/);
     expect(title.de && title.en).toBeTruthy();
-    for (const { id, play, de, en } of steps) {
+    for (const { id, play, way, de, en } of stops) {
       expect(chart.get(id), id).toBeDefined();
       expect(de && en).toBeTruthy();
+      const steps = AREAS.find((x) => x.id === area)?.route?.steps.map(([from, to]) => `${from}>${to}`) ?? [];
+      if (area) expect(steps.length, area).toBeGreaterThan(0);
+      for (const ends of way ?? []) expect(steps).toContain(ends.join('>'));
       if (play) expect(chart.branches(chart.get(id)!).length, id).toBeGreaterThan(0);
     }
   }

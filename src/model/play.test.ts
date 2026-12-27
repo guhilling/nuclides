@@ -62,6 +62,13 @@ describe('playback', () => {
     // Boron-9 falls apart by lithium-5 or beryllium-8 within less than a femtosecond.
     for (const id of ['C-9', 'B-9', 'Be-8', 'H-7']) expect(schedule(chart.flow(get(id))).edges.every(({ end }) => end > 0 && end < 30_000)).toBe(true);
   });
+  it('runs several ways to one end', () => {
+    const { arrivals, edges, length } = schedule(chart.waysTo(get('Kr-80')));
+    expect(arrivals.get(get('Zr-80'))).toBe(0);
+    expect(arrivals.get(get('Br-80m'))).toBe(0);
+    expect(edges.every(({ start, end }) => start > 0 && end > start)).toBe(true);
+    expect(length).toBeLessThan(30_000);
+  });
   it('has nothing to play for a stable nuclide', () => expect(schedule(chart.flow(get('Pb-206'))).length).toBe(0));
   it('sends atoms by the shares', () => {
     let seed = 1;

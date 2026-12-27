@@ -17,8 +17,8 @@ const NEUTRON: ElementFacts = {
   year: 1932,
   by: 'James Chadwick',
   properties: {
-    de: 'Kein Element, sondern ein Baustein der Atomkerne; frei zerfällt es in rund zehn Minuten',
-    en: 'Not an element but a building block of nuclei; on its own it decays in about ten minutes',
+    de: 'Kein Element, sondern ein Baustein der Atomkerne; frei zerfällt es mit einer Halbwertszeit von rund zehn Minuten',
+    en: 'Not an element but a building block of nuclei; on its own it decays with a half-life of about ten minutes',
   },
   uses: {
     de: 'Löst Kernspaltungen aus; Forschung mit Neutronenstrahlen',

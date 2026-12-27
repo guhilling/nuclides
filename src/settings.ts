@@ -6,6 +6,7 @@ export const OPTIONS = {
   colour: ['decay', 'life', 'year', 'binding'],
   lang: ['de', 'en'],
   scheme: ['dark', 'light', 'auto'],
+  legend: [true, false],
   tiles: ['classic', 'contrast'],
   divided: [true, false],
   primordial: [true, false],
@@ -54,7 +55,7 @@ export const PANEL = {
 } as const satisfies Record<string, readonly Key[]>;
 
 /** What the normal mode lets visitors choose; everything else keeps its default there. */
-export const PLAIN: readonly Key[] = ['view', 'lang', 'scheme'];
+export const PLAIN: readonly Key[] = ['view', 'lang', 'scheme', 'legend'];
 const NERDY = (Object.keys(OPTIONS) as Key[]).filter((key) => !PLAIN.includes(key));
 
 const STORE = 'nuclides';

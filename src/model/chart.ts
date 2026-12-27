@@ -1,6 +1,7 @@
 import { containedIn, stepOf } from './decay.ts';
 import { nuclideOf, type Feeding, type NuclideFile } from './load.ts';
 import type { Decay, Nuclide } from './nuclide.ts';
+import { isPrimordial } from './scale.ts';
 
 /** One way out of a nuclide. */
 export interface Branch {
@@ -188,5 +189,45 @@ export class Chart {
       }
     }
     return { nuclides: order.filter((nuclide) => reached.has(nuclide)), edges, reached };
+  }
+
+  #natural: Set<Nuclide> | undefined;
+  /** What comes from the radioactive nuclides that are as old as the Earth. */
+  #isNatural(nuclide: Nuclide): boolean {
+    this.#natural ??= new Set(this.all.filter((x) => !x.stable && isPrimordial(x)).flatMap((x) => this.flow(x, 0.01).nuclides));
+    return this.#natural.has(nuclide);
+  }
+
+  /**
+   * The ways that lead to a nuclide, as a flow that begins in several places and ends there. Each goes back as nature
+   * does, to what is as old as the Earth, or else a few steps along the most frequent decays.
+   */
+  waysTo(nuclide: Nuclide, isWanted: (from: Nuclide) => boolean = () => true): Flow {
+    const rank = (a: Origin, b: Origin) =>
+      Number(this.#isNatural(b.from)) - Number(this.#isNatural(a.from)) || b.share - a.share || (b.from.halfLife?.seconds ?? 0) - (a.from.halfLife?.seconds ?? 0);
+    const before = (x: Nuclide, least: number) => this.parents(x).filter(({ from, share }) => from.year && share > least && isWanted(from)).sort(rank);
+    const into = new Map<Nuclide, FlowEdge[]>();
+    const seen = new Set([nuclide]);
+    for (const first of before(nuclide, 0.05).slice(0, 3)) {
+      let next: Origin | undefined = first;
+      let to = nuclide;
+      for (let steps = 1; next; steps++) {
+        into.set(to, [...(into.get(to) ?? []), { ...next, probability: next.share }]);
+        to = next.from;
+        if (seen.has(to)) break;
+        seen.add(to);
+        if (isPrimordial(to)) break;
+        const natural = this.#isNatural(to);
+        next = natural || steps < 5 ? before(to, 0.5).find(({ from }) => !seen.has(from) && (!natural || this.#isNatural(from))) : undefined;
+      }
+    }
+    const nuclides: Nuclide[] = [];
+    const visit = (x: Nuclide) => {
+      if (nuclides.includes(x)) return;
+      for (const { from } of into.get(x) ?? []) visit(from);
+      nuclides.push(x);
+    };
+    visit(nuclide);
+    return { nuclides, edges: nuclides.flatMap((x) => into.get(x) ?? []), reached: new Map(nuclides.map((x) => [x, 1])) };
   }
 }

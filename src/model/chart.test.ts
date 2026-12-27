@@ -133,6 +133,17 @@ it('every measured decay leads to a nuclide in the data', () => {
 });
 
 describe('looking back', () => {
+  it('goes back along the ways that lead to a nuclide', () => {
+    // Ways back: to what is as old as the Earth, or a few steps along the most frequent decays.
+    const lead = chart.waysTo(get('Pb-206'));
+    expect(lead.nuclides[0]!.id).toBe('U-238');
+    expect(lead.nuclides.at(-1)!.id).toBe('Pb-206');
+    const place = (x: { id: string }) => lead.nuclides.findIndex(({ id }) => id === x.id);
+    for (const { from, to } of lead.edges) expect(place(from), from.id).toBeLessThan(place(to!));
+    expect(chart.waysTo(get('Kr-80')).edges.map(({ from, to }) => `${from.id} ${to!.id}`)).toEqual(expect.arrayContaining(['Rb-80 Kr-80', 'Br-80 Kr-80', 'Sr-80 Rb-80']));
+    expect(chart.waysTo(get('H-1'), ({ z }) => z > 0).edges).toEqual([]);
+  });
+
   it('knows what decays into lead-208', () => {
     expect(chart.parents(get('Pb-208')).map(({ from }) => from.id)).toEqual(expect.arrayContaining(['Tl-208', 'Po-212', 'Bi-208']));
   });

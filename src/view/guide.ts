@@ -40,8 +40,9 @@ export class Guide {
 
   #go(at: number): void {
     this.#at = at;
-    this.#host.show(this.#tour!.steps[at]!);
+    // The card first: it changes how much room the map has.
     this.render();
+    this.#host.show(this.#tour!.steps[at]!);
     this.#cards.querySelector<HTMLElement>('.main')?.focus();
   }
 

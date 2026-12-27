@@ -35,7 +35,9 @@ export interface Schedule {
 
 /** When the light reaches each nuclide and runs along each line, if all branches run at once. */
 export function schedule({ nuclides, edges }: Flow): Schedule {
-  const arrivals = new Map<Nuclide, number>([[nuclides[0]!, 0]]);
+  const reached = new Set(edges.map(({ to }) => to));
+  // Usually one, but several ways can also lead to one end.
+  const arrivals = new Map<Nuclide, number>(nuclides.filter((x) => !reached.has(x)).map((x) => [x, 0]));
   const dwell = dwellIn(nuclides);
   const timed = [];
   // The edges come in an order in which all that lead to a nuclide are before those leaving it.

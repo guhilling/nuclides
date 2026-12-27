@@ -8,6 +8,19 @@ export const FAINT = 0.45;
 export const BEHIND = 0.65;
 /** The size of what is outside the chosen area. */
 export const SMALL = 0.58;
+/** The size of what belongs to a decay chain through the area, but not to the area. */
+export const MINOR = 0.78;
+
+/** A step on the way through an area. */
+export interface Arrow {
+  from: Nuclide;
+  to: Nuclide;
+  isDecay: boolean;
+  /** How far it is drawn, from 0 to 1. */
+  done: number;
+  /** Not what the tour is about at the moment. */
+  isAside: boolean;
+}
 
 export type Point = [x: number, y: number];
 
@@ -25,6 +38,8 @@ export interface Look {
   isDim(nuclide: Nuclide): boolean;
   /** Not in the chosen area: drawn small and in grey, so that the area has more room. */
   isOutside(nuclide: Nuclide): boolean;
+  /** Not in the area, but in the decay chain of the chosen nuclide: small, in its own colour. */
+  isMinor(nuclide: Nuclide): boolean;
   /** One of the few in the chosen area: gets a rim. */
   isMarked(nuclide: Nuclide): boolean;
   /** From 0 (not there) to 1; `FAINT` is not discovered yet. */
