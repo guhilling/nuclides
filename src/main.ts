@@ -333,6 +333,7 @@ function showTop(): void {
     if (!found) search.reportValidity();
     else {
       search.value = '';
+      leaveTour();
       turnTo('nuclide', () => select(found));
     }
   });
@@ -568,6 +569,11 @@ function approach(): void {
   else if (settings.view !== 'table') moveTo(closeTo(focusOn(selected).flow.nuclides));
 }
 
+/** On a phone, a tour's card is out of sight on the page of a nuclide, and would no longer fit another one. */
+function leaveTour(): void {
+  if (isPhone.matches) guide.end();
+}
+
 /** Opens a page for something: one step in the browser, not two. */
 function turnTo(next: Page, action: () => void): void {
   const before = page;
@@ -586,6 +592,7 @@ function showPhone(): void {
   window.history.scrollRestoration = isPhone.matches ? 'manual' : 'auto';
   if (!isPhone.matches) return;
   const t = texts();
+  find('#tabs').setAttribute('aria-label', t.phone.tabs);
   rebuild(find('#tabs'), tabs(page, t, openPage));
   const row = find('#isotopes');
   row.setAttribute('aria-label', t.phone.isotopes);
@@ -607,7 +614,13 @@ function showPhone(): void {
     );
   }
 }
-isPhone.addEventListener('change', showAll);
+isPhone.addEventListener('change', () => {
+  // What was close on the one map is out of sight on the other.
+  [heading, away, camera] = [null, null, { ...START, tilt: camera.tilt }];
+  showAll();
+  if (members) moveTo(closeTo(framed()));
+  else approach();
+});
 
 let touched: Touched | null = null;
 const main = find('main');
@@ -623,6 +636,7 @@ main.addEventListener('touchend', (event) => {
   const next = by && besides(selected, by, chart);
   // As with the arrow keys, not every isotope on the way is worth a step back.
   if (!next) return;
+  leaveTour();
   isSameStep = true;
   select(next);
   isSameStep = false;
@@ -634,7 +648,7 @@ let isFollowing = false;
 let followed: Element | null = null;
 function follow(): void {
   const here = strip.querySelector('.steps .here');
-  if (!isFollowing || here === followed) return;
+  if (!isFollowing || page !== 'nuclide' || here === followed) return;
   followed = here;
   here?.scrollIntoView({ block: 'center', behavior: calm.matches ? 'auto' : 'smooth' });
 }
@@ -908,7 +922,7 @@ function play(): void {
     away = heading ?? camera;
     moveTo(closeTo(flow.nuclides));
   }
-  isFollowing = isPhone.matches;
+  isFollowing = isPhone.matches && !isIntro;
   followed = null;
   player = new Player(chart, selected, flow, settings.playback === 'swarm' && !isInto);
   last = performance.now();
@@ -1008,7 +1022,7 @@ const release = (event: PointerEvent) => {
   const clicked = drag && !drag.moved && event.type === 'pointerup';
   drag = null;
   if (!clicked || timeline.skip()) return;
-  const nuclide = visible(scene().hit(event.offsetX, event.offsetY, event.pointerType === 'touch'));
+  const nuclide = visible(scene().hit(event.offsetX, event.offsetY, isPhone.matches && event.pointerType === 'touch'));
   if (nuclide) select(nuclide);
 };
 over.addEventListener('pointerup', release);
@@ -1071,6 +1085,7 @@ addEventListener('click', (event) => {
   const nuclide = id && chart.get(id);
   if (!nuclide) return;
   event.preventDefault();
+  if (page === 'nuclide') leaveTour();
   select(nuclide);
   if (isPhone.matches && page === 'nuclide') scrollTo(0, 0);
 });
@@ -1106,9 +1121,8 @@ showMode();
 window.history.replaceState({ ...entry(), isOpening, page }, '', `#${selected.id}`);
 showAll();
 if (hasIntro) {
-  play();
   isIntro = true;
-  isFollowing = false;
+  play();
 }
 if (members) moveTo(closeTo(framed()));
 void document.fonts.ready.then(() => redraw());

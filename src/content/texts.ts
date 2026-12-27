@@ -118,6 +118,7 @@ const de = {
   noDecay: (name: string) => `${name} zerfällt nicht`,
   phone: {
     pages: { nuclide: 'Nuklid', map: 'Karte', find: 'Entdecken' },
+    tabs: 'Seiten',
     isotopes: 'Isotope des Elements',
     open: 'Ansehen',
     alsoFrom: 'auch aus',
@@ -390,6 +391,7 @@ const en: Texts = {
   noDecay: (name) => `${name} does not decay`,
   phone: {
     pages: { nuclide: 'Nuclide', map: 'Map', find: 'Explore' },
+    tabs: 'Pages',
     isotopes: 'Isotopes of the element',
     open: 'View',
     alsoFrom: 'also from',

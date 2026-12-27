@@ -687,4 +687,36 @@ test.describe('on a phone', () => {
     await expect(page.locator('.card.tour .main')).toBeInViewport({ ratio: 1 });
     expect((await page.locator('#map').boundingBox())!.height).toBeGreaterThan(90);
   });
+
+  test('stays at the top while the first series plays by itself', async ({ page }) => {
+    await page.goto('/?lang=en');
+    await expect(page.locator('#now')).not.toBeEmpty();
+    await page.waitForTimeout(1200);
+    expect(await page.evaluate(() => scrollY)).toBe(0);
+  });
+
+  test('ends a tour when another nuclide is chosen on its page', async ({ page }) => {
+    await page.goto('/?intro=false&lang=en#U-238');
+    const tabs = page.locator('#tabs');
+    await tabs.getByRole('button', { name: 'Explore' }).click();
+    await page.locator('#finder button', { hasText: 'The way to gold' }).click();
+    await tabs.getByRole('button', { name: 'Nuclide' }).click();
+    await swipe(page, 150, 300);
+    await expect(heading(page)).toHaveText('77Ni');
+    await tabs.getByRole('button', { name: 'Map' }).click();
+    await expect(page.locator('#peek')).toContainText('Ni-77');
+    await expect(page.locator('.card.tour')).toHaveCount(0);
+  });
+
+  test('becomes the page of a large screen and back', async ({ page }) => {
+    await page.goto('/?intro=false&lang=en&view=flat#U-238');
+    await page.locator('#tabs').getByRole('button', { name: 'Explore' }).click();
+    await page.setViewportSize({ width: 1280, height: 800 });
+    for (const id of ['#map', '#details', '#strip', '#timeline']) await expect(page.locator(id)).toBeVisible();
+    await expect(page.locator('#tabs')).toBeHidden();
+    await expect(page.locator('#finder')).toBeHidden();
+    await page.setViewportSize({ width: 390, height: 844 });
+    await expect(page.locator('#finder')).toBeVisible();
+    await expect(page.locator('#map')).toBeHidden();
+  });
 });

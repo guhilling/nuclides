@@ -89,7 +89,7 @@ export function finder(texts: Texts, lang: Lang, area: Area | null, { start, exp
   const t = texts.phone;
   const share = async (event: Event) => {
     const button = event.currentTarget as HTMLElement;
-    const link = { title: texts.title, url: location.origin + location.pathname + location.hash };
+    const link = { title: texts.title, url: `${location.origin}${location.pathname}${area ? `?area=${area.id}` : ''}${location.hash}` };
     try {
       if (navigator.share) await navigator.share(link);
       else {
