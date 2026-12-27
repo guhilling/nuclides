@@ -1,46 +1,19 @@
 # The built site, private, readable by CloudFront only. The deploy workflow writes it.
 
-# No access logging: it would record every visitor's address, which the privacy page would
-# then have to justify, and nothing here would read it. No versioning: every version of the site
-# is in git, and a deploy replaces the bucket's contents from it.
-#trivy:ignore:AWS-0089
-#trivy:ignore:AWS-0090
-resource "aws_s3_bucket" "site" {
-  bucket = local.bootstrap.site_bucket
-}
+# The bucket as guhilling/tofu-modules makes them: no public access, encrypted, TLS only. It has no
+# versioning, as every version of the site is in git.
+module "site_bucket" {
+  source = "git::https://github.com/guhilling/tofu-modules.git//private-bucket?ref=v0.1.0"
 
-resource "aws_s3_bucket_public_access_block" "site" {
-  bucket                  = aws_s3_bucket.site.id
-  block_public_acls       = true
-  block_public_policy     = true
-  ignore_public_acls      = true
-  restrict_public_buckets = true
-}
-
-resource "aws_s3_bucket_ownership_controls" "site" {
-  bucket = aws_s3_bucket.site.id
-  rule {
-    object_ownership = "BucketOwnerEnforced"
-  }
-}
-
-# Encrypted with S3's own keys: the content is the public website, and a customer-managed KMS
-# key would cost more than everything else here together.
-#trivy:ignore:AWS-0132
-resource "aws_s3_bucket_server_side_encryption_configuration" "site" {
-  bucket = aws_s3_bucket.site.id
-  rule {
-    apply_server_side_encryption_by_default {
-      sse_algorithm = "AES256"
-    }
-  }
+  name     = local.bootstrap.site_bucket
+  policies = [data.aws_iam_policy_document.site_bucket.json]
 }
 
 data "aws_iam_policy_document" "site_bucket" {
   statement {
     sid       = "CloudFrontReads"
     actions   = ["s3:GetObject"]
-    resources = ["${aws_s3_bucket.site.arn}/*"]
+    resources = ["arn:aws:s3:::${local.bootstrap.site_bucket}/*"]
     principals {
       type        = "Service"
       identifiers = ["cloudfront.amazonaws.com"]
@@ -51,24 +24,27 @@ data "aws_iam_policy_document" "site_bucket" {
       values   = [aws_cloudfront_distribution.site.arn]
     }
   }
-  statement {
-    sid       = "TlsOnly"
-    effect    = "Deny"
-    actions   = ["s3:*"]
-    resources = [aws_s3_bucket.site.arn, "${aws_s3_bucket.site.arn}/*"]
-    principals {
-      type        = "*"
-      identifiers = ["*"]
-    }
-    condition {
-      test     = "Bool"
-      variable = "aws:SecureTransport"
-      values   = ["false"]
-    }
-  }
 }
 
-resource "aws_s3_bucket_policy" "site" {
-  bucket = aws_s3_bucket.site.id
-  policy = data.aws_iam_policy_document.site_bucket.json
+# The bucket was described here before the module (2026-12-27); these rename it in the state, so that
+# nothing is replaced. They can go once applied.
+moved {
+  from = aws_s3_bucket.site
+  to   = module.site_bucket.aws_s3_bucket.this
+}
+moved {
+  from = aws_s3_bucket_public_access_block.site
+  to   = module.site_bucket.aws_s3_bucket_public_access_block.this
+}
+moved {
+  from = aws_s3_bucket_ownership_controls.site
+  to   = module.site_bucket.aws_s3_bucket_ownership_controls.this
+}
+moved {
+  from = aws_s3_bucket_server_side_encryption_configuration.site
+  to   = module.site_bucket.aws_s3_bucket_server_side_encryption_configuration.this
+}
+moved {
+  from = aws_s3_bucket_policy.site
+  to   = module.site_bucket.aws_s3_bucket_policy.this
 }

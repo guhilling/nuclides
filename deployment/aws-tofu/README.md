@@ -10,7 +10,7 @@ the same `hilling.it` zone. What gets created and what it costs: [doc/deployment
 | Root | Applied with | Holds | Changes |
 | --- | --- | --- | --- |
 | `bootstrap/` | `hilling-it-admin` (the account's Admin role, 2FA) | the state bucket, the maintainer and deploy roles, CloudFront's origin access control | once, then rarely |
-| `site/` | `nuclides-maintainer` (this project's role, 2FA, 12-hour sessions) | the site bucket, CloudFront and its function, the certificate, the site's DNS records | whenever needed |
+| `site/` | `nuclides-maintainer` (this project's role, 2FA, 12-hour sessions) | the site bucket, the access logs, CloudFront and its functions, the certificate, the site's DNS records | whenever needed |
 
 **Gunnar applies every change.** CI never has credentials: it checks formatting, validates both
 roots and runs Trivy (`.github/workflows/tofu-ci.yml`). Always go through `tofu.sh`, which picks
@@ -28,8 +28,9 @@ projects in the account; this one only looks them up.
 
 It may manage this project's resources and nothing else, and it cannot change IAM:
 
-- S3: the buckets `nuclides-site` and `nuclides-tofu-state`'s `site/` and `bootstrap/` (read) keys.
+- S3: the buckets `nuclides-site`, `nuclides-logs` and `nuclides-tofu-state`'s `site/` and `bootstrap/` (read) keys.
 - CloudFront: distributions only when tagged `project = nuclides`; functions named `nuclides-*`.
+- CloudWatch Logs: the delivery of CloudFront's access logs, by the name `nuclides-*`.
 - ACM: certificates for `nuclides.hilling.it` only, tagged `project = nuclides`.
 - Route 53: in the `hilling.it` zone, only A, AAAA and CNAME records named `nuclides.hilling.it`
   or `_*.nuclides.hilling.it` (the certificate's validation record). hilling-it-website's mail
@@ -47,6 +48,9 @@ up*. In short:
 3. Add the `nuclides-maintainer` profile to `~/.aws/config`.
 4. `tofu.sh site init`, then `apply`. It needs no private values.
 5. Set the repository variables `AWS_DEPLOY_ROLE_ARN` and `SITE_BUCKET`.
+
+The buckets come from [tofu-modules](https://github.com/guhilling/tofu-modules), which this project shares with
+others; each module is pinned to a release, and `init` fetches it.
 
 Whenever `bootstrap/` gains an output or a permission that `site/` uses, apply `bootstrap/`
 before planning `site/`.

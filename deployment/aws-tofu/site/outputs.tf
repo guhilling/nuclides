@@ -9,5 +9,5 @@ output "distribution_id" {
 
 output "site_bucket" {
   description = "Where the deploy workflow publishes the built site."
-  value       = aws_s3_bucket.site.bucket
+  value       = module.site_bucket.name
 }

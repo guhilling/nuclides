@@ -20,7 +20,11 @@ locals {
   # Names are chosen, not generated, so the policies below can name resources ../site creates.
   state_bucket = "nuclides-tofu-state"
   site_bucket  = "nuclides-site"
-  # Prefix of everything else ../site creates by name: the CloudFront function.
+  logs_bucket  = "nuclides-logs"
+  # Reads the access logs for the monitoring server: hilling-it-website's user, looked up by name, whose
+  # key is there already. The bucket's policy lets it in, so nothing changes in that project.
+  logs_reader_arn = "arn:aws:iam::${local.account_id}:user/hilling-it-logs-reader"
+  # Prefix of everything else ../site creates by name: the CloudFront functions and the log delivery.
   name_prefix = "nuclides-"
 }
 
