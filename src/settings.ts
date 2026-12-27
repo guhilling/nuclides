@@ -33,19 +33,28 @@ export const OPTIONS = {
   strip: ['chain', 'amounts'],
 } as const satisfies Record<string, readonly (string | boolean)[]>;
 
+/**
+ * What a click on the scheme's button leads to, as on hilling.it: first what the system does not show, so that the
+ * click always changes the page, then the system's own, then whatever the system says.
+ */
+export function nextScheme(scheme: Settings['scheme'], isSystemDark: boolean): Settings['scheme'] {
+  const [other, own] = isSystemDark ? (['light', 'dark'] as const) : (['dark', 'light'] as const);
+  return scheme === 'auto' ? other : scheme === other ? own : 'auto';
+}
+
 export type Key = keyof typeof OPTIONS;
 export type Settings = { [K in Key]: (typeof OPTIONS)[K][number] };
 
 /** What the settings panel shows, in groups; the rest has its place elsewhere on the page. */
 export const PANEL = {
-  look: ['scheme', 'tiles', 'divided', 'primordial', 'predicted', 'magic', 'basin', 'previews'],
+  look: ['tiles', 'divided', 'primordial', 'predicted', 'magic', 'basin', 'previews'],
   views: ['height', 'stage', 'cells', 'cards'],
   decay: ['intro', 'playback', 'width', 'line', 'pace', 'follow', 'clicks'],
   timeline: ['history', 'stops', 'science', 'nobel', 'world', 'years'],
 } as const satisfies Record<string, readonly Key[]>;
 
 /** What the normal mode lets visitors choose; everything else keeps its default there. */
-export const PLAIN: readonly Key[] = ['view', 'lang'];
+export const PLAIN: readonly Key[] = ['view', 'lang', 'scheme'];
 const NERDY = (Object.keys(OPTIONS) as Key[]).filter((key) => !PLAIN.includes(key));
 
 const STORE = 'nuclides';

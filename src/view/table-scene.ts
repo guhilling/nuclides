@@ -2,8 +2,8 @@ import type { Chart } from '../model/chart.ts';
 import type { Nuclide } from '../model/nuclide.ts';
 import { isPrimordial, lifeScale } from '../model/scale.ts';
 import { mainNuclide } from '../model/search.ts';
-import { inkOn } from './colours.ts';
-import { FONT, type Camera, type Look, type Point, type Scene } from './scene.ts';
+import { drawMark, greyOf, inkOn, mix, rimOn } from './colours.ts';
+import { BEHIND, FAINT, FONT, type Camera, type Look, type Point, type Scene, SMALL } from './scene.ts';
 
 /** Column and row in the periodic table, both from 0. The lanthanides and actinides have rows of their own. */
 export function placeOf(z: number): [column: number, row: number] {
@@ -26,8 +26,23 @@ export function cellSize(width: number, height: number): number {
   return best;
 }
 
-const COLUMNS = 18;
-const ROWS = 9.35;
+const COLUMNS = Array.from({ length: 18 }, (_, i) => i);
+/** The last two are the lanthanides' and the actinides', with a gap above them. */
+const ROWS = [0, 1, 2, 3, 4, 5, 6, 7.35, 8.35];
+const GAP = 0.35;
+
+/** Where the columns or the rows begin, and how wide each is: those without anything of the chosen area are narrow. */
+function spread(places: number[], isWide: (place: number) => boolean): { at: Map<number, [start: number, size: number]>; length: number } {
+  const at = new Map<number, [number, number]>();
+  let length = 0;
+  for (const place of places) {
+    if (place === 7.35) length += GAP;
+    const size = isWide(place) ? 1 : SMALL;
+    at.set(place, [length, size]);
+    length += size;
+  }
+  return { at, length };
+}
 
 type Box = [x: number, y: number, width: number, height: number];
 
@@ -51,23 +66,29 @@ export class TableScene implements Scene {
     }));
   }
 
-  layout(width: number, height: number, camera: Camera, { settings }: Look): void {
+  layout(width: number, height: number, camera: Camera, { settings, isOutside }: Look): void {
+    const inside = this.#elements.filter(({ z, isotopes }) => (z || this.hasNeutron) && !isotopes.every(isOutside)).map(({ z }) => placeOf(z));
+    const columns = spread(COLUMNS, (place) => inside.some(([column]) => column === place));
+    const rows = spread(ROWS, (place) => inside.some(([, row]) => row === place));
     const margin = Math.min(16, width * 0.02);
     // Tiles may be a little wider or taller than square, to use the window.
-    const across = (width - 2 * margin) / COLUMNS;
-    const down = (height - 2 * margin) / ROWS;
+    const across = (width - 2 * margin) / columns.length;
+    const down = (height - 2 * margin) / rows.length;
     const w = Math.min(across, down * 1.5) * camera.zoom;
     const h = Math.min(down, across * 1.35) * camera.zoom;
-    const left = width / 2 - (w * COLUMNS) / 2 + camera.x;
-    const top = height / 2 - (h * ROWS) / 2 + camera.y;
+    const left = width / 2 - (w * columns.length) / 2 + camera.x;
+    const top = height / 2 - (h * rows.length) / 2 + camera.y;
     const gap = Math.max(1, w * 0.03);
     this.#cells.clear();
     let unit = 0;
     for (const { z, isotopes } of this.#elements) {
       const [column, row] = placeOf(z);
-      const tile: Box = [left + column * w + gap, top + row * h + gap, w - 2 * gap, h - 2 * gap];
+      const [[x, wide], [y, high]] = [columns.at.get(column)!, rows.at.get(row)!];
+      const size = isotopes.every(isOutside) ? SMALL : 1;
+      const [tw, th] = [w * size - 2 * gap, h * size - 2 * gap];
+      const tile: Box = [left + (x + wide / 2) * w - tw / 2, top + (y + high / 2) * h - th / 2, tw, th];
       this.#tiles.set(z, tile);
-      const pad = w * 0.05;
+      const pad = tw * 0.05;
       const head = tile[3] * 0.37;
       const area: Box = [tile[0] + pad, tile[1] + head, tile[2] - 2 * pad, tile[3] - head - pad];
       const count = isotopes.length;
@@ -79,14 +100,14 @@ export class TableScene implements Scene {
           const tall = Math.max(1, area[3] * lifeScale(x));
           this.#cells.set(x, [start + i * step, area[1] + area[3] - tall, step, tall]);
         });
-        unit = step * 2.4;
+        unit = Math.max(unit, step * 2.4);
       } else {
-        const size = cellSize(area[2], area[3]);
-        const columns = Math.floor(area[2] / size + 1e-6);
+        const cell = cellSize(area[2], area[3]);
+        const perRow = Math.floor(area[2] / cell + 1e-6);
         isotopes.forEach((x, i) => {
-          this.#cells.set(x, [area[0] + (i % columns) * size, area[1] + Math.floor(i / columns) * size, size, size]);
+          this.#cells.set(x, [area[0] + (i % perRow) * cell, area[1] + Math.floor(i / perRow) * cell, cell, cell]);
         });
-        unit = size;
+        unit = Math.max(unit, cell);
       }
     }
     this.unit = unit;
@@ -98,42 +119,60 @@ export class TableScene implements Scene {
       if (!z && !this.hasNeutron) continue;
       const [x, y, w, h] = this.#tiles.get(z)!;
       const shown = Math.max(...isotopes.map(look.opacity));
-      g.globalAlpha = Math.max(0.12, shown);
-      g.fillStyle = colours.card.fill;
-      g.strokeStyle = colours.card.rim;
+      const isDim = isotopes.every(look.isDim);
+      const isOutside = isotopes.every(look.isOutside);
+      const back = (colour: string) => (isOutside ? mix(greyOf(colour), colours.background, 0.6) : isDim ? mix(colour, colours.background, BEHIND) : colour);
+      g.globalAlpha = shown;
+      g.fillStyle = back(colours.card.fill);
+      g.strokeStyle = back(colours.card.rim);
       g.lineWidth = 1.2;
+      if (isotopes.some(look.isMarked)) [g.strokeStyle, g.lineWidth] = [colours.text, 2.4];
       g.beginPath();
       g.roundRect(x, y, w, h, w * 0.07);
       g.fill();
       g.stroke();
-      if (shown >= 0.2) {
-        g.fillStyle = colours.text;
+      if (shown > FAINT) {
+        g.fillStyle = isDim ? mix(colours.text, colours.background, 0.8) : colours.text;
         g.font = `700 ${Math.min(h * 0.27, w * 0.36)}px ${FONT}`;
         g.fillText(main.symbol, x + w * 0.07, y + h * 0.29);
+        const free = w * 0.83 - g.measureText(main.symbol).width;
         g.textAlign = 'right';
         g.font = `500 ${Math.min(h * 0.16, w * 0.2)}px ${FONT}`;
         if (z) g.fillText(String(z), x + w * 0.93, y + h * 0.18);
         if (w > 84) {
           g.font = `450 ${h * 0.105}px ${FONT}`;
-          g.fillText(names[z]!, x + w * 0.93, y + h * 0.31, w * 0.5);
+          g.fillText(names[z]!, x + w * 0.93, y + h * 0.31, free);
         }
         g.textAlign = 'left';
       }
       for (const isotope of isotopes) {
         const opacity = look.opacity(isotope);
         if (!opacity) continue;
-        const [cx, cy, cw, ch] = this.#cells.get(isotope)!;
+        let [cx, cy, cw, ch] = this.#cells.get(isotope)!;
+        if (!isOutside && look.isOutside(isotope)) {
+          // A bar's height says something, so it only gets thinner.
+          const high = settings.cells === 'grid' ? SMALL : 1;
+          [cx, cy] = [cx + (cw * (1 - SMALL)) / 2, cy + (ch * (1 - high)) / 2];
+          [cw, ch] = [cw * SMALL, ch * high];
+        }
         const gap = settings.cells === 'bars' ? cw * 0.1 : Math.min(1, cw * 0.08);
         g.globalAlpha = opacity;
         const ancient = settings.primordial && isPrimordial(isotope);
         const bands = ancient || (cw > 9 && settings.cells === 'grid') ? look.bands(isotope) : null;
         g.fillStyle = look.fill(isotope);
         g.fillRect(cx + gap, cy + gap, cw - 2 * gap, Math.max(1, ch - 2 * gap));
+        const rim = cw > 4.5 && settings.cells === 'grid' && !look.isDim(isotope) ? rimOn(look.fill(isotope), colours.card.fill) : null;
         let from = cy + gap;
         for (const [colour, share] of bands ?? []) {
           g.fillStyle = colour;
           g.fillRect(cx + gap, from, cw - 2 * gap, (ch - 2 * gap) * share);
           from += (ch - 2 * gap) * share;
+        }
+        if (rim) {
+          g.strokeStyle = rim;
+          g.lineWidth = Math.min(1.5, cw * 0.11);
+          const inset = gap + g.lineWidth / 2;
+          g.strokeRect(cx + inset, cy + inset, cw - 2 * inset, ch - 2 * inset);
         }
         if (cw > 17 && settings.cells === 'grid') {
           g.fillStyle = bands ? inkOn(bands[0]![0]) : look.ink(isotope);
@@ -145,6 +184,9 @@ export class TableScene implements Scene {
       }
     }
     g.globalAlpha = 1;
+    for (const [isotope, [, , cw]] of this.#cells) {
+      if (look.isMarked(isotope)) drawMark(g, colours, this.corners(isotope), cw);
+    }
   }
 
   /** Frames the elements a chain runs through. */
@@ -155,6 +197,16 @@ export class TableScene implements Scene {
     g.beginPath();
     g.roundRect(x, y, w, h, w * 0.07);
     g.stroke();
+  }
+
+  corners({ z, n }: Nuclide): Point[] {
+    const [x, y, w, h] = this.#cells.get(this.#chart.at(z, n)[0]!)!;
+    return [[x, y], [x + w, y], [x + w, y + h], [x, y + h]];
+  }
+
+  glow({ z }: Nuclide): { at: Point; size: number } {
+    const [x, y, w, h] = this.#tiles.get(z)!;
+    return { at: [x + w / 2, y + h / 2], size: w * 1.9 };
   }
 
   centre({ n, z, level }: Nuclide): Point {

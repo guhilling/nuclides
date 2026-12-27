@@ -15,19 +15,21 @@ import { History, LAST_YEAR } from './model/history.ts';
 import type { NuclideFile } from './model/load.ts';
 import type { Nuclide } from './model/nuclide.ts';
 import { find as findNuclide } from './model/search.ts';
-import { isNerd, load, OPTIONS, readSettings, save, saveMode, type Settings } from './settings.ts';
+import { nextScheme, isNerd, load, OPTIONS, readSettings, save, saveMode, type Settings } from './settings.ts';
 import { drawAmounts } from './view/amounts-chart.ts';
 import { ChartScene } from './view/chart-scene.ts';
-import { colourOf, inkOn, partsOf, readColours, type Band, type Colours } from './view/colours.ts';
+import { drawMark, greyOf, colourOf, inkOn, mix, partsOf, readColours, type Band, type Colours } from './view/colours.ts';
 import { describe } from './view/details.ts';
 import { find, h, rebuild } from './view/dom.ts';
 import { Guide } from './view/guide.ts';
 import { icon } from './view/icons.ts';
-import { drawOverlay, type Focus } from './view/overlay.ts';
+import { drawGlow, drawHint, drawOverlay, type Focus } from './view/overlay.ts';
 import { helpPanel, settingsPanel, toursPanel } from './view/panels.ts';
 import { Clicker, Player } from './view/player.ts';
+import { explainOnHover } from './view/tips.ts';
+import { picker } from './view/picker.ts';
 import { articleOf, preview } from './view/preview.ts';
-import { START, type Camera, type Look, type Scene } from './view/scene.ts';
+import { BEHIND, FAINT, START, type Camera, type Look, type Scene } from './view/scene.ts';
 import { drawChain } from './view/strip.ts';
 import { TableScene } from './view/table-scene.ts';
 import { Timeline } from './view/timeline.ts';
@@ -65,6 +67,8 @@ const isOpening = !area && !asked() || window.history.state === 'opening';
 const hasIntro = isOpening && settings.intro && !calm.matches;
 let selected = (isOpening ? undefined : asked()) ?? (area && chart.get(area.start)) ?? chart.get(hasIntro ? SERIES[Math.floor(Math.random() * SERIES.length)]! : 'U-238')!;
 let hovered: Nuclide | null = null;
+/** The nuclide the pointer has rested on. */
+let settled: Nuclide | null = null;
 let family: Family | null = null;
 let player: Player | null = null;
 /** The series played at the start gives the map back by itself. */
@@ -80,7 +84,7 @@ let basin: Set<Nuclide> | null = null;
 
 const texts = () => TEXTS[settings.lang];
 const scene = (): Scene => (settings.view === 'table' ? tableScene : flatScene);
-const focused = () => (player ? selected : (hovered ?? selected));
+const focused = () => (player ? selected : (settled ?? selected));
 
 /** The finest ways are left out of the drawing; the list of decays names them all. */
 const LEAST = 1e-3;
@@ -97,6 +101,14 @@ function focusOn(nuclide: Nuclide): Focus {
 
 // ---- Drawing ----
 
+const families = new Map<Nuclide, Set<string>>();
+/** The families of the decays a nuclide shows more than a trace of; asked for every tile of every frame. */
+function familiesOf(nuclide: Nuclide): Set<string> {
+  let found = families.get(nuclide);
+  if (!found) families.set(nuclide, (found = new Set(chart.branches(nuclide).filter(({ share }) => share >= 0.03).map(({ mode }) => familyOf(mode)))));
+  return found;
+}
+
 function prepare(): void {
   const stage = settings.view === 'space' && settings.stage;
   map.classList.toggle('stage', stage);
@@ -105,31 +117,50 @@ function prepare(): void {
   const colours = stage ? readColours(settings, true) : pageColours;
   const fills = new Map<Nuclide, string>();
   const bands = new Map<Nuclide, Band[] | null>();
+  const isAhead = (nuclide: Nuclide) => nuclide.year !== null && !history.isKnown(nuclide, timeline.year);
+  const isOutside = (nuclide: Nuclide) => members !== null && !members.has(nuclide);
+  const isDim = (nuclide: Nuclide) =>
+    isAhead(nuclide) ||
+    isOutside(nuclide) ||
+    (family !== null && !familiesOf(nuclide).has(family)) ||
+    (basin !== null && !basin.has(nuclide));
+  // Around whole regions, rims would be a grid.
+  const hasRims = () => members !== null && members.size <= 40;
+  const greys = new Map<string, string>();
+  const grey = (colour: string) => {
+    let result = greys.get(colour);
+    if (!result) greys.set(colour, (result = mix(greyOf(colour), colours.background, 0.5)));
+    return result;
+  };
   const fill = (nuclide: Nuclide) => {
+    if (isAhead(nuclide)) return colours.dim;
     let result = fills.get(nuclide);
     if (!result) fills.set(nuclide, (result = colourOf(nuclide, chart, settings.colour, colours)));
-    return result;
+    if (isOutside(nuclide)) return grey(result);
+    // The stable ones have the strongest contrast of all, and would outshine what is chosen.
+    return isDim(nuclide) ? mix(result, colours.background, nuclide.stable ? BEHIND - 0.2 : BEHIND) : result;
   };
   look = {
     colours,
+    isOutside,
     settings,
     texts: texts(),
     names: names[settings.lang],
     fill,
     ink: (nuclide) => inkOn(fill(nuclide)),
+    isDim,
+    isMarked: (nuclide) => hasRims() && !isDim(nuclide),
     bands(nuclide) {
+      if (isDim(nuclide)) return null;
       if (!bands.has(nuclide)) bands.set(nuclide, partsOf(nuclide, chart, colours, settings));
       return bands.get(nuclide)!;
     },
     opacity(nuclide) {
       if (nuclide.year === null) {
         if (!settings.predicted || timeline.year < LAST_YEAR) return 0;
-        if (members && !members.has(nuclide)) return 0.08;
-      } else if (!history.isKnown(nuclide, timeline.year)) return 0.1;
-      if (family && !chart.branches(nuclide).some(({ mode, share }) => share >= 0.03 && familyOf(mode) === family)) return 0.12;
-      if (members && !members.has(nuclide)) return 0.14;
-      if (basin && !basin.has(nuclide)) return 0.14;
-      return nuclide.year === null ? 0.4 : 1;
+        return isDim(nuclide) ? 0.5 : 0.65;
+      }
+      return history.isKnown(nuclide, timeline.year) ? 1 : FAINT;
     },
   };
 }
@@ -160,6 +191,8 @@ function context(canvas: HTMLCanvasElement): CanvasRenderingContext2D {
   return g;
 }
 
+const isPresent = () => timeline.year === LAST_YEAR;
+
 function tick(now: number): void {
   frame = 0;
   // A frame can carry a time from just before the player was started.
@@ -177,7 +210,9 @@ function tick(now: number): void {
   tableScene.hasNeutron = selected.z === 0;
   if (dirty.base) {
     scene().layout(map.clientWidth, map.clientHeight, camera, look);
-    scene().draw(context(base), look);
+    const g = context(base);
+    if (isPresent()) drawGlow(g, scene(), selected, look);
+    scene().draw(g, look);
   }
   if (dirty.over) {
     const g = context(over);
@@ -186,9 +221,12 @@ function tick(now: number): void {
     if (settings.view === 'table' && !tableScene.hasNeutron) focus = { ...focus, origins: focus.origins.filter(({ from }) => from.z > 0) };
     if (settings.view === 'table' && timeline.year === LAST_YEAR) {
       for (const z of new Set([focus.nuclide, ...focus.flow.nuclides].map((x) => x.z))) tableScene.outline(g, z, look.colours.accent, 3.5);
+      tableScene.outline(g, selected.z, look.colours.chosen, 4);
     }
+    if (isPresent()) drawMark(g, look.colours, scene().corners(selected), scene().unit, look.colours.chosen);
     // While the past is shown, the last choice would only be in the way.
-    if (hovered || timeline.year === LAST_YEAR) drawOverlay(g, scene(), focus, look, player);
+    if (settled || isPresent()) drawOverlay(g, scene(), focus, look, player, selected);
+    if (hovered && hovered !== settled && (hovered !== selected || !isPresent())) drawHint(g, scene(), hovered, look);
   }
   dirty = { base: false, over: Boolean(player?.running) };
 }
@@ -218,9 +256,10 @@ function moveTo(target: Partial<Camera>): void {
 
 function showTop(): void {
   const t = texts();
+  const told = (tip: string) => ({ 'data-tip': tip, 'aria-description': tip });
   const choice = <K extends 'view'>(key: K, label: string, options: Record<string, string>) =>
-    h('div', { class: 'nav', role: 'group', 'aria-label': label }, Object.entries(options).map(([value, name]) => h('button', { 'data-value': value, 'aria-pressed': String(settings[key] === value), onclick: () => change({ [key]: value }) }, name)));
-  const search = h('input', { type: 'search', class: 'search', id: 'search', placeholder: t.search, 'aria-label': t.searchLabel, list: 'names', autocomplete: 'off' });
+    h('div', { class: 'nav', role: 'group', 'aria-label': label }, Object.entries(options).map(([value, name]) => h('button', { 'data-value': value, 'aria-pressed': String(settings[key] === value), ...told(t.tips[value as Settings['view']]), onclick: () => change({ [key]: value }) }, name)));
+  const search = h('input', { type: 'search', class: 'search', id: 'search', placeholder: t.search, 'aria-label': t.searchLabel, list: 'names', autocomplete: 'off', ...told(t.tips.search) });
   search.addEventListener('change', () => {
     const query = search.value.trim();
     if (!query) return;
@@ -233,23 +272,34 @@ function showTop(): void {
     }
   });
   search.addEventListener('input', () => search.setCustomValidity(''));
-  const button = (name: string, label: string, action: () => void) => h('button', { class: 'icon', 'aria-label': label, title: label, onclick: action }, icon(name));
+  const button = (name: string, label: string, action: () => void, tip = label) => h('button', { class: 'icon', 'aria-label': label, 'data-tip': tip, 'aria-description': tip === label ? null : tip, onclick: action }, icon(name));
   rebuild(find('#top'), [
     h('span', { class: 'name', 'aria-hidden': 'true' }, t.title),
     choice('view', t.viewLabel, t.views),
-    ...(nerd ? [h('label', { class: 'pick' }, h('span', {}, t.colourLabel), h('select', { id: 'colour', onchange: (event: Event) => change({ colour: (event.target as HTMLSelectElement).value as Settings['colour'] }) }, OPTIONS.colour.map((value) => h('option', { value, selected: settings.colour === value }, t.colours[value]))))] : []),
-    h('select', { id: 'areas', 'aria-label': t.areaLabel, onchange: (event: Event) => explore((event.target as HTMLSelectElement).value) }, h('option', { value: '' }, t.areasAll), GROUPS.filter((group) => nerd || group !== 'nerdy' || area?.group === group).map((group) => h('optgroup', { label: t.areaGroups[group] }, AREAS.filter((x) => x.group === group).map(({ id, title }) => h('option', { value: id, selected: area?.id === id }, title[settings.lang]))))),
+    picker({
+      id: 'areas',
+      label: t.areaLabel,
+      tip: t.tips.areas,
+      value: area?.id ?? '',
+      groups: [
+        { options: [['', t.areasAll]] },
+        ...GROUPS.filter((group) => nerd || group !== 'nerdy' || area?.group === group).map((group) => ({ label: t.areaGroups[group], options: AREAS.filter((x) => x.group === group).map(({ id, title }): [string, string] => [id, title[settings.lang]]) })),
+      ],
+      onpick: explore,
+    }),
     search,
+    // What only the nerd mode has stands on the inside, so that nothing else moves.
+    ...(nerd ? [h('div', { class: 'pick' }, h('span', { 'aria-hidden': 'true' }, t.colourLabel), picker({ id: 'colour', label: t.colourLabel, tip: t.tips.colour, value: settings.colour, groups: [{ options: OPTIONS.colour.map((value) => [value, t.colours[value]]) }], onpick: (value) => change({ colour: value as Settings['colour'] }) }))] : []),
     h('datalist', { id: 'names' }, names[settings.lang].slice(1).map((name) => h('option', { value: name }))),
     h(
       'div',
       { class: 'end' },
-      h('button', { class: 'quiet', onclick: () => openPanel('tours') }, t.tours),
-      button('dice', t.surprise, surprise),
-      h('button', { class: 'icon', id: 'nerd', 'aria-label': t.nerdMode, title: t.nerdMode, 'aria-pressed': String(nerd), onclick: () => setMode(!nerd) }, icon('nerd')),
-      button('help', t.helpLabel, () => openPanel('help')),
-      nerd && button('settings', t.settingsLabel, () => openPanel('settings')),
-      h('button', { class: 'quiet', lang: settings.lang === 'de' ? 'en' : 'de', onclick: () => change({ lang: settings.lang === 'de' ? 'en' : 'de' }) }, t.otherLang),
+      nerd && button('settings', t.settingsLabel, () => openPanel('settings'), t.tips.settings),
+      h('button', { class: 'quiet', ...told(t.tips.tours), onclick: () => openPanel('tours') }, t.tours),
+      h('button', { class: 'quiet', id: 'nerd', 'aria-pressed': String(nerd), ...told(nerd ? t.tips.nerdOff : t.tips.nerd), onclick: () => setMode(!nerd) }, t.nerdMode),
+      button('help', t.helpLabel, () => openPanel('help'), t.tips.help),
+      button(settings.scheme, t.schemes[settings.scheme], () => change({ scheme: nextScheme(settings.scheme, matchMedia('(prefers-color-scheme: dark)').matches) }), t.tips.scheme),
+      h('button', { class: 'quiet', lang: settings.lang === 'de' ? 'en' : 'de', ...told(t.tips.language), onclick: () => change({ lang: settings.lang === 'de' ? 'en' : 'de' }) }, t.otherLang),
     ),
   ]);
   find('#skip').textContent = t.skip;
@@ -293,7 +343,7 @@ function filterBy(next: Family | null): void {
 }
 
 function showDetails(): void {
-  rebuild(details, describe(focused(), chart, texts(), settings.lang, pageColours, toggle, settings.previews && !glanced(), nerd));
+  rebuild(details, describe(focused(), chart, texts(), settings.lang, pageColours, toggle, settings.previews && isPinned, nerd));
   showPlay();
   showGlance();
   showArea();
@@ -333,23 +383,58 @@ function explore(id: string): void {
   moveTo(members ? closeTo(framed()) : { ...START, tilt: camera.tilt });
 }
 
-/** Under the pointer, the article stands at the lower right of the map; without one, in the panel, where its links can be used. */
-const glanced = () => (settings.previews && !player ? hovered : null);
+/**
+ * What the pointer is on gets its name at once. The panel, the chain and the article follow only once the pointer has
+ * rested there, and go back as slowly, so that nothing flickers while someone looks for a nuclide.
+ *
+ * The article of the chosen element stands in the panel until the pointer rests on another nuclide. Then that one's
+ * stands at the lower right of the map, and the panel has none until the next choice.
+ */
+const REST = 1000;
+let isPinned = true;
+let resting = 0;
 const glance = find('#glance');
 let pointer = { x: 0, y: 0 };
 
+function hover(nuclide: Nuclide | null): void {
+  over.classList.toggle('over-nuclide', nuclide !== null);
+  if (nuclide === hovered || player) return;
+  hovered = nuclide;
+  clearTimeout(resting);
+  resting = window.setTimeout(settle, REST);
+  redraw('over');
+}
+
+function settle(): void {
+  if (hovered === settled) return;
+  settled = hovered;
+  if (settled && settled !== selected && settings.previews) isPinned = false;
+  showDetails();
+  redraw('over');
+}
+
+/** After a choice, only that counts. */
+function forgetPointer(): void {
+  clearTimeout(resting);
+  hovered = settled = null;
+  isPinned = true;
+}
+
 function showGlance(): void {
-  const nuclide = glanced();
-  glance.hidden = !nuclide;
-  if (!nuclide) return;
-  const article = articleOf(nuclide.z);
+  const isNew = glance.hidden;
+  glance.hidden = !settled || isPinned || Boolean(player) || !settings.previews;
+  if (!settled || glance.hidden) return;
+  const article = articleOf(settled.z);
   if (glance.dataset.article !== article + settings.lang) {
     glance.dataset.article = article + settings.lang;
     glance.replaceChildren(preview(article, texts(), settings.lang, { caption: false }));
   }
-  // It must not cover what the pointer shows.
+  // It must not cover what the pointer shows, and changes sides only for that.
   const { offsetWidth, offsetHeight } = glance;
-  glance.classList.toggle('left', pointer.x > map.clientWidth - offsetWidth - 90 && pointer.y > map.clientHeight - offsetHeight - 30);
+  const isLow = pointer.y > map.clientHeight - offsetHeight - 30;
+  if (isNew) glance.classList.remove('left');
+  if (isLow && pointer.x > map.clientWidth - offsetWidth - 90) glance.classList.add('left');
+  else if (isLow && pointer.x < offsetWidth + 40) glance.classList.remove('left');
 }
 
 function showStrip(): void {
@@ -380,7 +465,9 @@ function showPlay(): void {
   if (button.dataset.icon === name) return;
   button.dataset.icon = name;
   button.setAttribute('aria-label', label);
-  button.title = label;
+  button.dataset.tip = texts().tips.play;
+  button.setAttribute('aria-description', texts().tips.play);
+  button.setAttribute('aria-keyshortcuts', 'Space');
   button.querySelector('.round')!.replaceChildren(icon(name));
 }
 
@@ -490,7 +577,7 @@ function change(part: Partial<Settings>, keep = true): void {
   if (changed('playback')) stop();
   if (changed('history')) history = new History(chart.ground, elementYears, settings.history);
   if (changed('view')) {
-    hovered = null;
+    forgetPointer();
     // From and to the table there is nothing to turn.
     away = null;
     if (before.view === 'table' || settings.view === 'table') [heading, camera] = [null, { ...START, tilt: settings.view === 'space' ? 1 : 0 }];
@@ -543,7 +630,7 @@ function showAll(): void {
 function select(nuclide: Nuclide, trace: 'push' | 'replace' = 'push'): void {
   stop();
   selected = nuclide;
-  hovered = null;
+  forgetPointer();
   if (location.hash.slice(1) !== nuclide.id) window.history[`${trace}State`](null, '', `#${nuclide.id}`);
   document.title = `${nuclide.id} · ${texts().title}`;
   find('#status').textContent = `${nuclide.id}, ${lifeOf(nuclide, settings.lang)}`;
@@ -582,7 +669,7 @@ function play(): void {
   const { flow } = focusOn(selected);
   if (!flow.edges.length) return;
   if (timeline.year < LAST_YEAR) timeline.stop();
-  hovered = null;
+  forgetPointer();
   if (settings.follow && !away) {
     away = heading ?? camera;
     moveTo(closeTo(flow.nuclides));
@@ -617,13 +704,6 @@ function closeTo(nuclides: Nuclide[]): Partial<Camera> {
   return next === 1 ? { zoom: 1, x: 0, y: 0 } : { zoom: next, x: (-(left + right) / 2) * next, y: (-(top + bottom) / 2) * next };
 }
 
-function surprise(): void {
-  // Something to see: known, and with a few steps to go.
-  const good = chart.ground.filter((x) => x.year && focusOn(x).flow.edges.length > 3);
-  select(good[Math.floor(Math.random() * good.length)]!);
-  play();
-}
-
 function zoom(factor: number, x = map.clientWidth / 2, y = map.clientHeight / 2): void {
   heading = null;
   away = null;
@@ -634,15 +714,7 @@ function zoom(factor: number, x = map.clientWidth / 2, y = map.clientHeight / 2)
   redraw();
 }
 
-function hover(nuclide: Nuclide | null): void {
-  over.classList.toggle('over-nuclide', nuclide !== null);
-  if (nuclide === hovered || player) return;
-  hovered = nuclide;
-  showDetails();
-  redraw('over');
-}
-
-const visible = (nuclide: Nuclide | null) => (nuclide && look.opacity(nuclide) > 0.11 ? nuclide : null);
+const visible = (nuclide: Nuclide | null) => (nuclide && look.opacity(nuclide) > FAINT ? nuclide : null);
 const pointers = new Map<number, { x: number; y: number }>();
 let drag: { x: number; y: number; camera: Camera; moved: boolean; apart: number } | null = null;
 const apart = () => {
@@ -694,6 +766,8 @@ const release = (event: PointerEvent) => {
 over.addEventListener('pointerup', release);
 over.addEventListener('pointercancel', release);
 over.addEventListener('pointerleave', () => hover(null));
+// What was under the pointer may have moved away.
+for (const type of ['pointerdown', 'wheel']) over.addEventListener(type, () => hover(null), { passive: true });
 over.addEventListener('wheel', (event) => {
   event.preventDefault();
   zoom(Math.exp(-event.deltaY * 0.0016), event.offsetX, event.offsetY);
@@ -709,13 +783,30 @@ over.addEventListener('keydown', (event) => {
     while (next && !visible(next)) next = scene().neighbour(next, ...arrow);
     // Not every tile on the way is worth a step back in the browser.
     if (next) select(next, 'replace');
-  } else if (event.key === 'Enter' || event.key === ' ') toggle();
+  } else if (event.key === 'Enter') toggle();
   else if (event.key === '+') zoom(1.4);
   else if (event.key === '-') zoom(1 / 1.4);
   else if (event.key === '0') moveTo({ ...START, tilt: camera.tilt });
   else return;
   event.preventDefault();
 });
+let isTabbed = false;
+addEventListener('pointerdown', () => (isTabbed = false), { capture: true });
+addEventListener('keydown', (event) => (isTabbed ||= event.key === 'Tab'), { capture: true });
+/** The space bar plays from anywhere, except where it has a meaning of its own: in text, in panels, and on a control reached by Tab. */
+function isForPlaying(event: KeyboardEvent): boolean {
+  if (event.key !== ' ' || event.ctrlKey || event.metaKey || event.altKey || panelBox.open) return false;
+  const target = event.target as HTMLElement;
+  if (target.closest('.menu, [type=search]')) return false;
+  return !isTabbed || !target.closest('button, a, summary, input');
+}
+addEventListener('keydown', (event) => {
+  if (event.defaultPrevented || !isForPlaying(event)) return;
+  event.preventDefault();
+  if (!event.repeat) toggle();
+});
+// Some browsers press the focused button only now.
+addEventListener('keyup', (event) => isForPlaying(event) && event.preventDefault());
 addEventListener('keydown', (event) => {
   if (event.key !== 'Escape') return;
   if (panelBox.open) panelBox.close();
@@ -752,6 +843,7 @@ new ResizeObserver(() => {
 showMode();
 // So that there is something to go back to.
 if (isOpening || !asked()) window.history.replaceState(isOpening ? 'opening' : null, '', `#${selected.id}`);
+explainOnHover();
 showAll();
 if (hasIntro) {
   play();

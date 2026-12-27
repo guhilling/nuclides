@@ -19,6 +19,11 @@ const coloursOf = (page: Page, canvas: string) =>
     return seen.size;
   });
 
+const pick = async (page: Page, id: string, value: string) => {
+  await page.click(id);
+  await page.click(`.picker:has(${id}) [data-value="${value}"]`);
+};
+
 test('finds a nuclide, and its address leads back to it', async ({ page }) => {
   await page.goto('/?intro=false');
   await page.fill('#search', 'Blei-214');
@@ -54,8 +59,11 @@ for (const view of ['flat', 'space', 'table']) {
     const box = (await page.locator('#over').boundingBox())!;
     // Somewhere on the way across the middle there is another nuclide.
     let found = '';
-    for (let x = 0.2; x < 0.8 && (!found || found === '226Ra'); x += 0.02) {
+    for (let x = 0.4; x < 0.8 && (!found || found === '226Ra'); x += 0.03) {
       await page.mouse.move(box.x + box.width * x, box.y + box.height * 0.5);
+      // Only a rest counts.
+      await expect(heading(page)).toHaveText('226Ra');
+      await page.waitForTimeout(1100);
       found = (await heading(page).textContent())!;
     }
     expect(found).not.toBe('226Ra');
@@ -131,13 +139,21 @@ test('previews Wikipedia with picture, author and licence, and asks nobody else 
   await expect(preview).toContainText('leuchtet in einer Gasentladungsröhre');
   const box = (await page.locator('#over').boundingBox())!;
   const glance = page.locator('#glance');
-  for (let x = 0.3; x < 0.7 && !(await glance.isVisible()); x += 0.02) await page.mouse.move(box.x + box.width * x, box.y + box.height * 0.5);
+  for (let x = 0.4; x < 0.7 && !(await glance.isVisible()); x += 0.03) {
+    await page.mouse.move(box.x + box.width * x, box.y + box.height * 0.5);
+    await page.waitForTimeout(1100);
+  }
   await expect(glance).toContainText('Wikipedia: ');
   await expect(glance.locator('figcaption')).toContainText('Bild: ');
   await expect(glance.locator('figcaption span')).toHaveCount(0);
   await expect(preview).toHaveCount(0);
   await page.mouse.move(5, 5);
+  // It stays a moment, and the panel is without one until the next choice.
+  await expect(glance).toBeVisible();
   await expect(glance).toBeHidden();
+  await expect(preview).toHaveCount(0);
+  await page.fill('#search', 'He-4');
+  await page.press('#search', 'Enter');
   await expect(preview).toContainText('Wikipedia: Helium');
   await page.locator('#timeline input').evaluate((input: HTMLInputElement) => {
     input.value = '1942';
@@ -228,7 +244,7 @@ test('keeps focus, filters and the browser’s own keys', async ({ page }) => {
   await expect(alpha).toBeFocused();
   await expect(alpha).toHaveAttribute('aria-pressed', 'true');
   await page.locator('#colour').focus();
-  await page.selectOption('#colour', 'life');
+  await pick(page, '#colour', 'life');
   await expect(page.locator('#colour')).toBeFocused();
   await page.locator('#over').focus();
   await page.keyboard.press('Alt+ArrowUp');
@@ -299,7 +315,7 @@ test('has a legal notice and a privacy policy', async ({ page }) => {
 
 test('explores an area', async ({ page }) => {
   await page.goto('/?intro=false');
-  await page.selectOption('#areas', 'technology');
+  await pick(page, '#areas', 'technology');
   const card = page.locator('#area');
   await expect(card.locator('h2')).toHaveText('Technik und Alltag');
   await expect(card.locator('.remark')).toContainText('Rauchmelder');
@@ -309,7 +325,7 @@ test('explores an area', async ({ page }) => {
   await expect(card).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(card).toBeEmpty();
-  await expect(page.locator('#areas')).toHaveValue('');
+  await expect(page.locator('#areas')).toHaveAttribute('value', '');
   await page.goto('/?area=halo&lang=en');
   await expect(card.locator('h2')).toHaveText('Halo nuclei');
   await expect(heading(page)).toHaveText('11Li');
@@ -321,38 +337,137 @@ test('explores an area', async ({ page }) => {
 
 test('has a nerd mode with an address of its own, and remembers it', async ({ page }) => {
   await page.goto('/?intro=false#Tc-99');
-  const glasses = page.getByRole('button', { name: 'Nerd-Modus' });
+  const nerdMode = page.getByRole('button', { name: 'Nerd-Modus' });
   // What only the nerd mode offers.
   const extras = [page.getByRole('button', { name: 'Einstellungen' }), page.locator('#colour'), page.getByRole('button', { name: 'Mengen über die Zeit' })];
   for (const extra of extras) await expect(extra).toHaveCount(0);
   for (const title of ['Entsteht aus', 'Elektroneneinfang']) await expect(page.locator('#details')).not.toContainText(title);
   await expect(page.locator('#details')).not.toContainText('Bindungsenergie');
-  await expect(page.locator('#areas option[value="halo"]')).toHaveCount(0);
-  await glasses.click();
+  await expect(page.locator('[role=option][data-value="halo"]')).toHaveCount(0);
+  await nerdMode.click();
   await expect(page).toHaveURL(/\/nerd\?intro=false#Tc-99$/);
-  await expect(glasses).toHaveAttribute('aria-pressed', 'true');
+  await expect(nerdMode).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('#details')).toContainText('Bindungsenergie');
   for (const extra of extras) await expect(extra).toBeVisible();
   await expect(page.locator('#details')).toContainText('Entsteht aus');
-  await page.selectOption('#colour', 'binding');
-  await page.selectOption('#areas', 'halo');
+  await pick(page, '#colour', 'binding');
+  await pick(page, '#areas', 'halo');
   // The plain address leads back to the mode chosen last.
   await page.goto('/#U-238');
   await expect(page).toHaveURL(/\/nerd#U-238$/);
-  await expect(page.locator('#colour')).toHaveValue('binding');
-  await page.selectOption('#areas', 'halo');
-  await glasses.click();
+  await expect(page.locator('#colour')).toHaveAttribute('value', 'binding');
+  await pick(page, '#areas', 'halo');
+  await nerdMode.click();
   await expect(page).toHaveURL(/:\d+\/#Li-11$/);
   await expect(page.locator('#area')).toBeEmpty();
   await expect(page.locator('#colour')).toHaveCount(0);
   await expect(page.locator('.legend')).toContainText('Alpha');
   await page.reload();
-  await expect(glasses).toHaveAttribute('aria-pressed', 'false');
+  await expect(nerdMode).toHaveAttribute('aria-pressed', 'false');
   // A link leads to the nerd mode, but does not choose it for good.
   await page.goto('/nerd#U-238');
-  await expect(glasses).toHaveAttribute('aria-pressed', 'true');
+  await expect(nerdMode).toHaveAttribute('aria-pressed', 'true');
   await page.goto('/#U-238');
-  await expect(glasses).toHaveAttribute('aria-pressed', 'false');
+  await expect(nerdMode).toHaveAttribute('aria-pressed', 'false');
+});
+
+test('picks from a menu by keyboard', async ({ page }) => {
+  await page.goto('/?intro=false');
+  await page.focus('#areas');
+  await page.keyboard.press('ArrowDown');
+  await expect(page.getByRole('listbox')).toBeVisible();
+  const { violations } = await new AxeBuilder({ page }).analyze();
+  expect(violations.map(({ id }) => id)).toEqual([]);
+  await page.keyboard.type('medi');
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#area h2')).toHaveText('Medizin');
+  await expect(page.locator('#areas')).toBeFocused();
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('listbox')).toHaveCount(0);
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('listbox')).toBeVisible();
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('listbox')).toHaveCount(0);
+  await expect(page.locator('#search')).toBeFocused();
+  // Esc closed only the menu.
+  await expect(page.locator('#area h2')).toHaveText('Medizin');
+});
+
+for (const lang of ['de', 'en']) {
+  test(`has all controls of the nerd mode in one row: ${lang}`, async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto(`/nerd?intro=false&lang=${lang}`);
+    await page.evaluate(() => document.fonts.ready);
+    expect(await page.locator('#top').evaluate((top) => top.getBoundingClientRect().height)).toBeLessThan(80);
+  });
+}
+
+test('plays by the space bar, and leaves it to whatever was reached by Tab', async ({ page }) => {
+  await page.goto('/?intro=false&view=table#Ra-226');
+  await page.click('#top [data-value="flat"]');
+  await page.keyboard.press('Space');
+  await expect(page.locator('#now')).toContainText('Ra-226');
+  await expect(page.locator('#play')).toHaveAttribute('aria-label', 'Zerfall anhalten');
+  await page.keyboard.press('Space');
+  await expect(page.locator('#play')).toHaveAttribute('aria-label', 'Zerfall abspielen');
+  await page.focus('#search');
+  await page.keyboard.press('Space');
+  await expect(page.locator('#search')).toHaveValue(' ');
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Space');
+  await expect(page.locator('#panel')).toBeVisible();
+});
+
+test('changes between light and dark, in both modes alike', async ({ page }) => {
+  await page.goto('/?intro=false');
+  await page.emulateMedia({ colorScheme: 'dark' });
+  const scheme = page.getByRole('button', { name: /^Farbschema/ });
+  await expect(scheme).toHaveAccessibleName('Farbschema: dunkel');
+  await scheme.click();
+  await expect(scheme).toHaveAccessibleName('Farbschema: automatisch');
+  await scheme.click();
+  await expect(page.locator('html')).toHaveAttribute('data-scheme', 'light');
+  for (let i = 0; i < 2; i++) {
+    await page.click('#nerd');
+    await expect(page.locator('html')).toHaveAttribute('data-scheme', 'light');
+  }
+  await page.reload();
+  await expect(page.locator('html')).toHaveAttribute('data-scheme', 'light');
+});
+
+test('gives a chosen area more room in the periodic table', async ({ page }) => {
+  await page.goto('/?intro=false&scheme=dark');
+  // How much of the map is in the blue of the cards and of the tiles, and not grey.
+  const share = () => page.locator('#base').evaluate((canvas: HTMLCanvasElement) => {
+    const { data } = canvas.getContext('2d')!.getImageData(0, 0, canvas.width, canvas.height);
+    let coloured = 0;
+    for (let i = 0; i < data.length; i += 4) if (Math.max(data[i]!, data[i + 1]!, data[i + 2]!) - Math.min(data[i]!, data[i + 1]!, data[i + 2]!) > 40) coloured++;
+    return coloured / (data.length / 4);
+  });
+  const all = await share();
+  await pick(page, '#areas', 'medicine');
+  await expect.poll(share).toBeLessThan(all / 2);
+  await pick(page, '#areas', '');
+  await expect.poll(share).toBeCloseTo(all, 1);
+});
+
+test('explains the buttons at the top after a rest', async ({ page }) => {
+  await page.goto('/?intro=false');
+  const tip = page.locator('.tip');
+  await page.focus('#search');
+  await page.keyboard.press('Shift+Tab');
+  await expect(tip).toHaveText(/Medizin/);
+  await page.keyboard.press('Enter');
+  await expect(tip).toBeHidden();
+  await page.keyboard.press('Escape');
+  await page.hover('#nerd');
+  await expect(tip).toBeHidden();
+  await expect(tip).toHaveText(/Bindungsenergie/);
+  await expect(tip).toBeVisible();
+  await page.mouse.move(600, 400);
+  await expect(tip).toBeHidden();
+  await expect(page.locator('#top :is(button, input):not([data-tip])')).toHaveCount(0);
 });
 
 test('speaks English', async ({ page }) => {

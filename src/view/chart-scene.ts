@@ -1,8 +1,8 @@
 import type { Chart } from '../model/chart.ts';
 import type { Nuclide } from '../model/nuclide.ts';
 import { isPrimordial, lifeScale } from '../model/scale.ts';
-import { colourAt, inkOn, luminance, mix, type Band } from './colours.ts';
-import { FONT, isInside, polygon, type Camera, type Look, type Point, type Scene } from './scene.ts';
+import { colourAt, drawMark, inkOn, luminance, mix, type Band, rimOn } from './colours.ts';
+import { FAINT, FONT, isInside, polygon, type Camera, type Look, type Point, type Scene, SMALL } from './scene.ts';
 import { lifeOf } from '../model/format.ts';
 import type { Settings } from '../settings.ts';
 
@@ -24,6 +24,8 @@ export class ChartScene implements Scene {
   /** How high each tile stands now: nothing while it is faded. */
   #raised = new Map<Nuclide, number>();
   #polygons = new Map<Nuclide, Point[]>();
+  /** Between a tile and its neighbours: wide around what is outside the chosen area. */
+  #gaps = new Map<Nuclide, number>();
   #origin: Point = [0, 0];
   #cos = 1;
   #sin = 0;
@@ -59,7 +61,7 @@ export class ChartScene implements Scene {
     ];
   }
 
-  layout(width: number, height: number, camera: Camera, { settings, opacity }: Look): void {
+  layout(width: number, height: number, camera: Camera, { settings, opacity, isDim, isOutside, isMarked }: Look): void {
     this.#size = { width, height, zoom: camera.zoom };
     const { tilt } = camera;
     this.#tilt = tilt;
@@ -100,10 +102,13 @@ export class ChartScene implements Scene {
     }
     const gap = this.unit > 5 ? 0.05 : 0.02;
     this.#polygons.clear();
+    // One of few that stands alone among small ones can be larger without covering any.
+    const isAlone = ({ z, n }: Nuclide) => [-1, 0, 1].every((i) => [-1, 0, 1].every((j) => (!i && !j) || !this.#chart.at(z + i, n + j).some((x) => !isOutside(x))));
     for (const x of this.#order) {
-      const raised = opacity(x) < 0.2 ? 0 : this.#heights.get(x)! * tilt;
+      const raised = isDim(x) || opacity(x) <= FAINT ? 0 : this.#heights.get(x)! * tilt;
       this.#raised.set(x, raised);
-      const top = this.#top(x, gap, raised);
+      this.#gaps.set(x, isOutside(x) ? (1 - SMALL) / 2 : isMarked(x) && isAlone(x) ? -0.18 : gap);
+      const top = this.#top(x, this.#gaps.get(x)!, raised);
       const visible = top.some(([px, py]) => px > -50 && px < width + 50 && py > -300 && py < height + 300);
       if (visible) this.#polygons.set(x, top);
     }
@@ -121,7 +126,6 @@ export class ChartScene implements Scene {
   draw(g: CanvasRenderingContext2D, look: Look): void {
     const { colours, settings, texts } = look;
     const flat = this.#tilt < 0.01;
-    const gap = this.unit > 5 ? 0.05 : 0.02;
     if (flat) this.#drawAxes(g, look);
     for (const x of this.#order) {
       const top = this.#polygons.get(x);
@@ -130,8 +134,8 @@ export class ChartScene implements Scene {
       if (!opacity) continue;
       g.globalAlpha = opacity;
       const fill = look.fill(x);
-      if (!flat && opacity >= 0.2) {
-        const ground = this.#top(x, gap, 0);
+      if (!flat && opacity > FAINT && !look.isDim(x)) {
+        const ground = this.#top(x, this.#gaps.get(x)!, 0);
         // A black pillar needs lighter sides to have any shape.
         const side = luminance(fill) < 0.01 ? mix('#ffffff', fill, 0.3) : fill;
         const faces: [number, number, number, number][] = [
@@ -164,10 +168,22 @@ export class ChartScene implements Scene {
           k = next;
         }
       }
+      const rim = this.unit > 4 && !look.isDim(x) ? rimOn(fill, colours.background) : null;
+      if (rim) {
+        polygon(g, top);
+        g.strokeStyle = rim;
+        g.lineWidth = Math.max(0.6, Math.min(2, this.unit * 0.07));
+        g.stroke();
+      }
       if (flat && this.unit > 20) this.#write(g, x, bands ?? [[fill, 1]], settings);
     }
     g.globalAlpha = 1;
     if (flat && settings.magic && this.unit > 3) this.#drawMagic(g, look);
+    // Last, so that no neighbour covers the rims.
+    for (const x of this.#order) {
+      const top = this.#polygons.get(x);
+      if (top && look.isMarked(x)) drawMark(g, colours, top, this.unit);
+    }
     if (!flat) {
       g.fillStyle = colours.muted;
       g.font = `13px ${FONT}`;
@@ -248,6 +264,14 @@ export class ChartScene implements Scene {
     g.globalAlpha = 1;
   }
 
+  corners({ z, n }: Nuclide): Point[] {
+    return this.#polygons.get(this.#chart.at(z, n)[0]!) ?? [];
+  }
+
+  glow(nuclide: Nuclide): { at: Point; size: number } {
+    return { at: this.centre(nuclide), size: Math.max(60, this.unit * 3) };
+  }
+
   centre({ n, z, level }: Nuclide): Point {
     const ground = this.#chart.at(z, n)[0]!;
     // An isomer sits in the corner of its ground state's tile.
@@ -257,8 +281,10 @@ export class ChartScene implements Scene {
 
   hit(x: number, y: number): Nuclide | null {
     for (let i = this.#order.length - 1; i >= 0; i--) {
-      const points = this.#polygons.get(this.#order[i]!);
-      if (!points) continue;
+      const drawn = this.#polygons.get(this.#order[i]!);
+      if (!drawn) continue;
+      // The space around a small tile belongs to it too.
+      const points = this.#gaps.get(this.#order[i]!)! > 0.05 ? this.#top(this.#order[i]!, 0.02, this.#raised.get(this.#order[i]!)!) : drawn;
       if (isInside(points, x, y)) return this.#order[i]!;
       if (this.#tilt < 0.01 || points.every(([px]) => px < x) || points.every(([px]) => px > x)) continue;
       // A pillar's sides belong to it as well.

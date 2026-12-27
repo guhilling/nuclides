@@ -3,6 +3,12 @@ import type { Settings } from '../settings.ts';
 import type { Texts } from '../content/texts.ts';
 import type { Band, Colours } from './colours.ts';
 
+export const FAINT = 0.45;
+/** How much of its colour keeps what a filter leaves out. */
+export const BEHIND = 0.65;
+/** The size of what is outside the chosen area. */
+export const SMALL = 0.58;
+
 export type Point = [x: number, y: number];
 
 /** How each nuclide looks at the moment; the same for all scenes. */
@@ -15,7 +21,13 @@ export interface Look {
   bands(nuclide: Nuclide): Band[] | null;
   /** Black or white, to write on the tile's colour. */
   ink(nuclide: Nuclide): string;
-  /** From 0 (not there) to 1. */
+  /** Not what is asked for at the moment: drawn flat, in a weaker colour, or in grey before its discovery. */
+  isDim(nuclide: Nuclide): boolean;
+  /** Not in the chosen area: drawn small and in grey, so that the area has more room. */
+  isOutside(nuclide: Nuclide): boolean;
+  /** One of the few in the chosen area: gets a rim. */
+  isMarked(nuclide: Nuclide): boolean;
+  /** From 0 (not there) to 1; `FAINT` is not discovered yet. */
   opacity(nuclide: Nuclide): number;
   names: string[];
 }
@@ -39,6 +51,10 @@ export interface Scene {
   layout(width: number, height: number, camera: Camera, look: Look): void;
   draw(g: CanvasRenderingContext2D, look: Look): void;
   centre(nuclide: Nuclide): Point;
+  /** Around its tile. */
+  corners(nuclide: Nuclide): Point[];
+  /** The middle and the size of what a glow around it should show behind. */
+  glow(nuclide: Nuclide): { at: Point; size: number };
   /** The size of a tile in pixels. */
   readonly unit: number;
   /** How far lines between nuclides curve, as a part of their length. */

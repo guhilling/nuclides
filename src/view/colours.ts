@@ -44,6 +44,10 @@ export interface Colours {
   halo: string;
   stable: string;
   unknown: string;
+  /** Around the nuclide that was chosen; nothing else has it. */
+  chosen: string;
+  /** For what is not discovered yet. */
+  dim: string;
   family: Record<Family, string>;
   ramp: string[];
 }
@@ -70,7 +74,9 @@ export function readColours({ tiles, cards }: Settings, stage: boolean): Colours
     accent: stage ? step('light-blue') : role('accent'),
     halo: step(dark ? 'black' : 'white'),
     stable: step(dark ? 'white' : 'black'),
-    unknown: step(dark ? 'grey-strong' : 'grey-light'),
+    unknown: step(dark ? 'grey-soft' : 'grey'),
+    chosen: step(dark ? 'orange-soft' : 'logo-dot-dark'),
+    dim: step(dark ? 'charcoal' : 'grey-light'),
     family,
     ramp: RAMP.map(step),
   };
@@ -92,6 +98,28 @@ export function luminance(hex: string): number {
 
 /** Black or white, whichever is easier to read on this colour. */
 export const inkOn = (hex: string): string => (luminance(hex) > 0.179 ? '#000000' : '#ffffff');
+
+/** The grey that is as bright as a colour. */
+export const greyOf = (hex: string): string => mix('#ffffff', '#000000', luminance(hex) ** (1 / 2.2));
+
+export function contrast(first: string, second: string): number {
+  const [a, b] = [luminance(first), luminance(second)];
+  return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+}
+
+const rims = new Map<string, string | null>();
+/** The edge a tile needs to stand out from what is behind it; `null` where its own colour does (WCAG 1.4.11: 3 to 1). */
+export function rimOn(fill: string, behind: string): string | null {
+  const key = fill + behind;
+  let rim = rims.get(key);
+  if (rim === undefined) {
+    const towards = luminance(behind) > 0.179 ? '#000000' : '#ffffff';
+    let amount = 1;
+    while (contrast(mix(fill, towards, amount), behind) < 3) amount -= 0.05;
+    rims.set(key, (rim = amount === 1 ? null : mix(fill, towards, amount)));
+  }
+  return rim;
+}
 
 const mixed = new Map<string, string>();
 /** `amount` of the first colour, the rest of the second. */
@@ -157,4 +185,23 @@ function bandsOf(nuclide: Nuclide, chart: Chart, colours: Colours): Band[] | nul
   if (large.length < 2) return null;
   const sum = large.reduce((total, [, share]) => total + share, 0);
   return large.map(([family, share]) => [colours.family[family], share / sum]);
+}
+
+/** A rim around a tile: bright, and dark around it, to show on any neighbour. Inside, the tile keeps its colour. */
+export function drawMark(g: CanvasRenderingContext2D, colours: Colours, corners: readonly (readonly [number, number])[], size: number, rim = colours.text): void {
+  const width = Math.max(1.3, Math.min(3, size * 0.16));
+  const tile = new Path2D();
+  for (const [x, y] of corners) tile.lineTo(x, y);
+  tile.closePath();
+  const outside = new Path2D(tile);
+  outside.rect(-1e5, -1e5, 2e5, 2e5);
+  g.save();
+  g.clip(outside, 'evenodd');
+  g.lineJoin = 'round';
+  for (const [colour, reach] of [[colours.background, 2], [rim, 1]] as const) {
+    g.strokeStyle = colour;
+    g.lineWidth = 2 * width * reach;
+    g.stroke(tile);
+  }
+  g.restore();
 }

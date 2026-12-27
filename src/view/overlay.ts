@@ -2,9 +2,9 @@ import type { Flow, FlowEdge, Origin } from '../model/chart.ts';
 import { daughterOf, familyOf } from '../model/decay.ts';
 import { lifeOf } from '../model/format.ts';
 import type { Nuclide } from '../model/nuclide.ts';
-import { dwell, TRAVEL } from '../model/playback.ts';
+import { TRAVEL } from '../model/playback.ts';
 import { lifeScale } from '../model/scale.ts';
-import { mix } from './colours.ts';
+import { drawMark, mix } from './colours.ts';
 import type { Player } from './player.ts';
 import { FONT, type Look, type Point, type Scene } from './scene.ts';
 
@@ -51,8 +51,28 @@ export interface Focus {
   origins: Origin[];
 }
 
+/** A glow behind the tiles, so that it covers none of the neighbours: it shines through the gaps and over the background. */
+export function drawGlow(g: CanvasRenderingContext2D, scene: Scene, nuclide: Nuclide, { colours }: Look): void {
+  const { at: [x, y], size } = scene.glow(nuclide);
+  const light = g.createRadialGradient(x, y, 0, x, y, size);
+  // An S-curve, level at both ends: neither the bright middle nor the rim of the glow shows an edge.
+  for (let i = 0; i <= 16; i++) {
+    const t = i / 16;
+    const strength = 1 - t ** 3 * (t * (6 * t - 15) + 10);
+    light.addColorStop(t, colours.chosen + Math.round(strength * 230).toString(16).padStart(2, '0'));
+  }
+  g.fillStyle = light;
+  g.fillRect(x - size, y - size, 2 * size, 2 * size);
+}
+
+/** Says at once what the pointer is on; everything else waits until it rests. */
+export function drawHint(g: CanvasRenderingContext2D, scene: Scene, nuclide: Nuclide, look: Look): void {
+  drawMark(g, look.colours, scene.corners(nuclide), scene.unit);
+  drawLabels(g, scene, [{ nuclide, text: nuclide.id, strong: true }], look);
+}
+
 /** Draws the glowing decay chain over a scene, at rest or while it plays. */
-export function drawOverlay(g: CanvasRenderingContext2D, scene: Scene, focus: Focus | null, look: Look, player: Player | null): void {
+export function drawOverlay(g: CanvasRenderingContext2D, scene: Scene, focus: Focus | null, look: Look, player: Player | null, selected: Nuclide): void {
   if (!focus) return;
   const { colours, settings } = look;
   const { nuclide, flow, origins } = focus;
@@ -123,7 +143,8 @@ export function drawOverlay(g: CanvasRenderingContext2D, scene: Scene, focus: Fo
     }
   }
 
-  for (const x of flow.nuclides) {
+  // The first one last: an isomer lies almost on its ground state.
+  for (const x of [...flow.nuclides].reverse()) {
     const arrival = player?.schedule.arrivals.get(x) ?? 0;
     if (flowing && time < arrival) continue;
     const share = flow.reached.get(x)!;
@@ -132,12 +153,12 @@ export function drawOverlay(g: CanvasRenderingContext2D, scene: Scene, focus: Fo
     const [cx, cy] = scene.centre(x);
     g.beginPath();
     g.arc(cx, cy, size, 0, 7);
-    g.fillStyle = first ? colours.accent : colours.halo;
+    g.fillStyle = x === selected ? colours.chosen : first ? colours.accent : colours.halo;
     g.fill();
     g.strokeStyle = first ? colours.halo : colours.accent;
     g.lineWidth = share > 0.3 ? 2 : 1;
     g.stroke();
-    const waiting = flow.edges.some(({ from }) => from === x) ? 1 - (time - arrival) / dwell(x) : 0;
+    const waiting = player && flow.edges.some(({ from }) => from === x) ? 1 - (time - arrival) / player.schedule.dwell(x) : 0;
     if (player && flowing && waiting > 0 && waiting <= 1) {
       // The ring runs out while the nuclide waits, the slower the longer it lives.
       g.beginPath();
