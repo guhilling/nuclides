@@ -61,8 +61,8 @@ settings with their values; each can also be set by the address, such as `?view=
 - **Periodic table:** each tile, backed in blue or grey and with a rim (`CARDS` in `src/view/colours.ts`), holds
   the element's isotopes, the lightest first. Decays to the right run above, those to the left below. The neutron is no element: it
   stands beside hydrogen, into which it decays, only while it is chosen.
-- **Legal notice:** the footer links to hilling.it's, which names the same operator. The privacy policy is
-  `datenschutz.html`, derived from hilling.it's, in German only like that one. It says that nothing is recorded: change it
+- **Legal notice:** `impressum.html`, derived from hilling.it's, which names the same operator, but with a section of its
+  own on copyright and licences; keep that in step with `NOTICE`. The privacy policy is `datenschutz.html`, also derived from hilling.it's, in German only like that one. It says that nothing is recorded: change it
   before anything is.
 
 ## Code
