@@ -177,7 +177,7 @@ export class TableScene implements Scene {
 
   glow({ z }: Nuclide): { at: Point; size: number } {
     const [x, y, w, h] = this.#tiles.get(z)!;
-    return { at: [x + w / 2, y + h / 2], size: w * 1.5 };
+    return { at: [x + w / 2, y + h / 2], size: w * 1.9 };
   }
 
   centre({ n, z, level }: Nuclide): Point {

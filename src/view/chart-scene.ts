@@ -265,7 +265,7 @@ export class ChartScene implements Scene {
   }
 
   glow(nuclide: Nuclide): { at: Point; size: number } {
-    return { at: this.centre(nuclide), size: Math.max(45, this.unit * 2.5) };
+    return { at: this.centre(nuclide), size: Math.max(60, this.unit * 3) };
   }
 
   centre({ n, z, level }: Nuclide): Point {

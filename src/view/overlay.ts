@@ -55,7 +55,12 @@ export interface Focus {
 export function drawGlow(g: CanvasRenderingContext2D, scene: Scene, nuclide: Nuclide, { colours }: Look): void {
   const { at: [x, y], size } = scene.glow(nuclide);
   const light = g.createRadialGradient(x, y, 0, x, y, size);
-  for (const [stop, strength] of [[0, 'ff'], [0.45, 'cc'], [1, '00']] as const) light.addColorStop(stop, colours.chosen + strength);
+  // An S-curve, level at both ends: neither the bright middle nor the rim of the glow shows an edge.
+  for (let i = 0; i <= 16; i++) {
+    const t = i / 16;
+    const strength = 1 - t ** 3 * (t * (6 * t - 15) + 10);
+    light.addColorStop(t, colours.chosen + Math.round(strength * 230).toString(16).padStart(2, '0'));
+  }
   g.fillStyle = light;
   g.fillRect(x - size, y - size, 2 * size, 2 * size);
 }

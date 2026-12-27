@@ -214,12 +214,12 @@ function tick(now: number): void {
     if (settings.view === 'table' && !tableScene.hasNeutron) focus = { ...focus, origins: focus.origins.filter(({ from }) => from.z > 0) };
     if (settings.view === 'table' && timeline.year === LAST_YEAR) {
       for (const z of new Set([focus.nuclide, ...focus.flow.nuclides].map((x) => x.z))) tableScene.outline(g, z, look.colours.accent, 3.5);
-      if (selected.z || tableScene.hasNeutron) tableScene.outline(g, selected.z, look.colours.chosen, 4);
+      tableScene.outline(g, selected.z, look.colours.chosen, 4);
     }
     if (isPresent()) drawMark(g, look.colours, scene().corners(selected), scene().unit, look.colours.chosen);
     // While the past is shown, the last choice would only be in the way.
     if (settled || isPresent()) drawOverlay(g, scene(), focus, look, player, selected);
-    if (hovered && hovered !== focus.nuclide) drawHint(g, scene(), hovered, look);
+    if (hovered && hovered !== settled && (hovered !== selected || !isPresent())) drawHint(g, scene(), hovered, look);
   }
   dirty = { base: false, over: Boolean(player?.running) };
 }

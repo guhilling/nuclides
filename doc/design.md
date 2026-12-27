@@ -41,7 +41,7 @@ settings with their values; each can also be set by the address, such as `?view=
   browser, so `/` leads back to it.
 - **Pointer and choice:** what the pointer is on gets its name at once; the panel, the chain and the article follow after
   a second's rest. The chosen nuclide, and its element in the periodic table, has an orange rim and a glow behind the
-  tiles. Nothing else is orange but proton emission.
+  tiles. Some tiles are orange too; the dark edge around the rim sets it off from them.
 - **Contrast:** text has at least 4.5 to 1 and the colours of the nuclides 3 to 1 against what is behind them
   (WCAG 2.2); where a colour alone does not reach that, the tile gets a rim (`rimOn` in `src/view/colours.ts`), once it is large
   enough to show one. Predicted nuclides are weaker on purpose. What
