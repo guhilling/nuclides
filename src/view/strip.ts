@@ -44,14 +44,18 @@ export function drawChain(chart: Chart, flow: Flow, look: Look, texts: Texts, la
     const [column, row] = places.get(x)!;
     return [across * (column + 0.5), 28 + (row - top) * down];
   };
-  const [w, h] = [across * columns, (bottom - top + 1) * down + 4];
+  // A decay without a daughter's tile is only named, and needs room for it after the last one.
+  const ends = flow.edges.some(({ from, to }) => !to && places.get(from)![0] === columns - 1);
+  const [w, h] = [across * columns + (ends ? 70 : 0), (bottom - top + 1) * down + 4];
   const lines = [];
   const signs = [];
   for (const edge of [...flow.edges].sort((a, b) => a.probability - b.probability)) {
     const [x1, y1] = at(edge.from);
     const { width: thick, colour } = lineStyle(edge, look, 12);
     if (!edge.to) {
-      signs.push(s('text', { x: x1 + TILE / 2 + 3, y: y1 - 14, class: 'sign' }, `${signOf(edge.mode)} → ${daughterOf(edge.from, edge.mode) ?? texts.fissionTo}`));
+      // Above the main line, unless another way leads up there.
+      const isTaken = flow.edges.some(({ from, to }) => from === edge.from && to && places.get(to)![1] < places.get(from)![1]);
+      signs.push(s('text', { x: x1 + TILE / 2 + 3, y: y1 + (isTaken ? 20 : -14), class: 'sign' }, `${signOf(edge.mode)} → ${daughterOf(edge.from, edge.mode) ?? texts.fissionTo}`));
       continue;
     }
     const [x2, y2] = at(edge.to);
