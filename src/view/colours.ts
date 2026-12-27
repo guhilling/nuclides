@@ -99,6 +99,9 @@ export function luminance(hex: string): number {
 /** Black or white, whichever is easier to read on this colour. */
 export const inkOn = (hex: string): string => (luminance(hex) > 0.179 ? '#000000' : '#ffffff');
 
+/** The grey that is as bright as a colour. */
+export const greyOf = (hex: string): string => mix('#ffffff', '#000000', luminance(hex) ** (1 / 2.2));
+
 export function contrast(first: string, second: string): number {
   const [a, b] = [luminance(first), luminance(second)];
   return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);

@@ -18,7 +18,7 @@ import { find as findNuclide } from './model/search.ts';
 import { nextScheme, isNerd, load, OPTIONS, readSettings, save, saveMode, type Settings } from './settings.ts';
 import { drawAmounts } from './view/amounts-chart.ts';
 import { ChartScene } from './view/chart-scene.ts';
-import { drawMark, colourOf, inkOn, mix, partsOf, readColours, type Band, type Colours } from './view/colours.ts';
+import { drawMark, greyOf, colourOf, inkOn, mix, partsOf, readColours, type Band, type Colours } from './view/colours.ts';
 import { describe } from './view/details.ts';
 import { find, h, rebuild } from './view/dom.ts';
 import { Guide } from './view/guide.ts';
@@ -29,7 +29,7 @@ import { Clicker, Player } from './view/player.ts';
 import { explainOnHover } from './view/tips.ts';
 import { picker } from './view/picker.ts';
 import { articleOf, preview } from './view/preview.ts';
-import { FAINT, START, type Camera, type Look, type Scene } from './view/scene.ts';
+import { BEHIND, FAINT, START, type Camera, type Look, type Scene } from './view/scene.ts';
 import { drawChain } from './view/strip.ts';
 import { TableScene } from './view/table-scene.ts';
 import { Timeline } from './view/timeline.ts';
@@ -118,24 +118,31 @@ function prepare(): void {
   const fills = new Map<Nuclide, string>();
   const bands = new Map<Nuclide, Band[] | null>();
   const isAhead = (nuclide: Nuclide) => nuclide.year !== null && !history.isKnown(nuclide, timeline.year);
+  const isOutside = (nuclide: Nuclide) => members !== null && !members.has(nuclide);
   const isDim = (nuclide: Nuclide) =>
     isAhead(nuclide) ||
-    (members !== null && !members.has(nuclide)) ||
+    isOutside(nuclide) ||
     (family !== null && !familiesOf(nuclide).has(family)) ||
     (basin !== null && !basin.has(nuclide));
-  // Rims make the few of a small area stand out even from strong colours; around whole regions they would be a grid.
+  // Around whole regions, rims would be a grid.
   const hasRims = () => members !== null && members.size <= 40;
-  const behind = () => (hasRims() ? 0.85 : 0.65);
+  const greys = new Map<string, string>();
+  const grey = (colour: string) => {
+    let result = greys.get(colour);
+    if (!result) greys.set(colour, (result = mix(greyOf(colour), colours.background, 0.5)));
+    return result;
+  };
   const fill = (nuclide: Nuclide) => {
     if (isAhead(nuclide)) return colours.dim;
     let result = fills.get(nuclide);
     if (!result) fills.set(nuclide, (result = colourOf(nuclide, chart, settings.colour, colours)));
+    if (isOutside(nuclide)) return grey(result);
     // The stable ones have the strongest contrast of all, and would outshine what is chosen.
-    return isDim(nuclide) ? mix(result, colours.background, behind() - (nuclide.stable ? 0.2 : 0)) : result;
+    return isDim(nuclide) ? mix(result, colours.background, nuclide.stable ? BEHIND - 0.2 : BEHIND) : result;
   };
   look = {
     colours,
-    behind,
+    isOutside,
     settings,
     texts: texts(),
     names: names[settings.lang],

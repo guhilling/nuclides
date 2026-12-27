@@ -436,6 +436,22 @@ test('changes between light and dark, in both modes alike', async ({ page }) => 
   await expect(page.locator('html')).toHaveAttribute('data-scheme', 'light');
 });
 
+test('gives a chosen area more room in the periodic table', async ({ page }) => {
+  await page.goto('/?intro=false&scheme=dark');
+  // How much of the map is in the blue of the cards and of the tiles, and not grey.
+  const share = () => page.locator('#base').evaluate((canvas: HTMLCanvasElement) => {
+    const { data } = canvas.getContext('2d')!.getImageData(0, 0, canvas.width, canvas.height);
+    let coloured = 0;
+    for (let i = 0; i < data.length; i += 4) if (Math.max(data[i]!, data[i + 1]!, data[i + 2]!) - Math.min(data[i]!, data[i + 1]!, data[i + 2]!) > 40) coloured++;
+    return coloured / (data.length / 4);
+  });
+  const all = await share();
+  await pick(page, '#areas', 'medicine');
+  await expect.poll(share).toBeLessThan(all / 2);
+  await pick(page, '#areas', '');
+  await expect.poll(share).toBeCloseTo(all, 1);
+});
+
 test('explains the buttons at the top after a rest', async ({ page }) => {
   await page.goto('/?intro=false');
   const tip = page.locator('.tip');

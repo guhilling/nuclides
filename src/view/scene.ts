@@ -4,6 +4,10 @@ import type { Texts } from '../content/texts.ts';
 import type { Band, Colours } from './colours.ts';
 
 export const FAINT = 0.45;
+/** How much of its colour keeps what a filter leaves out. */
+export const BEHIND = 0.65;
+/** The size of what is outside the chosen area. */
+export const SMALL = 0.58;
 
 export type Point = [x: number, y: number];
 
@@ -19,8 +23,8 @@ export interface Look {
   ink(nuclide: Nuclide): string;
   /** Not what is asked for at the moment: drawn flat, in a weaker colour, or in grey before its discovery. */
   isDim(nuclide: Nuclide): boolean;
-  /** How much of its colour that keeps, from 0 to 1. */
-  behind(): number;
+  /** Not in the chosen area: drawn small and in grey, so that the area has more room. */
+  isOutside(nuclide: Nuclide): boolean;
   /** One of the few in the chosen area: gets a rim. */
   isMarked(nuclide: Nuclide): boolean;
   /** From 0 (not there) to 1; `FAINT` is not discovered yet. */
