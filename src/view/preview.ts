@@ -1,0 +1,50 @@
+import file from '../data/previews.json';
+import { ELEMENTS } from '../content/elements.ts';
+import { ARTICLES, type Previews } from '../content/previews.ts';
+import type { Texts } from '../content/texts.ts';
+import type { Lang } from '../model/format.ts';
+import { h } from './dom.ts';
+
+const previews: Previews = file;
+const urls = import.meta.glob<string>('../previews/*.jpg', { eager: true, query: '?url', import: 'default' });
+const urlOf = (name: string) => urls[`../previews/${name}.jpg`]!;
+
+/** The title of an element's English article. */
+export const articleOf = (z: number): string => ARTICLES[ELEMENTS[z]!.name.en] ?? ELEMENTS[z]!.name.en;
+
+const away = (href: string, text: string) => h('a', { href, target: '_blank', rel: 'noreferrer' }, text);
+
+/**
+ * The picture and the first sentences of an article in Wikipedia, both from this site: the visitor's browser asks
+ * Wikipedia for nothing. `onread` makes the text wait until it is asked for, and is called then.
+ */
+export function preview(name: string, texts: Texts, lang: Lang, onread?: () => void): HTMLElement {
+  const { picture, ...articles } = previews[name]!;
+  const article = articles[lang] ?? articles.en;
+  const title = `Wikipedia: ${article.title}`;
+  const body = [
+    h('p', { lang: articles[lang] ? null : 'en' }, article.text),
+    h('small', {}, away(article.url, texts.readOn), ' · ', texts.excerpt, ' ', away('https://creativecommons.org/licenses/by-sa/4.0/', 'CC BY-SA 4.0')),
+  ];
+  return h(
+    'div',
+    { class: 'preview' },
+    picture &&
+      h(
+        'figure',
+        {},
+        h('img', {
+          src: urlOf(picture.file),
+          srcset: `${urlOf(picture.file)} 1x, ${urlOf(`${picture.file}@2x`)} 2x`,
+          width: picture.width,
+          height: picture.height,
+          alt: picture.shows?.[lang] ?? texts.pictureOf(article.title),
+          loading: 'lazy',
+        }),
+        h('figcaption', {}, picture.shows && h('span', {}, picture.shows[lang]), away(picture.source, texts.picture), `: ${picture.author || texts.unknown}, `, picture.licenceUrl ? away(picture.licenceUrl, picture.licence) : picture.licence),
+      ),
+    onread
+      ? h('details', { ontoggle: (event: Event) => (event.target as HTMLDetailsElement).open && onread() }, h('summary', {}, title), body)
+      : h('div', {}, h('strong', {}, title), body),
+  );
+}

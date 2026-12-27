@@ -1,7 +1,11 @@
+import { existsSync } from 'node:fs';
 import { expect, it } from 'vitest';
 import { SYMBOLS } from '../model/elements.ts';
 import { ELEMENTS, discoverers } from './elements.ts';
 import events from './events.json';
+import previews from '../data/previews.json';
+import { isUsable } from '../../tools/previews.ts';
+import { ARTICLES, type Previews } from './previews.ts';
 import { TOURS } from './tours.ts';
 import file from '../data/nuclides.json';
 import { Chart } from '../model/chart.ts';
@@ -22,6 +26,18 @@ it('has events in both languages, in order, each with a source', () => {
     expect(['science', 'nobel', 'world']).toContain(kind);
     expect(de.title && de.text && en.title && en.text).toBeTruthy();
     expect(source).toMatch(/^https:\/\//);
+  }
+});
+
+it('has a preview with author and licence for every element and event', () => {
+  const names = [...ELEMENTS.map(({ name }) => ARTICLES[name.en] ?? name.en), ...events.map(({ article }) => article)];
+  expect(new Set(names)).toEqual(new Set(Object.keys(previews)));
+  for (const [name, { de, en, picture }] of Object.entries(previews as Previews)) {
+    for (const article of [de, en]) if (article) expect(article.text && article.url.startsWith('https://'), name).toBeTruthy();
+    if (!picture) continue;
+    expect(isUsable(picture.licence) && picture.source, name).toBeTruthy();
+    expect(/^(public domain|cc0)$/i.test(picture.licence) || (picture.author && picture.licenceUrl), name).toBeTruthy();
+    for (const size of ['', '@2x']) expect(existsSync(`src/previews/${picture.file}${size}.jpg`), name).toBe(true);
   }
 });
 

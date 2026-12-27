@@ -10,7 +10,8 @@
    "title": "Boyle doubts the old elements",
    "text": "Robert Boyle publishes \"The Sceptical Chymist\". He asks chemists to test their claims with experiments."
   },
-  "source": "https://en.wikipedia.org/wiki/Timeline_of_chemistry"
+  "source": "https://en.wikipedia.org/wiki/Timeline_of_chemistry",
+  "article": "Robert Boyle"
  },
  {
   "year": 1669,
@@ -23,7 +24,8 @@
    "title": "Brand discovers phosphorus",
    "text": "The merchant Hennig Brand boils down urine and obtains a new element: phosphorus."
   },
-  "source": "https://en.wikipedia.org/wiki/Timeline_of_chemical_element_discoveries"
+  "source": "https://en.wikipedia.org/wiki/Timeline_of_chemical_element_discoveries",
+  "article": "Hennig Brand"
  },
  {
   "year": 1712,
@@ -36,7 +38,8 @@
    "title": "The first useful steam engine",
    "text": "Thomas Newcomen builds a steam engine near Dudley that pumps water out of coal mines."
   },
-  "source": "https://en.wikipedia.org/wiki/Newcomen_atmospheric_engine"
+  "source": "https://en.wikipedia.org/wiki/Newcomen_atmospheric_engine",
+  "article": "Newcomen atmospheric engine"
  },
  {
   "year": 1766,
@@ -49,7 +52,8 @@
    "title": "Cavendish describes hydrogen",
    "text": "Henry Cavendish identifies a flammable gas that forms when metals dissolve in acid: hydrogen."
   },
-  "source": "https://en.wikipedia.org/wiki/Timeline_of_chemical_element_discoveries"
+  "source": "https://en.wikipedia.org/wiki/Timeline_of_chemical_element_discoveries",
+  "article": "Henry Cavendish"
  },
  {
   "year": 1769,
@@ -62,7 +66,8 @@
    "title": "Watt's better steam engine",
    "text": "James Watt patents the separate condenser. His engines use much less coal."
   },
-  "source": "https://en.wikipedia.org/wiki/James_Watt"
+  "source": "https://en.wikipedia.org/wiki/James_Watt",
+  "article": "Watt steam engine"
  },
  {
   "year": 1774,
@@ -75,7 +80,8 @@
    "title": "Priestley makes oxygen",
    "text": "Joseph Priestley prepares a gas in which candles burn more brightly. It is oxygen."
   },
-  "source": "https://en.wikipedia.org/wiki/Timeline_of_chemical_element_discoveries"
+  "source": "https://en.wikipedia.org/wiki/Timeline_of_chemical_element_discoveries",
+  "article": "Joseph Priestley"
  },
  {
   "year": 1789,
@@ -88,7 +94,8 @@
    "title": "Lavoisier's chemistry textbook",
    "text": "Antoine Lavoisier shows that nothing is lost in reactions: the total mass stays the same."
   },
-  "source": "https://en.wikipedia.org/wiki/Timeline_of_chemistry"
+  "source": "https://en.wikipedia.org/wiki/Timeline_of_chemistry",
+  "article": "Antoine Lavoisier"
  },
  {
   "year": 1789,
@@ -101,7 +108,8 @@
    "title": "Klaproth discovers uranium",
    "text": "Martin Klaproth finds a new element in an ore and names it uranium. It later proves to be radioactive."
   },
-  "source": "https://en.wikipedia.org/wiki/Timeline_of_chemical_element_discoveries"
+  "source": "https://en.wikipedia.org/wiki/Timeline_of_chemical_element_discoveries",
+  "article": "Martin Heinrich Klaproth"
  },
  {
   "year": 1794,
@@ -114,7 +122,8 @@
    "title": "Lavoisier is executed",
    "text": "During the French Revolution the great chemist is executed by guillotine in Paris."
   },
-  "source": "https://en.wikipedia.org/wiki/Antoine_Lavoisier"
+  "source": "https://en.wikipedia.org/wiki/Antoine_Lavoisier",
+  "article": "Antoine Lavoisier"
  },
  {
   "year": 1800,
@@ -127,7 +136,8 @@
    "title": "Volta's battery",
    "text": "Alessandro Volta describes his pile of copper and zinc discs. It gives a steady electric current for the first time."
   },
-  "source": "https://en.wikipedia.org/wiki/Voltaic_pile"
+  "source": "https://en.wikipedia.org/wiki/Voltaic_pile",
+  "article": "Voltaic pile"
  },
  {
   "year": 1808,
@@ -140,7 +150,8 @@
    "title": "Dalton's atomic theory",
    "text": "John Dalton teaches that each element is made of atoms with their own mass, and compounds combine atoms in fixed numbers."
   },
-  "source": "https://en.wikipedia.org/wiki/Timeline_of_chemistry"
+  "source": "https://en.wikipedia.org/wiki/Timeline_of_chemistry",
+  "article": "John Dalton"
  },
  {
   "year": 1811,
@@ -153,7 +164,8 @@
    "title": "Avogadro's law for gases",
    "text": "Amedeo Avogadro proposes that equal volumes of gas at the same temperature and pressure hold the same number of particles."
   },
-  "source": "https://en.wikipedia.org/wiki/Timeline_of_chemistry"
+  "source": "https://en.wikipedia.org/wiki/Timeline_of_chemistry",
+  "article": "Amedeo Avogadro"
  },
  {
   "year": 1825,
@@ -166,7 +178,8 @@
    "title": "The first public steam railway",
    "text": "The Stockton and Darlington Railway opens in England. Steam locomotives haul coal and goods."
   },
-  "source": "https://en.wikipedia.org/wiki/Stockton_and_Darlington_Railway"
+  "source": "https://en.wikipedia.org/wiki/Stockton_and_Darlington_Railway",
+  "article": "Stockton and Darlington Railway"
  },
  {
   "year": 1828,
@@ -179,7 +192,8 @@
    "title": "Wöhler makes urea",
    "text": "Friedrich Wöhler makes urea from non-living chemicals. Many people had thought a \"life force\" was needed for that."
   },
-  "source": "https://en.wikipedia.org/wiki/Timeline_of_chemistry"
+  "source": "https://en.wikipedia.org/wiki/Timeline_of_chemistry",
+  "article": "Friedrich Wöhler"
  },
  {
   "year": 1844,
@@ -192,7 +206,8 @@
    "title": "The first message by telegraph",
    "text": "Samuel Morse sends a message from Washington to Baltimore. News can now travel in seconds."
   },
-  "source": "https://en.wikipedia.org/wiki/Electrical_telegraph"
+  "source": "https://en.wikipedia.org/wiki/Electrical_telegraph",
+  "article": "Electrical telegraph"
  },
  {
   "year": 1860,
@@ -205,7 +220,8 @@
    "title": "Bunsen and Kirchhoff find caesium",
    "text": "Using the spectroscope, they spot a new element by a blue line in its light: caesium."
   },
-  "source": "https://sciencehistory.org/education/scientific-biographies/robert-bunsen-and-gustav-kirchhoff/"
+  "source": "https://sciencehistory.org/education/scientific-biographies/robert-bunsen-and-gustav-kirchhoff/",
+  "article": "Robert Bunsen"
  },
  {
   "year": 1868,
@@ -218,7 +234,8 @@
    "title": "Helium first found on the Sun",
    "text": "Astronomers see a line in sunlight that no known element explains. Lockyer concludes it is a new element, helium."
   },
-  "source": "https://en.wikipedia.org/wiki/Timeline_of_chemical_element_discoveries"
+  "source": "https://en.wikipedia.org/wiki/Timeline_of_chemical_element_discoveries",
+  "article": "Norman Lockyer"
  },
  {
   "year": 1869,
@@ -231,7 +248,8 @@
    "title": "Mendeleev's periodic table",
    "text": "Dmitri Mendeleev arranges the 66 elements then known in a table by their mass and properties."
   },
-  "source": "https://en.wikipedia.org/wiki/Timeline_of_chemistry"
+  "source": "https://en.wikipedia.org/wiki/Timeline_of_chemistry",
+  "article": "Dmitri Mendeleev"
  },
  {
   "year": 1879,
@@ -244,7 +262,8 @@
    "title": "Edison's light bulb",
    "text": "Thomas Edison successfully tests a light bulb with a carbon filament. Electric light soon becomes everyday."
   },
-  "source": "https://en.wikipedia.org/wiki/Incandescent_light_bulb"
+  "source": "https://en.wikipedia.org/wiki/Incandescent_light_bulb",
+  "article": "Incandescent light bulb"
  },
  {
   "year": 1886,
@@ -257,7 +276,8 @@
    "title": "Moissan isolates fluorine",
    "text": "Henri Moissan prepares the extremely reactive gas fluorine in its pure form for the first time."
   },
-  "source": "https://en.wikipedia.org/wiki/Timeline_of_chemical_element_discoveries"
+  "source": "https://en.wikipedia.org/wiki/Timeline_of_chemical_element_discoveries",
+  "article": "Henri Moissan"
  },
  {
   "year": 1894,
@@ -270,7 +290,8 @@
    "title": "Argon, the lazy gas",
    "text": "Lord Rayleigh and William Ramsay find the gas argon in air. It hardly reacts with anything."
   },
-  "source": "https://en.wikipedia.org/wiki/Timeline_of_chemical_element_discoveries"
+  "source": "https://en.wikipedia.org/wiki/Timeline_of_chemical_element_discoveries",
+  "article": "William Ramsay"
  },
  {
   "year": 1895,
@@ -283,7 +304,8 @@
    "title": "Röntgen discovers X-rays",
    "text": "Wilhelm Röntgen finds a new kind of ray that passes through skin. His picture of a hand shows the bones."
   },
-  "source": "https://en.wikipedia.org/wiki/X-ray"
+  "source": "https://en.wikipedia.org/wiki/X-ray",
+  "article": "X-ray"
  },
  {
   "year": 1896,
@@ -296,7 +318,8 @@
    "title": "Becquerel discovers radioactivity",
    "text": "Henri Becquerel finds that uranium salts give off rays even in the dark and fog photographic plates."
   },
-  "source": "https://en.wikipedia.org/wiki/Henri_Becquerel"
+  "source": "https://en.wikipedia.org/wiki/Henri_Becquerel",
+  "article": "Henri Becquerel"
  },
  {
   "year": 1897,
@@ -309,7 +332,8 @@
    "title": "J. J. Thomson discovers the electron",
    "text": "Thomson shows that cathode rays are made of tiny particles, much lighter than an atom."
   },
-  "source": "https://en.wikipedia.org/wiki/Timeline_of_particle_discoveries"
+  "source": "https://en.wikipedia.org/wiki/Timeline_of_particle_discoveries",
+  "article": "J. J. Thomson"
  },
  {
   "year": 1898,
@@ -322,7 +346,8 @@
    "title": "The Curies discover polonium and radium",
    "text": "Marie and Pierre Curie find two new, strongly radiating elements in uranium ore."
   },
-  "source": "https://en.wikipedia.org/wiki/Timeline_of_chemical_element_discoveries"
+  "source": "https://en.wikipedia.org/wiki/Timeline_of_chemical_element_discoveries",
+  "article": "Marie Curie"
  },
  {
   "year": 1899,
@@ -335,7 +360,8 @@
    "title": "Alpha and beta rays",
    "text": "Ernest Rutherford tells two kinds of radioactive rays apart and calls them alpha and beta."
   },
-  "source": "https://en.wikipedia.org/wiki/Ernest_Rutherford"
+  "source": "https://en.wikipedia.org/wiki/Ernest_Rutherford",
+  "article": "Ernest Rutherford"
  },
  {
   "year": 1901,
@@ -348,7 +374,8 @@
    "title": "Nobel Prize in Physics: Röntgen",
    "text": "Wilhelm Röntgen receives the first physics Nobel Prize for discovering the rays later named after him."
   },
-  "source": "https://en.wikipedia.org/wiki/List_of_Nobel_laureates_in_Physics"
+  "source": "https://en.wikipedia.org/wiki/List_of_Nobel_laureates_in_Physics",
+  "article": "Wilhelm Röntgen"
  },
  {
   "year": 1903,
@@ -361,7 +388,8 @@
    "title": "The first powered flight",
    "text": "The Wright brothers fly a powered aeroplane for twelve seconds at Kitty Hawk."
   },
-  "source": "https://en.wikipedia.org/wiki/Wright_brothers"
+  "source": "https://en.wikipedia.org/wiki/Wright_brothers",
+  "article": "Wright Flyer"
  },
  {
   "year": 1903,
@@ -374,7 +402,8 @@
    "title": "Nobel Prize in Physics: Becquerel and the Curies",
    "text": "Henri Becquerel, Pierre Curie and Marie Curie are honoured for their work on radioactivity."
   },
-  "source": "https://en.wikipedia.org/wiki/List_of_Nobel_laureates_in_Physics"
+  "source": "https://en.wikipedia.org/wiki/List_of_Nobel_laureates_in_Physics",
+  "article": "Pierre Curie"
  },
  {
   "year": 1905,
@@ -387,7 +416,8 @@
    "title": "Einstein links mass and energy",
    "text": "Albert Einstein writes that a body that gives off energy loses mass. This leads to E = mc²."
   },
-  "source": "https://en.wikipedia.org/wiki/Mass%E2%80%93energy_equivalence"
+  "source": "https://en.wikipedia.org/wiki/Mass%E2%80%93energy_equivalence",
+  "article": "Mass–energy equivalence"
  },
  {
   "year": 1908,
@@ -400,7 +430,8 @@
    "title": "Nobel Prize in Chemistry: Rutherford",
    "text": "Ernest Rutherford wins for his research on the breakdown of elements and the chemistry of radioactive substances."
   },
-  "source": "https://en.wikipedia.org/wiki/List_of_Nobel_laureates_in_Chemistry"
+  "source": "https://en.wikipedia.org/wiki/List_of_Nobel_laureates_in_Chemistry",
+  "article": "Ernest Rutherford"
  },
  {
   "year": 1911,
@@ -413,7 +444,8 @@
    "title": "Rutherford discovers the nucleus",
    "text": "From gold foil experiments Rutherford concludes that nearly all of an atom's mass sits in a tiny nucleus."
   },
-  "source": "https://en.wikipedia.org/wiki/Ernest_Rutherford"
+  "source": "https://en.wikipedia.org/wiki/Ernest_Rutherford",
+  "article": "Rutherford scattering experiments"
  },
  {
   "year": 1911,
@@ -426,7 +458,8 @@
    "title": "Nobel Prize in Chemistry: Marie Curie",
    "text": "Marie Curie receives her second Nobel Prize, this time for discovering radium and polonium."
   },
-  "source": "https://en.wikipedia.org/wiki/List_of_Nobel_laureates_in_Chemistry"
+  "source": "https://en.wikipedia.org/wiki/List_of_Nobel_laureates_in_Chemistry",
+  "article": "Marie Curie"
  },
  {
   "year": 1913,
@@ -439,7 +472,8 @@
    "title": "The word \"isotope\" is born",
    "text": "Frederick Soddy recognises atoms of one element with different masses. \"Isotope\" means \"at the same place\"."
   },
-  "source": "https://en.wikipedia.org/wiki/Isotope"
+  "source": "https://en.wikipedia.org/wiki/Isotope",
+  "article": "Isotope"
  },
  {
   "year": 1913,
@@ -452,7 +486,8 @@
    "title": "Moseley and the atomic number",
    "text": "Henry Moseley introduces the atomic number. It orders the elements in the periodic table better than mass does."
   },
-  "source": "https://en.wikipedia.org/wiki/Timeline_of_chemistry"
+  "source": "https://en.wikipedia.org/wiki/Timeline_of_chemistry",
+  "article": "Henry Moseley"
  },
  {
   "year": 1913,
@@ -465,7 +500,8 @@
    "title": "Bohr's atom model",
    "text": "Niels Bohr lets electrons circle the nucleus on fixed paths. This explains the colours of hydrogen light."
   },
-  "source": "https://en.wikipedia.org/wiki/Bohr_model"
+  "source": "https://en.wikipedia.org/wiki/Bohr_model",
+  "article": "Bohr model"
  },
  {
   "year": 1919,
@@ -478,7 +514,8 @@
    "title": "Rutherford finds the proton",
    "text": "Firing alpha particles at nitrogen, Rutherford knocks out hydrogen nuclei. This is the proton."
   },
-  "source": "https://en.wikipedia.org/wiki/Timeline_of_particle_discoveries"
+  "source": "https://en.wikipedia.org/wiki/Timeline_of_particle_discoveries",
+  "article": "Proton"
  },
  {
   "year": 1919,
@@ -491,7 +528,8 @@
    "title": "Aston shows neon has two kinds",
    "text": "With his mass spectrograph Francis Aston finds neon atoms with masses of 20 and 22."
   },
-  "source": "https://en.wikipedia.org/wiki/Isotope"
+  "source": "https://en.wikipedia.org/wiki/Isotope",
+  "article": "Francis William Aston"
  },
  {
   "year": 1921,
@@ -504,7 +542,8 @@
    "title": "Nobel Prize in Chemistry: Soddy",
    "text": "Frederick Soddy is honoured for his knowledge of the chemistry of radioactive substances and of isotopes."
   },
-  "source": "https://en.wikipedia.org/wiki/List_of_Nobel_laureates_in_Chemistry"
+  "source": "https://en.wikipedia.org/wiki/List_of_Nobel_laureates_in_Chemistry",
+  "article": "Frederick Soddy"
  },
  {
   "year": 1922,
@@ -517,7 +556,8 @@
    "title": "Nobel Prize in Chemistry: Aston",
    "text": "Francis Aston wins for discovering many isotopes with his mass spectrograph."
   },
-  "source": "https://en.wikipedia.org/wiki/List_of_Nobel_laureates_in_Chemistry"
+  "source": "https://en.wikipedia.org/wiki/List_of_Nobel_laureates_in_Chemistry",
+  "article": "Francis William Aston"
  },
  {
   "year": 1922,
@@ -530,7 +570,8 @@
    "title": "Nobel Prize in Physics: Bohr",
    "text": "Niels Bohr is awarded for his work on the structure of atoms and the radiation they give off."
   },
-  "source": "https://en.wikipedia.org/wiki/List_of_Nobel_laureates_in_Physics"
+  "source": "https://en.wikipedia.org/wiki/List_of_Nobel_laureates_in_Physics",
+  "article": "Niels Bohr"
  },
  {
   "year": 1927,
@@ -543,7 +584,8 @@
    "title": "Nobel Prize in Physics: Compton and Wilson",
    "text": "C. T. R. Wilson wins for the cloud chamber, which makes particle tracks visible. Arthur Compton wins for the Compton effect."
   },
-  "source": "https://en.wikipedia.org/wiki/List_of_Nobel_laureates_in_Physics"
+  "source": "https://en.wikipedia.org/wiki/List_of_Nobel_laureates_in_Physics",
+  "article": "Arthur Compton"
  },
  {
   "year": 1928,
@@ -556,7 +598,8 @@
    "title": "Alpha decay by tunnelling",
    "text": "George Gamow and others explain how alpha particles leave the nucleus: they \"tunnel\" through an energy barrier."
   },
-  "source": "https://en.wikipedia.org/wiki/Alpha_decay"
+  "source": "https://en.wikipedia.org/wiki/Alpha_decay",
+  "article": "Alpha decay"
  },
  {
   "year": 1928,
@@ -569,7 +612,8 @@
    "title": "Fleming discovers penicillin",
    "text": "Alexander Fleming notices that a mould kills bacteria. This later leads to antibiotics."
   },
-  "source": "https://en.wikipedia.org/wiki/Penicillin"
+  "source": "https://en.wikipedia.org/wiki/Penicillin",
+  "article": "Alexander Fleming"
  },
  {
   "year": 1930,
@@ -582,7 +626,8 @@
    "title": "Pauli predicts the neutrino",
    "text": "Wolfgang Pauli suggests a tiny uncharged particle so that no energy goes missing in beta decay."
   },
-  "source": "https://en.wikipedia.org/wiki/Neutrino"
+  "source": "https://en.wikipedia.org/wiki/Neutrino",
+  "article": "Wolfgang Pauli"
  },
  {
   "year": 1931,
@@ -595,7 +640,8 @@
    "title": "The first cyclotron runs",
    "text": "Ernest Lawrence speeds up particles on a spiral path in his cyclotron. It is the model for large accelerators."
   },
-  "source": "https://en.wikipedia.org/wiki/Cyclotron"
+  "source": "https://en.wikipedia.org/wiki/Cyclotron",
+  "article": "Cyclotron"
  },
  {
   "year": 1932,
@@ -608,7 +654,8 @@
    "title": "Chadwick discovers the neutron",
    "text": "James Chadwick finds the uncharged particle in the nucleus. Now it is clear what a nucleus is made of."
   },
-  "source": "https://en.wikipedia.org/wiki/Timeline_of_particle_discoveries"
+  "source": "https://en.wikipedia.org/wiki/Timeline_of_particle_discoveries",
+  "article": "James Chadwick"
  },
  {
   "year": 1932,
@@ -621,7 +668,8 @@
    "title": "Anderson discovers the positron",
    "text": "Carl Anderson finds the antiparticle of the electron. It is the first piece of antimatter."
   },
-  "source": "https://en.wikipedia.org/wiki/Timeline_of_particle_discoveries"
+  "source": "https://en.wikipedia.org/wiki/Timeline_of_particle_discoveries",
+  "article": "Positron"
  },
  {
   "year": 1932,
@@ -634,7 +682,8 @@
    "title": "Accelerated protons split atomic nuclei",
    "text": "Cockcroft and Walton fire protons at atomic nuclei. For the first time an accelerator takes a nucleus apart."
   },
-  "source": "https://en.wikipedia.org/wiki/Cockcroft%E2%80%93Walton_generator"
+  "source": "https://en.wikipedia.org/wiki/Cockcroft%E2%80%93Walton_generator",
+  "article": "Cockcroft–Walton generator"
  },
  {
   "year": 1934,
@@ -647,7 +696,8 @@
    "title": "Artificial radioactivity",
    "text": "Irène and Frédéric Joliot-Curie make aluminium radioactive. It turns into a kind of phosphorus not found in nature."
   },
-  "source": "https://en.wikipedia.org/wiki/Ir%C3%A8ne_Joliot-Curie"
+  "source": "https://en.wikipedia.org/wiki/Ir%C3%A8ne_Joliot-Curie",
+  "article": "Irène Joliot-Curie"
  },
  {
   "year": 1935,
@@ -660,7 +710,8 @@
    "title": "Nobel Prize in Physics: Chadwick",
    "text": "James Chadwick receives the prize for discovering the neutron."
   },
-  "source": "https://en.wikipedia.org/wiki/List_of_Nobel_laureates_in_Physics"
+  "source": "https://en.wikipedia.org/wiki/List_of_Nobel_laureates_in_Physics",
+  "article": "James Chadwick"
  },
  {
   "year": 1935,
@@ -673,7 +724,8 @@
    "title": "Nobel Prize in Chemistry: Irène and Frédéric Joliot-Curie",
    "text": "The couple are honoured for making new radioactive elements."
   },
-  "source": "https://en.wikipedia.org/wiki/List_of_Nobel_laureates_in_Chemistry"
+  "source": "https://en.wikipedia.org/wiki/List_of_Nobel_laureates_in_Chemistry",
+  "article": "Frédéric Joliot-Curie"
  },
  {
   "year": 1937,
@@ -686,7 +738,8 @@
    "title": "Technetium, the first artificial element",
    "text": "Perrier and Segrè find technetium. It is the first element that humans make artificially."
   },
-  "source": "https://en.wikipedia.org/wiki/Timeline_of_chemical_element_discoveries"
+  "source": "https://en.wikipedia.org/wiki/Timeline_of_chemical_element_discoveries",
+  "article": "Emilio Segrè"
  },
  {
   "year": 1938,
@@ -699,7 +752,8 @@
    "title": "Hahn and Strassmann split uranium",
    "text": "Chemists in Berlin find the lighter element barium after bombarding uranium with neutrons. The nucleus has split."
   },
-  "source": "https://en.wikipedia.org/wiki/Nuclear_fission"
+  "source": "https://en.wikipedia.org/wiki/Nuclear_fission",
+  "article": "Nuclear fission"
  },
  {
   "year": 1938,
@@ -712,7 +766,8 @@
    "title": "Nobel Prize in Physics: Fermi",
    "text": "Enrico Fermi is honoured for showing new radioactive elements made by bombarding nuclei with neutrons."
   },
-  "source": "https://en.wikipedia.org/wiki/List_of_Nobel_laureates_in_Physics"
+  "source": "https://en.wikipedia.org/wiki/List_of_Nobel_laureates_in_Physics",
+  "article": "Enrico Fermi"
  },
  {
   "year": 1939,
@@ -725,7 +780,8 @@
    "title": "Nobel Prize in Physics: Lawrence",
    "text": "Ernest Lawrence receives the prize for inventing and developing the cyclotron."
   },
-  "source": "https://en.wikipedia.org/wiki/List_of_Nobel_laureates_in_Physics"
+  "source": "https://en.wikipedia.org/wiki/List_of_Nobel_laureates_in_Physics",
+  "article": "Ernest Lawrence"
  },
  {
   "year": 1940,
@@ -738,7 +794,8 @@
    "title": "Neptunium, the first element beyond uranium",
    "text": "McMillan and Abelson make element 93, neptunium. It comes after uranium in the periodic table."
   },
-  "source": "https://en.wikipedia.org/wiki/Timeline_of_chemical_element_discoveries"
+  "source": "https://en.wikipedia.org/wiki/Timeline_of_chemical_element_discoveries",
+  "article": "Edwin McMillan"
  },
  {
   "year": 1942,
@@ -751,7 +808,8 @@
    "title": "The first nuclear reactor runs",
    "text": "Led by Enrico Fermi, the first self-sustaining chain reaction runs in Chicago."
   },
-  "source": "https://en.wikipedia.org/wiki/Chicago_Pile-1"
+  "source": "https://en.wikipedia.org/wiki/Chicago_Pile-1",
+  "article": "Chicago Pile-1"
  },
  {
   "year": 1944,
@@ -764,7 +822,8 @@
    "title": "Nobel Prize in Chemistry: Hahn",
    "text": "Otto Hahn wins the prize for discovering the fission of heavy atomic nuclei. It is only awarded in 1945."
   },
-  "source": "https://en.wikipedia.org/wiki/List_of_Nobel_laureates_in_Chemistry"
+  "source": "https://en.wikipedia.org/wiki/List_of_Nobel_laureates_in_Chemistry",
+  "article": "Otto Hahn"
  },
  {
   "year": 1945,
@@ -777,7 +836,8 @@
    "title": "Promethium is found",
    "text": "Researchers show element 61, promethium, exists. Almost none of it is found in nature."
   },
-  "source": "https://en.wikipedia.org/wiki/Timeline_of_chemical_element_discoveries"
+  "source": "https://en.wikipedia.org/wiki/Timeline_of_chemical_element_discoveries",
+  "article": "Promethium"
  },
  {
   "year": 1945,
@@ -790,7 +850,8 @@
    "title": "Trinity: the first nuclear weapon test",
    "text": "On 16 July the first nuclear weapon in the world is tested in New Mexico."
   },
-  "source": "https://en.wikipedia.org/wiki/Trinity_(nuclear_test)"
+  "source": "https://en.wikipedia.org/wiki/Trinity_(nuclear_test)",
+  "article": "Trinity (nuclear test)"
  },
  {
   "year": 1945,
@@ -803,7 +864,8 @@
    "title": "Hiroshima and Nagasaki",
    "text": "On 6 and 9 August the USA uses two atomic bombs in Japan. The Second World War ends soon after."
   },
-  "source": "https://en.wikipedia.org/wiki/Trinity_(nuclear_test)"
+  "source": "https://en.wikipedia.org/wiki/Trinity_(nuclear_test)",
+  "article": "Atomic bombings of Hiroshima and Nagasaki"
  },
  {
   "year": 1947,
@@ -816,7 +878,8 @@
    "title": "The transistor",
    "text": "At Bell Labs, Bardeen, Brattain and Shockley demonstrate the transistor. It makes small computers possible."
   },
-  "source": "https://en.wikipedia.org/wiki/Transistor"
+  "source": "https://en.wikipedia.org/wiki/Transistor",
+  "article": "Transistor"
  },
  {
   "year": 1949,
@@ -829,7 +892,8 @@
    "title": "Radiocarbon dating",
    "text": "Willard Libby dates finds with carbon-14, which has a half-life of about 5,700 years."
   },
-  "source": "https://en.wikipedia.org/wiki/Radiocarbon_dating"
+  "source": "https://en.wikipedia.org/wiki/Radiocarbon_dating",
+  "article": "Radiocarbon dating"
  },
  {
   "year": 1951,
@@ -842,7 +906,8 @@
    "title": "Nobel Prize in Chemistry: McMillan and Seaborg",
    "text": "Edwin McMillan and Glenn Seaborg are honoured for discoveries about the transuranium elements, those beyond uranium."
   },
-  "source": "https://en.wikipedia.org/wiki/List_of_Nobel_laureates_in_Chemistry"
+  "source": "https://en.wikipedia.org/wiki/List_of_Nobel_laureates_in_Chemistry",
+  "article": "Glenn T. Seaborg"
  },
  {
   "year": 1951,
@@ -855,7 +920,8 @@
    "title": "Nobel Prize in Physics: Cockcroft and Walton",
    "text": "John Cockcroft and Ernest Walton win for changing atomic nuclei with accelerated particles."
   },
-  "source": "https://en.wikipedia.org/wiki/List_of_Nobel_laureates_in_Physics"
+  "source": "https://en.wikipedia.org/wiki/List_of_Nobel_laureates_in_Physics",
+  "article": "John Cockcroft"
  },
  {
   "year": 1952,
@@ -868,7 +934,8 @@
    "title": "Einsteinium",
    "text": "Researchers find the new element 99, einsteinium, in debris from a hydrogen bomb test."
   },
-  "source": "https://en.wikipedia.org/wiki/Timeline_of_chemical_element_discoveries"
+  "source": "https://en.wikipedia.org/wiki/Timeline_of_chemical_element_discoveries",
+  "article": "Einsteinium"
  },
  {
   "year": 1954,
@@ -881,7 +948,8 @@
    "title": "Obninsk: nuclear electricity",
    "text": "Near Moscow, the first nuclear power station in the world feeds electricity into a grid."
   },
-  "source": "https://en.wikipedia.org/wiki/Nuclear_power_plant"
+  "source": "https://en.wikipedia.org/wiki/Nuclear_power_plant",
+  "article": "Obninsk Nuclear Power Plant"
  },
  {
   "year": 1954,
@@ -894,7 +962,8 @@
    "title": "CERN is founded",
    "text": "The European particle physics laboratory is set up in Geneva."
   },
-  "source": "https://en.wikipedia.org/wiki/CERN"
+  "source": "https://en.wikipedia.org/wiki/CERN",
+  "article": "CERN"
  },
  {
   "year": 1956,
@@ -907,7 +976,8 @@
    "title": "The neutrino is detected",
    "text": "Cowan and Reines detect neutrinos from a nuclear reactor. The particle that barely interacts is real."
   },
-  "source": "https://en.wikipedia.org/wiki/Timeline_of_particle_discoveries"
+  "source": "https://en.wikipedia.org/wiki/Timeline_of_particle_discoveries",
+  "article": "Cowan–Reines neutrino experiment"
  },
  {
   "year": 1956,
@@ -920,7 +990,8 @@
    "title": "Calder Hall in England",
    "text": "The station opens as the first full-scale nuclear power station."
   },
-  "source": "https://en.wikipedia.org/wiki/Nuclear_power_plant"
+  "source": "https://en.wikipedia.org/wiki/Nuclear_power_plant",
+  "article": "Calder Hall nuclear power station"
  },
  {
   "year": 1957,
@@ -933,7 +1004,8 @@
    "title": "Sputnik in space",
    "text": "The Soviet Union launches the first artificial Earth satellite. The Space Race begins."
   },
-  "source": "https://en.wikipedia.org/wiki/Sputnik_1"
+  "source": "https://en.wikipedia.org/wiki/Sputnik_1",
+  "article": "Sputnik 1"
  },
  {
   "year": 1957,
@@ -946,7 +1018,8 @@
    "title": "Shippingport: nuclear power in the USA",
    "text": "In Pennsylvania, the first US nuclear station built only for electricity joins the grid."
   },
-  "source": "https://en.wikipedia.org/wiki/Nuclear_power_plant"
+  "source": "https://en.wikipedia.org/wiki/Nuclear_power_plant",
+  "article": "Shippingport Atomic Power Station"
  },
  {
   "year": 1958,
@@ -959,7 +1032,8 @@
    "title": "The first Karlsruhe Nuclide Chart",
    "text": "Seelmann-Eggebert and Pfennig bring 1517 nuclides together on a wall chart. Its colours for the kinds of decay are still in use."
   },
-  "source": "https://doi.org/10.1051/epjn/2024009"
+  "source": "https://doi.org/10.1051/epjn/2024009",
+  "article": "Table of nuclides"
  },
  {
   "year": 1960,
@@ -972,7 +1046,8 @@
    "title": "Nobel Prize in Chemistry: Libby",
    "text": "Willard Libby wins for his method of dating with carbon-14."
   },
-  "source": "https://en.wikipedia.org/wiki/List_of_Nobel_laureates_in_Chemistry"
+  "source": "https://en.wikipedia.org/wiki/List_of_Nobel_laureates_in_Chemistry",
+  "article": "Willard Libby"
  },
  {
   "year": 1963,
@@ -985,7 +1060,8 @@
    "title": "Nobel Prize in Physics: Wigner, Goeppert Mayer, Jensen",
    "text": "Maria Goeppert Mayer and Hans Jensen are honoured for the nuclear shell model; Eugene Wigner for nuclear theory."
   },
-  "source": "https://en.wikipedia.org/wiki/List_of_Nobel_laureates_in_Physics"
+  "source": "https://en.wikipedia.org/wiki/List_of_Nobel_laureates_in_Physics",
+  "article": "Maria Goeppert Mayer"
  },
  {
   "year": 1966,
@@ -998,7 +1074,8 @@
    "title": "The idea of the island of stability",
    "text": "Myers and Swiatecki's calculations suggest that very heavy nuclei might live longer again."
   },
-  "source": "https://en.wikipedia.org/wiki/Island_of_stability"
+  "source": "https://en.wikipedia.org/wiki/Island_of_stability",
+  "article": "Island of stability"
  },
  {
   "year": 1969,
@@ -1011,7 +1088,8 @@
    "title": "Quarks inside protons",
    "text": "Scattering experiments in California show that the proton is built of smaller particles, the quarks."
   },
-  "source": "https://en.wikipedia.org/wiki/Timeline_of_particle_discoveries"
+  "source": "https://en.wikipedia.org/wiki/Timeline_of_particle_discoveries",
+  "article": "Quark"
  },
  {
   "year": 1969,
@@ -1024,7 +1102,8 @@
    "title": "People on the Moon",
    "text": "On Apollo 11, Neil Armstrong and Buzz Aldrin become the first people to walk on the Moon."
   },
-  "source": "https://en.wikipedia.org/wiki/Apollo_11"
+  "source": "https://en.wikipedia.org/wiki/Apollo_11",
+  "article": "Apollo 11"
  },
  {
   "year": 1974,
@@ -1037,7 +1116,8 @@
    "title": "Seaborgium",
    "text": "Element 106 is made in Berkeley. It is later named after Glenn Seaborg, while he is still alive."
   },
-  "source": "https://en.wikipedia.org/wiki/Timeline_of_chemical_element_discoveries"
+  "source": "https://en.wikipedia.org/wiki/Timeline_of_chemical_element_discoveries",
+  "article": "Seaborgium"
  },
  {
   "year": 1974,
@@ -1050,7 +1130,8 @@
    "title": "PET scanners for medicine",
    "text": "One of the first PET scanners is completed in St. Louis. It shows body chemistry using positron emitters."
   },
-  "source": "https://en.wikipedia.org/wiki/Positron_emission_tomography"
+  "source": "https://en.wikipedia.org/wiki/Positron_emission_tomography",
+  "article": "Positron emission tomography"
  },
  {
   "year": 1983,
@@ -1063,7 +1144,8 @@
    "title": "W and Z particles at CERN",
    "text": "CERN detects the particles that carry the weak force. This force causes beta decay."
   },
-  "source": "https://en.wikipedia.org/wiki/Timeline_of_particle_discoveries"
+  "source": "https://en.wikipedia.org/wiki/Timeline_of_particle_discoveries",
+  "article": "W and Z bosons"
  },
  {
   "year": 1986,
@@ -1076,7 +1158,8 @@
    "title": "Accident at Chernobyl",
    "text": "On 26 April explosions destroy unit 4 of the nuclear power plant. Radioactive material spreads across Europe."
   },
-  "source": "https://en.wikipedia.org/wiki/Chernobyl_disaster"
+  "source": "https://en.wikipedia.org/wiki/Chernobyl_disaster",
+  "article": "Chernobyl disaster"
  },
  {
   "year": 1989,
@@ -1089,7 +1172,8 @@
    "title": "The World Wide Web is born",
    "text": "Tim Berners-Lee proposes a system of linked pages at CERN."
   },
-  "source": "https://en.wikipedia.org/wiki/World_Wide_Web"
+  "source": "https://en.wikipedia.org/wiki/World_Wide_Web",
+  "article": "World Wide Web"
  },
  {
   "year": 1993,
@@ -1102,7 +1186,8 @@
    "title": "The Web is made free",
    "text": "CERN releases the Web technology for everyone. It may be used without fees."
   },
-  "source": "https://en.wikipedia.org/wiki/World_Wide_Web"
+  "source": "https://en.wikipedia.org/wiki/World_Wide_Web",
+  "article": "Tim Berners-Lee"
  },
  {
   "year": 1995,
@@ -1115,7 +1200,8 @@
    "title": "The top quark",
    "text": "The heaviest known quark is detected at Fermilab."
   },
-  "source": "https://en.wikipedia.org/wiki/Timeline_of_particle_discoveries"
+  "source": "https://en.wikipedia.org/wiki/Timeline_of_particle_discoveries",
+  "article": "Top quark"
  },
  {
   "year": 1995,
@@ -1128,7 +1214,8 @@
    "title": "Nobel Prize in Physics: Perl and Reines",
    "text": "Frederick Reines wins for detecting the neutrino, and Martin Perl for discovering the tau particle."
   },
-  "source": "https://en.wikipedia.org/wiki/List_of_Nobel_laureates_in_Physics"
+  "source": "https://en.wikipedia.org/wiki/List_of_Nobel_laureates_in_Physics",
+  "article": "Frederick Reines"
  },
  {
   "year": 1998,
@@ -1141,7 +1228,8 @@
    "title": "Neutrinos have mass",
    "text": "Super-Kamiokande in Japan shows that neutrinos change into one another. That is only possible with a small mass."
   },
-  "source": "https://en.wikipedia.org/wiki/Neutrino"
+  "source": "https://en.wikipedia.org/wiki/Neutrino",
+  "article": "Super-Kamiokande"
  },
  {
   "year": 2002,
@@ -1154,7 +1242,8 @@
    "title": "Oganesson, the heaviest element",
    "text": "Element 118 is made in Dubna. Only a few atoms are seen, and only for a moment."
   },
-  "source": "https://en.wikipedia.org/wiki/Timeline_of_chemical_element_discoveries"
+  "source": "https://en.wikipedia.org/wiki/Timeline_of_chemical_element_discoveries",
+  "article": "Yuri Oganessian"
  },
  {
   "year": 2002,
@@ -1167,7 +1256,8 @@
    "title": "Nobel Prize in Physics: Davis, Koshiba, Giacconi",
    "text": "Raymond Davis and Masatoshi Koshiba are honoured for detecting cosmic neutrinos."
   },
-  "source": "https://en.wikipedia.org/wiki/List_of_Nobel_laureates_in_Physics"
+  "source": "https://en.wikipedia.org/wiki/List_of_Nobel_laureates_in_Physics",
+  "article": "Raymond Davis Jr."
  },
  {
   "year": 2008,
@@ -1180,7 +1270,8 @@
    "title": "The Large Hadron Collider starts",
    "text": "At CERN the first beam goes round the ring of the largest particle accelerator."
   },
-  "source": "https://en.wikipedia.org/wiki/CERN"
+  "source": "https://en.wikipedia.org/wiki/CERN",
+  "article": "Large Hadron Collider"
  },
  {
   "year": 2011,
@@ -1193,7 +1284,8 @@
    "title": "Fukushima",
    "text": "An earthquake and a tsunami knock out the emergency power of the Fukushima Daiichi plant in Japan. The cores of three reactors melt."
   },
-  "source": "https://en.wikipedia.org/wiki/Fukushima_nuclear_accident"
+  "source": "https://en.wikipedia.org/wiki/Fukushima_nuclear_accident",
+  "article": "Fukushima nuclear accident"
  },
  {
   "year": 2012,
@@ -1206,7 +1298,8 @@
    "title": "The Higgs particle",
    "text": "ATLAS and CMS at CERN report a new particle. It fits the Higgs mechanism, which gives particles their mass."
   },
-  "source": "https://en.wikipedia.org/wiki/Timeline_of_particle_discoveries"
+  "source": "https://en.wikipedia.org/wiki/Timeline_of_particle_discoveries",
+  "article": "Higgs boson"
  },
  {
   "year": 2013,
@@ -1219,7 +1312,8 @@
    "title": "Nobel Prize in Physics: Englert and Higgs",
    "text": "François Englert and Peter Higgs win for the theory that explains where particles get their mass."
   },
-  "source": "https://en.wikipedia.org/wiki/List_of_Nobel_laureates_in_Physics"
+  "source": "https://en.wikipedia.org/wiki/List_of_Nobel_laureates_in_Physics",
+  "article": "Peter Higgs"
  },
  {
   "year": 2015,
@@ -1232,6 +1326,7 @@
    "title": "Nobel Prize in Physics: Kajita and McDonald",
    "text": "Takaaki Kajita and Arthur McDonald are honoured for showing that neutrinos change type and have mass."
   },
-  "source": "https://en.wikipedia.org/wiki/List_of_Nobel_laureates_in_Physics"
+  "source": "https://en.wikipedia.org/wiki/List_of_Nobel_laureates_in_Physics",
+  "article": "Takaaki Kajita"
  }
 ]

@@ -8,6 +8,7 @@
   "scripts": {
     "dev": "vite",
     "data": "node tools/build-data.ts",
+    "previews": "node tools/build-previews.ts",
     "build": "vite build",
     "preview": "vite preview",
     "check": "tsc --noEmit",
@@ -23,6 +24,7 @@
     "@axe-core/playwright": "^4.14.1",
     "@playwright/test": "1.66.1",
     "@types/node": "26.6.12",
+    "sharp": "^0.35.6",
     "typescript": "7.1.2",
     "vite": "8.4.6",
     "vitest": "5.1.2"

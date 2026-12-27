@@ -268,7 +268,7 @@ function filterBy(next: Family | null): void {
 }
 
 function showDetails(): void {
-  rebuild(details, describe(focused(), chart, texts(), settings.lang, pageColours, play));
+  rebuild(details, describe(focused(), chart, texts(), settings.lang, pageColours, play, settings.previews));
 }
 
 function showStrip(): void {
@@ -433,7 +433,7 @@ function change(part: Partial<Settings>, keep = true): void {
     else moveTo({ ...START, tilt: settings.view === 'space' ? 1 : 0 });
   }
   if (changed('colour')) family = null;
-  if (changed('lang')) {
+  if (changed('lang', 'previews')) {
     timeline.clear();
     guide.render();
   }

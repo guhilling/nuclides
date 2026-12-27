@@ -1,0 +1,273 @@
+{
+  "Helium": {
+    "file": "HeTube.jpg",
+    "de": "Helium leuchtet in einer Gasentladungsröhre",
+    "en": "Helium glows in a gas discharge tube"
+  },
+  "Neon": {
+    "file": "NeTube.jpg",
+    "de": "Neon leuchtet in einer Gasentladungsröhre",
+    "en": "Neon glows in a gas discharge tube"
+  },
+  "Argon": {
+    "file": "ArTube.jpg",
+    "de": "Argon leuchtet in einer Gasentladungsröhre",
+    "en": "Argon glows in a gas discharge tube"
+  },
+  "Krypton": {
+    "file": "KrTube.jpg",
+    "de": "Krypton leuchtet in einer Gasentladungsröhre",
+    "en": "Krypton glows in a gas discharge tube"
+  },
+  "Promethium": {
+    "file": "Promethium-147 solution.jpg",
+    "de": "Promethium-147, in Wasser gelöst",
+    "en": "Promethium-147 in solution"
+  },
+  "Hafnium": {
+    "file": "Hafnium ebeam remelted.jpg",
+    "de": "Geschmolzenes Hafnium, rechts mit bunter Oxidschicht",
+    "en": "Melted hafnium, on the right with a coloured layer of oxide"
+  },
+  "Francium": {
+    "file": "Pitchblende schlema-alberoda.JPG",
+    "de": "Pechblende, ein Uranerz: Darin entsteht Francium in winzigen Spuren",
+    "en": "Pitchblende, a uranium ore: tiny traces of francium form in it"
+  },
+  "Plutonium": {
+    "file": "Plutonium pellet.jpg",
+    "de": "Plutonium-238 glüht durch seine eigene Zerfallswärme",
+    "en": "Plutonium-238 glows from the heat of its own decay"
+  },
+  "Curium": {
+    "file": "Cm-Fluoreszenz.png",
+    "de": "Gelöstes Curium leuchtet im Laserlicht",
+    "en": "Dissolved curium glows in laser light"
+  },
+  "Fermium": {
+    "file": "Fermium-Ytterbium Alloy.jpg",
+    "de": "Ytterbium mit einer Spur Fermium",
+    "en": "Ytterbium with a trace of fermium"
+  },
+  "Mendelevium": {
+    "file": "Berkeley 60-inch cyclotron.jpg",
+    "de": "Das Zyklotron in Berkeley, mit dem Mendelevium zuerst erzeugt wurde",
+    "en": "The cyclotron in Berkeley that first made mendelevium"
+  },
+  "Nobelium": {
+    "file": "AlfredNobel2.jpg",
+    "de": "Alfred Nobel, nach dem das Element heißt",
+    "en": "Alfred Nobel, after whom the element is named",
+    "author": ""
+  },
+  "Lawrencium": {
+    "file": "Ernest Lawrence.jpg",
+    "de": "Ernest Lawrence, nach dem das Element heißt",
+    "en": "Ernest Lawrence, after whom the element is named"
+  },
+  "Rutherfordium": {
+    "file": "Sir Ernest Rutherford LCCN2014716719 - restoration1.jpg",
+    "de": "Ernest Rutherford, nach dem das Element heißt",
+    "en": "Ernest Rutherford, after whom the element is named"
+  },
+  "Dubnium": {
+    "file": "Apparatus for creation of superheavy elements en.svg",
+    "de": "Anlage in Dubna, die superschwere Atome aussortiert",
+    "en": "Apparatus in Dubna that sorts out superheavy atoms"
+  },
+  "Seaborgium": {
+    "file": "Seaborg in lab - restoration.jpg",
+    "de": "Glenn Seaborg, nach dem das Element heißt",
+    "en": "Glenn Seaborg, after whom the element is named",
+    "author": "restored by Bammesk"
+  },
+  "Bohrium": {
+    "file": "Niels Bohr.jpg",
+    "de": "Niels Bohr, nach dem das Element heißt",
+    "en": "Niels Bohr, after whom the element is named",
+    "author": "AB Lagrelius & Westphal"
+  },
+  "Hassium": {
+    "file": "GSI, Darmstadt, Juli 2015 (4).JPG",
+    "de": "Beschleuniger der GSI in Darmstadt, wo Hassium zuerst erzeugt wurde",
+    "en": "Accelerator of GSI in Darmstadt, where hassium was first made"
+  },
+  "Meitnerium": {
+    "file": "Lise Meitner (1878-1968), lecturing at Catholic University, Washington, D.C., 1946.jpg",
+    "de": "Lise Meitner, nach der das Element heißt",
+    "en": "Lise Meitner, after whom the element is named"
+  },
+  "Darmstadtium": {
+    "file": "Versuchsaufbau Elemente 107 bis 112 Deutsches Museum Bonn.jpg",
+    "de": "Mit diesem Aufbau wurden die Elemente 107 bis 112 erzeugt",
+    "en": "This set-up made the elements 107 to 112"
+  },
+  "Roentgenium": {
+    "file": "Backdrop for presentation of Röntgenium, element 111, at GSI Darmstadt.JPG",
+    "de": "Periodensystem zur Vorstellung von Roentgenium bei der GSI in Darmstadt",
+    "en": "Periodic table at the presentation of roentgenium at GSI in Darmstadt"
+  },
+  "Copernicium": {
+    "file": "Nikolaus Kopernikus.jpg",
+    "de": "Nikolaus Kopernikus, nach dem das Element heißt",
+    "en": "Nicolaus Copernicus, after whom the element is named"
+  },
+  "Nihonium": {
+    "file": "Kosuke Morita and Hiroshi Matsumoto cropped Hideto Enyo Kosuke Morita Koji Morimoto and Hiroshi Matsumoto 20161201.jpg",
+    "de": "Kosuke Morita, dessen Gruppe Nihonium entdeckte, und Hiroshi Matsumoto stellen den Namen vor",
+    "en": "Kosuke Morita, whose group discovered nihonium, and Hiroshi Matsumoto present the name"
+  },
+  "Flerovium": {
+    "file": "RUSMARKA-1660.jpg",
+    "de": "Georgi Fljorow auf einer Briefmarke; nach seinem Labor heißt das Element",
+    "en": "Georgy Flyorov on a stamp; the element is named after his laboratory",
+    "author": "Marka (Russia)"
+  },
+  "Moscovium": {
+    "file": "RedSquare (pixinn.net).jpg",
+    "de": "Moskau: Nach der Region um die Stadt heißt das Element",
+    "en": "Moscow: the element is named after the region around the city"
+  },
+  "Livermorium": {
+    "file": "Robert Livermore.jpg",
+    "de": "Robert Livermore: Nach ihm heißt die Stadt, nach ihr das Labor und das Element",
+    "en": "Robert Livermore, who gave his name to the city and so to the laboratory and the element"
+  },
+  "Tennessine": {
+    "file": "Berkelium.jpg",
+    "de": "Gelöstes Berkelium: Aus ihm wurde Tenness erzeugt",
+    "en": "Dissolved berkelium, from which tennessine was made"
+  },
+  "X-ray": {
+    "file": "First medical X-ray by Wilhelm Röntgen of his wife Anna Bertha Ludwig's hand - 18951222.gif",
+    "de": "Röntgens Aufnahme der Hand seiner Frau, 1895",
+    "en": "Röntgen’s picture of his wife’s hand, 1895"
+  },
+  "Rutherford scattering experiments": {
+    "file": "Geiger-Marsden experiment expectation and result.svg",
+    "de": "Links die Erwartung, rechts das Ergebnis: Einige Teilchen prallen zurück",
+    "en": "Left what was expected, right the result: some particles bounce back"
+  },
+  "Stockton and Darlington Railway": {
+    "file": "Opening of the Stockton and Darlington Railway.jpg",
+    "de": "Die Eröffnung 1825, später gemalt von John Dobbin",
+    "en": "The opening in 1825, painted later by John Dobbin"
+  },
+  "Transistor": {
+    "file": "Replica-of-first-transistor.jpg",
+    "de": "Nachbau des ersten Transistors",
+    "en": "Replica of the first transistor"
+  },
+  "World Wide Web": {
+    "file": "First Web Server.jpg",
+    "de": "Der Rechner, der am CERN als erster Webserver diente",
+    "en": "The computer that was the first web server, at CERN"
+  },
+  "CERN": {
+    "file": "Globe of Science and Innovation.jpg",
+    "de": "Der „Globe“, das Ausstellungsgebäude des CERN",
+    "en": "The Globe, CERN’s exhibition building"
+  },
+  "Large Hadron Collider": {
+    "file": "CERN LHC Tunnel1.jpg",
+    "de": "Im Tunnel des Beschleunigers",
+    "en": "In the tunnel of the accelerator",
+    "author": "Julian Herzog"
+  },
+  "James Chadwick": {
+    "file": "Sir Ernest Rutherfords laboratory, early 20th century. (9660575343).jpg",
+    "de": "Rutherfords Labor in Cambridge, an dem Chadwick arbeitete",
+    "en": "Rutherford’s laboratory in Cambridge, where Chadwick worked"
+  },
+  "Cowan–Reines neutrino experiment": {
+    "file": "Clyde Cowan.jpg",
+    "de": "Clyde Cowan",
+    "en": "Clyde Cowan"
+  },
+  "Frederick Reines": {
+    "file": "Frederick Reines.jpg"
+  },
+  "Niels Bohr": {
+    "author": "AB Lagrelius & Westphal"
+  },
+  "Nuclear fission": {
+    "author": "Fastfission"
+  },
+  "Neutron": {
+    "author": "Harp"
+  },
+  "Shippingport Atomic Power Station": {
+    "author": "US Department of Energy"
+  },
+  "Martin Heinrich Klaproth": {
+    "author": "Wellcome Collection"
+  },
+  "Trinity (nuclear test)": {
+    "author": "Jack W. Aeby"
+  },
+  "Copper": {
+    "author": "Jonathan Zander (Digon3), Materialscientist"
+  },
+  "Arsenic": {
+    "author": "Tomihahndorf, Materialscientist"
+  },
+  "Aluminium": {
+    "author": "images-of-elements.com"
+  },
+  "Antimony": {
+    "author": "images-of-elements.com"
+  },
+  "Tellurium": {
+    "author": "images-of-elements.com"
+  },
+  "Samarium": {
+    "author": "images-of-elements.com"
+  },
+  "Gadolinium": {
+    "author": "images-of-elements.com"
+  },
+  "Terbium": {
+    "author": "images-of-elements.com"
+  },
+  "Holmium": {
+    "author": "images-of-elements.com"
+  },
+  "Irène Joliot-Curie": {
+    "author": "Wellcome Collection"
+  },
+  "Otto Hahn": {
+    "author": "Basch / Anefo"
+  },
+  "Dmitri Mendeleev": {
+    "author": ""
+  },
+  "Obninsk Nuclear Power Plant": {
+    "author": "RIA Novosti archive, image #409173 / Pavel Bykov"
+  },
+  "Rhodium": {
+    "author": "Alchemist-hp (www.pse-mendelejew.de), Purpy Pupple"
+  },
+  "Super-Kamiokande": {
+    "file": "Super-Kamiokande Detector.jpg",
+    "de": "Zeichnung des Detektors Super-Kamiokande",
+    "en": "Drawing of the Super-Kamiokande detector"
+  },
+  "Oganesson": {
+    "de": "Juri Oganessjan, nach dem das Element heißt, auf einer Briefmarke",
+    "en": "Yuri Oganessian, after whom the element is named, on a stamp"
+  },
+  "Hennig Brand": {
+    "de": "So stellte sich der Maler Joseph Wright die Entdeckung des Phosphors rund hundert Jahre später vor",
+    "en": "How the painter Joseph Wright imagined the discovery of phosphorus about a hundred years later"
+  },
+  "Electrical telegraph": {
+    "de": "Ein Nadeltelegraf von Cooke und Wheatstone, ein Vorläufer in England",
+    "en": "A needle telegraph by Cooke and Wheatstone, a forerunner in England"
+  },
+  "W and Z bosons": {
+    "german": "W-Boson"
+  },
+  "Island of stability": {
+    "german": null
+  }
+}
