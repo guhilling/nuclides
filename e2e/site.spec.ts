@@ -309,6 +309,9 @@ test('explores an area', async ({ page }) => {
   await page.goto('/?area=halo&lang=en');
   await expect(card.locator('h2')).toHaveText('Halo nuclei');
   await expect(heading(page)).toHaveText('11Li');
+  await card.getByRole('link', { name: 'He-6' }).click();
+  await page.goBack();
+  await expect(heading(page)).toHaveText('11Li');
   await expect(page.locator('#player')).toBeEmpty();
 });
 

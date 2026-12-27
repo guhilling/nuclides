@@ -314,6 +314,9 @@ function showArea(): void {
   ]);
 }
 
+/** What the camera has to show of the area: predicted nuclides only while they are drawn. */
+const framed = () => [...members!].filter((x) => x.year !== null || settings.predicted);
+
 /** Highlights an area and moves closer to it; an empty name ends that. */
 function explore(id: string): void {
   guide.end();
@@ -323,7 +326,7 @@ function explore(id: string): void {
   members = area && new Set(membersOf(area, chart));
   if (area) select(chart.get(area.start)!);
   showAll();
-  moveTo(members ? closeTo([...members]) : { ...START, tilt: camera.tilt });
+  moveTo(members ? closeTo(framed()) : { ...START, tilt: camera.tilt });
 }
 
 /** Under the pointer, the article stands at the lower right of the map; without one, in the panel, where its links can be used. */
@@ -513,7 +516,7 @@ function change(part: Partial<Settings>, keep = true): void {
   }
   if (changed('lang') && panel) queueMicrotask(showPanel);
   showAll();
-  if (changed('view') && members) moveTo(closeTo([...members]));
+  if (changed('view') && members) moveTo(closeTo(framed()));
 }
 
 function showAll(): void {
@@ -718,11 +721,11 @@ new ResizeObserver(() => {
 }).observe(strip);
 
 // So that there is something to go back to.
-if (isOpening) window.history.replaceState('opening', '', `#${selected.id}`);
+if (isOpening || !asked()) window.history.replaceState(isOpening ? 'opening' : null, '', `#${selected.id}`);
 showAll();
 if (hasIntro) {
   play();
   isIntro = true;
 }
-if (members) moveTo(closeTo([...members]));
+if (members) moveTo(closeTo(framed()));
 void document.fonts.ready.then(() => redraw());
