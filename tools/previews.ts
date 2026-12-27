@@ -5,6 +5,15 @@ const LICENCES = [/^cc0\b/i, /^cc by(-sa)? \d/i, /^public domain$/i, /^pdm/i, /^
 
 export const isUsable = (licence: string): boolean => LICENCES.some((known) => known.test(licence));
 
+/** Commons' reasons for the public domain that hold in one country only, and need not in Germany, where the site is made. */
+const ELSEWHERE = /^PD([ -](Sweden|Italy|France|RU|AM)\b| US (not renewed|no notice))/;
+
+/** Why a picture may not be free in Germany; `null` where nothing speaks against it. `categories` as Commons gives them. */
+export const doubtOf = (categories: string): string | null => categories.split('|').find((category) => ELSEWHERE.test(category)) ?? null;
+
+/** The author's name: what the author asks for, unless it is no name but a licence, as with some old templates. */
+export const authorOf = (attribution: string, artist: string): string => (/^(gfdl|cc[ -]by.*)$/i.test(attribution) ? '' : attribution) || artist;
+
 const ENTITIES: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', nbsp: ' ', '#039': "'", '#39': "'", '#160': ' ' };
 
 /** The words of a piece of HTML, for a name in a line of text. */
@@ -21,7 +30,7 @@ export function plain(html: string): string {
     .replace(/^User:/, '')
     // Commons gives an unknown author twice.
     .replace(/^(.+) \1$/, '$1')
-    .replace(/^unknown( author)?$/i, '');
+    .replace(/^(unknown( author)?|unspecified|not mentioned)$/i, '');
 }
 
 /** What an article's opening has in brackets: dates of life stay, short remarks too; pronunciation and word history go. */

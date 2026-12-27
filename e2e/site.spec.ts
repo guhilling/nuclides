@@ -135,6 +135,8 @@ test('previews Wikipedia with picture, author and licence, and asks nobody else 
   await expect.poll(() => preview.locator('img').evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(100);
   await expect(preview).toContainText('Wikipedia: Helium');
   await expect(preview.locator('figcaption')).toContainText('CC BY-SA');
+  await expect(preview.locator('figcaption')).toContainText('verkleinert');
+  await expect(preview.getByRole('link', { name: 'AutorInnen' })).toHaveAttribute('href', 'https://de.wikipedia.org/wiki/Helium?action=history');
   // Under the pointer it moves to the map, without the caption but with the author.
   await expect(preview).toContainText('leuchtet in einer Gasentladungsröhre');
   const box = (await page.locator('#over').boundingBox())!;

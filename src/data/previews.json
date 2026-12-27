@@ -973,7 +973,7 @@
    "width": 330,
    "height": 179,
    "shows": null,
-   "author": "GFDL",
+   "author": "Marco Cardin, Double sharp",
    "licence": "CC BY-SA 4.0",
    "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
    "source": "https://commons.wikimedia.org/wiki/File:Technetium-sample-cropped.jpg"
@@ -2060,7 +2060,7 @@
    "width": 330,
    "height": 264,
    "shows": null,
-   "author": "Unspecified",
+   "author": "",
    "licence": "Public domain",
    "licenceUrl": "",
    "source": "https://commons.wikimedia.org/wiki/File:HEUraniumC.jpg"
@@ -2314,16 +2314,16 @@
   },
   "picture": {
    "file": "lawrencium",
-   "width": 233,
-   "height": 330,
+   "width": 330,
+   "height": 232,
    "shows": {
-    "de": "Ernest Lawrence, nach dem das Element heißt",
-    "en": "Ernest Lawrence, after whom the element is named"
+    "de": "Ernest Lawrence, nach dem das Element heißt, mit Jesse Beams",
+    "en": "Ernest Lawrence, after whom the element is named, with Jesse Beams"
    },
-   "author": "Nobel foundation",
+   "author": "Donald Cooksey / Lawrence Berkeley National Laboratory",
    "licence": "Public domain",
    "licenceUrl": "",
-   "source": "https://commons.wikimedia.org/wiki/File:Ernest_Lawrence.jpg"
+   "source": "https://commons.wikimedia.org/wiki/File:Ernest_O._Lawrence_and_Jesse_W._Beams_at_Yale_University.jpg"
   }
  },
  "Rutherfordium": {
@@ -2464,16 +2464,16 @@
   },
   "picture": {
    "file": "meitnerium",
-   "width": 244,
+   "width": 211,
    "height": 330,
    "shows": {
-    "de": "Lise Meitner, nach der das Element heißt",
-    "en": "Lise Meitner, after whom the element is named"
+    "de": "Lise Meitner 1906; nach ihr heißt das Element",
+    "en": "Lise Meitner in 1906; the element is named after her"
    },
-   "author": "Smithsonian Institution",
+   "author": "",
    "licence": "Public domain",
    "licenceUrl": "",
-   "source": "https://commons.wikimedia.org/wiki/File:Lise_Meitner_(1878-1968),_lecturing_at_Catholic_University,_Washington,_D.C.,_1946.jpg"
+   "source": "https://commons.wikimedia.org/wiki/File:Lise_Meitner12.jpg"
   }
  },
  "Darmstadtium": {
@@ -2589,16 +2589,16 @@
   },
   "picture": {
    "file": "flerovium",
-   "width": 330,
-   "height": 236,
+   "width": 307,
+   "height": 330,
    "shows": {
-    "de": "Georgi Fljorow auf einer Briefmarke; nach seinem Labor heißt das Element",
-    "en": "Georgy Flyorov on a stamp; the element is named after his laboratory"
+    "de": "Die 114 Elektronen eines Flerovium-Atoms in Schalen, wie berechnet",
+    "en": "The 114 electrons of a flerovium atom in shells, as calculated"
    },
-   "author": "Marka (Russia)",
-   "licence": "Public domain",
-   "licenceUrl": "",
-   "source": "https://commons.wikimedia.org/wiki/File:RUSMARKA-1660.jpg"
+   "author": "Pumbaa, Greg Robson",
+   "licence": "CC BY-SA 2.0 uk",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.0/uk/deed.en",
+   "source": "https://commons.wikimedia.org/wiki/File:Electron_shell_114_Flerovium.svg"
   }
  },
  "Moscovium": {
@@ -2689,16 +2689,16 @@
   },
   "picture": {
    "file": "oganesson",
-   "width": 330,
-   "height": 264,
+   "width": 253,
+   "height": 330,
    "shows": {
-    "de": "Juri Oganessjan, nach dem das Element heißt, auf einer Briefmarke",
-    "en": "Yuri Oganessian, after whom the element is named, on a stamp"
+    "de": "Juri Oganessjan, nach dem das Element heißt",
+    "en": "Yuri Oganessian, after whom the element is named"
    },
-   "author": "Armenia Post",
-   "licence": "Public domain",
-   "licenceUrl": "",
-   "source": "https://commons.wikimedia.org/wiki/File:Yuri_Oganessian_2017_stamp_of_Armenia.jpg"
+   "author": "VPRO",
+   "licence": "CC BY-SA 3.0 nl",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0/nl/deed.en",
+   "source": "https://commons.wikimedia.org/wiki/File:Yuri_Oganessian_(cropped).jpg"
   }
  },
  "Robert Boyle": {
@@ -3205,7 +3205,7 @@
    "width": 211,
    "height": 330,
    "shows": null,
-   "author": "Not Mentioned",
+   "author": "",
    "licence": "Public domain",
    "licenceUrl": "",
    "source": "https://commons.wikimedia.org/wiki/File:J.J_Thomson.jpg"
@@ -3535,13 +3535,16 @@
   },
   "picture": {
    "file": "arthur-compton",
-   "width": 247,
+   "width": 261,
    "height": 330,
-   "shows": null,
-   "author": "Unknown (Mondadori Publishers)",
+   "shows": {
+    "de": "Arthur Compton in Oak Ridge",
+    "en": "Arthur Compton at Oak Ridge"
+   },
+   "author": "Ed Westcott, US Department of Energy",
    "licence": "Public domain",
    "licenceUrl": "",
-   "source": "https://commons.wikimedia.org/wiki/File:Arthur_Compton_1927.jpg"
+   "source": "https://commons.wikimedia.org/wiki/File:Arthur_Compton_at_Oak_Ridge.jpg"
   }
  },
  "Alpha decay": {
@@ -3601,13 +3604,16 @@
   },
   "picture": {
    "file": "wolfgang-pauli",
-   "width": 233,
+   "width": 229,
    "height": 330,
-   "shows": null,
-   "author": "Nobel foundation",
-   "licence": "Public domain",
-   "licenceUrl": "",
-   "source": "https://commons.wikimedia.org/wiki/File:Pauli.jpg"
+   "shows": {
+    "de": "Wolfgang Pauli, um 1946",
+    "en": "Wolfgang Pauli, about 1946"
+   },
+   "author": "Bettina Katzenstein / ETH-Bibliothek",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:ETH-BIB-Pauli,_Wolfgang.tif"
   }
  },
  "Cyclotron": {
@@ -3671,12 +3677,15 @@
   "picture": {
    "file": "positron",
    "width": 330,
-   "height": 325,
-   "shows": null,
-   "author": "Carl D. Anderson (1905–1991)",
-   "licence": "Public domain",
-   "licenceUrl": "",
-   "source": "https://commons.wikimedia.org/wiki/File:PositronDiscovery.png"
+   "height": 230,
+   "shows": {
+    "de": "Kosmische Strahlung in einer Nebelkammer; in ihren Spuren wurde das Positron entdeckt",
+    "en": "Cosmic rays in a cloud chamber; the positron was discovered in such tracks"
+   },
+   "author": "Cloudylabs",
+   "licence": "CC BY-SA 3.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Cosmic_radiations_in_a_diffusion_cloud_chamber.png"
   }
  },
  "Cockcroft–Walton generator": {
@@ -3736,13 +3745,16 @@
   },
   "picture": {
    "file": "fre-de-ric-joliot-curie",
-   "width": 239,
-   "height": 330,
-   "shows": null,
-   "author": "Studio Harcourt",
-   "licence": "Public domain",
-   "licenceUrl": "",
-   "source": "https://commons.wikimedia.org/wiki/File:Joliot-Curie_Harcourt_1948_3.jpg"
+   "width": 330,
+   "height": 229,
+   "shows": {
+    "de": "Frédéric Joliot-Curie (Mitte) 1952",
+    "en": "Frédéric Joliot-Curie (centre) in 1952"
+   },
+   "author": "Deutsche Fotothek / Roger und Renate Rössing",
+   "licence": "CC BY-SA 3.0 de",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0/de/deed.en",
+   "source": "https://commons.wikimedia.org/wiki/File:Fotothek_df_roe-neg_0006331_024_Jean_Fr%C3%A9d%C3%A9ric_Joliot-Curie_(Mitte).jpg"
   }
  },
  "Emilio Segrè": {
@@ -3758,13 +3770,16 @@
   },
   "picture": {
    "file": "emilio-segre",
-   "width": 236,
+   "width": 215,
    "height": 330,
-   "shows": null,
-   "author": "Nobel foundation",
-   "licence": "Public domain",
-   "licenceUrl": "",
-   "source": "https://commons.wikimedia.org/wiki/File:Segre.jpg"
+   "shows": {
+    "de": "Emilio Segrè 1962",
+    "en": "Emilio Segrè in 1962"
+   },
+   "author": "Landesarchiv Baden-Württemberg, Staatsarchiv Freiburg, W 134 Nr. 069610a / Willy Pragher",
+   "licence": "CC BY 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:12._Tagung_1962_Physik;_Bayrisches_Fr%C3%BChst%C3%BCck-_Emilio_Segr%C3%A8_-_LABW_-_Staatsarchiv_Freiburg_W_134_Nr._069610a.jpeg"
   }
  },
  "Nuclear fission": {
@@ -3824,13 +3839,16 @@
   },
   "picture": {
    "file": "ernest-lawrence",
-   "width": 233,
-   "height": 330,
-   "shows": null,
-   "author": "Nobel foundation",
+   "width": 330,
+   "height": 232,
+   "shows": {
+    "de": "Ernest Lawrence und Jesse Beams an der Universität Yale",
+    "en": "Ernest Lawrence and Jesse Beams at Yale University"
+   },
+   "author": "Donald Cooksey / Lawrence Berkeley National Laboratory",
    "licence": "Public domain",
    "licenceUrl": "",
-   "source": "https://commons.wikimedia.org/wiki/File:Ernest_Lawrence.jpg"
+   "source": "https://commons.wikimedia.org/wiki/File:Ernest_O._Lawrence_and_Jesse_W._Beams_at_Yale_University.jpg"
   }
  },
  "Edwin McMillan": {
@@ -3846,13 +3864,16 @@
   },
   "picture": {
    "file": "edwin-mcmillan",
-   "width": 220,
+   "width": 217,
    "height": 330,
-   "shows": null,
-   "author": "Nobel Foundation",
-   "licence": "Public domain",
-   "licenceUrl": "",
-   "source": "https://commons.wikimedia.org/wiki/File:Edwin_McMillan_Nobel.jpg"
+   "shows": {
+    "de": "Edwin McMillan 1974",
+    "en": "Edwin McMillan in 1974"
+   },
+   "author": "Landesarchiv Baden-Württemberg, Staatsarchiv Freiburg, W 134 Nr. 101110 / Willy Pragher",
+   "licence": "CC BY 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:24_Tagung_1974_Chemiker-_Edwin_M._Mc_Millan_-_LABW_-_Staatsarchiv_Freiburg_W_134_Nr._101110.jpeg"
   }
  },
  "Chicago Pile-1": {
@@ -3984,7 +4005,7 @@
    "width": 330,
    "height": 237,
    "shows": null,
-   "author": "egE3f_wDueWd4A at Google Cultural Institute maximum zoom level",
+   "author": "Google Art Project",
    "licence": "Public domain",
    "licenceUrl": "",
    "source": "https://commons.wikimedia.org/wiki/File:The_Temple_Scroll_(11Q20)_-_Google_Art_Project.jpg"
@@ -4025,13 +4046,16 @@
   },
   "picture": {
    "file": "john-cockcroft",
-   "width": 233,
+   "width": 258,
    "height": 330,
-   "shows": null,
-   "author": "Nobel foundation",
-   "licence": "Public domain",
-   "licenceUrl": "",
-   "source": "https://commons.wikimedia.org/wiki/File:Cockcroft.jpg"
+   "shows": {
+    "de": "John Cockcroft 1961",
+    "en": "John Cockcroft in 1961"
+   },
+   "author": "Anefo",
+   "licence": "CC0",
+   "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "source": "https://commons.wikimedia.org/wiki/File:Engelse_natuurkundige_Sir_John_Cockrott_krijgt_Atomen_voor_de_vrede_prijs,_Bestanddeelnr_911-9628.jpg"
   }
  },
  "Obninsk Nuclear Power Plant": {
@@ -4229,13 +4253,16 @@
   },
   "picture": {
    "file": "maria-goeppert-mayer",
-   "width": 233,
+   "width": 261,
    "height": 330,
-   "shows": null,
-   "author": "Nobel foundation",
+   "shows": {
+    "de": "Maria Goeppert Mayer",
+    "en": "Maria Goeppert Mayer"
+   },
+   "author": "US Department of Energy",
    "licence": "Public domain",
    "licenceUrl": "",
-   "source": "https://commons.wikimedia.org/wiki/File:Maria_Goeppert-Mayer.jpg"
+   "source": "https://commons.wikimedia.org/wiki/File:Maria_Goeppert-Mayer_portrait.jpg"
   }
  },
  "Island of stability": {
