@@ -46,7 +46,7 @@ data "aws_iam_policy_document" "maintainer" {
     resources = ["${aws_s3_bucket.state.arn}/bootstrap/*"]
   }
 
-  # The site bucket's whole lifecycle, by action group rather than s3:*, which would also cover
+  # The site bucket's and the logs bucket's whole lifecycle, by action group rather than s3:*, which would also cover
   # S3's account-level actions.
   statement {
     sid = "SiteBucket"
@@ -58,7 +58,42 @@ data "aws_iam_policy_document" "maintainer" {
       "s3:GetAccelerateConfiguration", "s3:GetReplicationConfiguration",
       "s3:GetObject", "s3:PutObject", "s3:DeleteObject",
     ]
-    resources = ["arn:aws:s3:::${local.site_bucket}", "arn:aws:s3:::${local.site_bucket}/*"]
+    resources = [
+      "arn:aws:s3:::${local.site_bucket}", "arn:aws:s3:::${local.site_bucket}/*",
+      "arn:aws:s3:::${local.logs_bucket}", "arn:aws:s3:::${local.logs_bucket}/*",
+    ]
+  }
+
+  # CloudFront's access logs, delivered by CloudWatch Logs in us-east-1: the source and destination
+  # by name, a delivery by its generated id, the distribution only when ours.
+  statement {
+    sid = "AccessLogDelivery"
+    actions = [
+      "logs:PutDeliverySource", "logs:GetDeliverySource", "logs:DeleteDeliverySource",
+      "logs:PutDeliveryDestination", "logs:GetDeliveryDestination", "logs:DeleteDeliveryDestination",
+      "logs:CreateDelivery", "logs:GetDelivery", "logs:DeleteDelivery", "logs:UpdateDeliveryConfiguration",
+      "logs:TagResource", "logs:UntagResource", "logs:ListTagsForResource",
+    ]
+    resources = [
+      "arn:aws:logs:us-east-1:${local.account_id}:delivery-source:${local.name_prefix}*",
+      "arn:aws:logs:us-east-1:${local.account_id}:delivery-destination:${local.name_prefix}*",
+      "arn:aws:logs:us-east-1:${local.account_id}:delivery:*",
+    ]
+  }
+  statement {
+    sid       = "AccessLogDeliveryList"
+    actions   = ["logs:DescribeDeliverySources", "logs:DescribeDeliveryDestinations", "logs:DescribeDeliveries"]
+    resources = ["*"]
+  }
+  statement {
+    sid       = "AccessLogDistribution"
+    actions   = ["cloudfront:AllowVendedLogDeliveryForResource"]
+    resources = ["arn:aws:cloudfront::${local.account_id}:distribution/*"]
+    condition {
+      test     = "StringEquals"
+      variable = "aws:ResourceTag/project"
+      values   = [local.project]
+    }
   }
 
   # CloudFront distributions are scoped by tag: created only with ours, changed (tags included)
