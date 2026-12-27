@@ -32,9 +32,14 @@ settings with their values; each can also be set by the address, such as `?view=
   cards show the same of their event's article (`article` in `events.json`); opening the text there stops the years. All
   of it is on the site itself (`doc/data.md`), so visitors' browsers ask nobody else for anything. The setting
   `previews` turns it off.
-- **Modes:** the normal mode is at `/`, the nerd mode at `/nerd`, the same page. The nerd mode adds the areas under
-  "Even nerdier", binding energy, spin, isomers and the settings in `NERDY` (`src/settings.ts`), which have their
-  defaults in the normal mode. The mode chosen with the glasses is remembered in the browser, so `/` leads back to it.
+- **Modes:** the normal mode is at `/`, the nerd mode at `/nerd`, the same page. The normal mode offers only the view and
+  the language (`PLAIN` in `src/settings.ts`); every other setting has its default there, unless the address asks for
+  it. The nerd mode adds the settings, the colours, amounts over time, the areas under "Even nerdier", and in the panel
+  binding energy, spin, isomers and where a nuclide comes from. The normal mode also calls beta plus and electron capture
+  just "beta plus" where the data does not tell them apart. The mode chosen with the glasses is remembered in the
+  browser, so `/` leads back to it.
+- **One play button:** beside the half-life; it plays and pauses. What happens stands beside the title of the decay
+  chain. With the map focused, the arrows left and right go step by step, and Esc ends it.
 - **Areas:** a selection beside the colours highlights an area, such as an element group, a decay chain, medicine or
   halo nuclei, and moves closer to it. A bar above the map says what it is about and what each notable nuclide is there
   for. The areas are in `src/content/areas.ts`; `?area=medicine` links to one.

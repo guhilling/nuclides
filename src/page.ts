@@ -5,8 +5,8 @@ import '@guhilling/design/palette.css';
 import '@guhilling/design/themes.css';
 import '@guhilling/design/layout.css';
 import './style.css';
-import { load } from './settings.ts';
+import { isNerd, load } from './settings.ts';
 
-const { scheme } = load(true);
+const { scheme } = load(isNerd());
 if (scheme === 'auto') delete document.documentElement.dataset.scheme;
 else document.documentElement.dataset.scheme = scheme;

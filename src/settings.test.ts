@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { NERDY, OPTIONS, PANEL, plain, readSettings } from './settings.ts';
+import { OPTIONS, PANEL, PLAIN, plain, readSettings } from './settings.ts';
 import { TEXTS } from './content/texts.ts';
 
 it('starts with the first option of each, in the browser’s language', () => {
@@ -29,8 +29,10 @@ it('has a name in both languages for every setting and option in the panel', () 
 
 it('keeps to the defaults of what the normal mode does not offer, unless the address asks', () => {
   const chosen = readSettings('{"magic":false,"colour":"binding","pace":"2"}', '', ['de']);
-  expect(plain(chosen, '')).toMatchObject({ magic: true, colour: 'decay', pace: '2' });
+  expect(plain(chosen, '')).toEqual(readSettings(null, '', ['de']));
   const asked = readSettings(null, '?magic=false&colour=binding', ['de']);
   expect(plain(asked, '?magic=false&colour=binding')).toMatchObject({ magic: false, colour: 'binding' });
-  expect(Object.values(PANEL).flat()).toEqual(expect.arrayContaining([...NERDY]));
+  expect(plain(readSettings('{"view":"space"}', '', ['en']), '')).toMatchObject({ view: 'space', lang: 'en' });
+  // Nothing the normal mode keeps would need the settings it does not have.
+  for (const key of PLAIN) expect(Object.values(PANEL).flat()).not.toContain(key);
 });
