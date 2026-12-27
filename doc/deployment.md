@@ -85,6 +85,11 @@ done). All commands run from the repository root.
 6. **Check**: `curl -sI https://nuclides.hilling.it/` shows `200` and the
    `content-security-policy` header.
 
+## Releases
+
+A release is a tag `vX.Y.Z` on `main`, the same as `version` in `package.json`, with the built site
+as a ZIP file for any web server. Deploying does not depend on it.
+
 ## Rolling back
 
 Revert the commit on `main` through a pull request; its merge deploys the result. Within 30 days,

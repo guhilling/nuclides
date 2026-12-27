@@ -175,6 +175,19 @@ test('opens quietly for those who prefer less motion', async ({ page }) => {
   await expect(page.locator('#player')).toBeEmpty();
 });
 
+test('shows the neutron in the periodic table only while it is chosen', async ({ page }) => {
+  await page.goto('/#H-1');
+  const picture = () => page.locator('#base').evaluate((canvas: HTMLCanvasElement) => canvas.toDataURL());
+  await page.waitForTimeout(300);
+  const without = await picture();
+  await page.fill('#search', 'n-1');
+  await page.press('#search', 'Enter');
+  await expect.poll(picture).not.toBe(without);
+  await page.fill('#search', 'H-1');
+  await page.press('#search', 'Enter');
+  await expect.poll(picture).toBe(without);
+});
+
 test('every setting can be changed, is kept, and can be reset', async ({ page }) => {
   await page.goto('/?intro=false');
   await page.getByRole('button', { name: 'Einstellungen' }).click();

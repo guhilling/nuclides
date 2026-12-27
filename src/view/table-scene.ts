@@ -7,7 +7,7 @@ import { FONT, type Camera, type Look, type Point, type Scene } from './scene.ts
 
 /** Column and row in the periodic table, both from 0. The lanthanides and actinides have rows of their own. */
 export function placeOf(z: number): [column: number, row: number] {
-  if (z === 0) return [1, 0]; // the neutron, beside hydrogen: that is what it decays into
+  if (z === 0) return [1, 0]; // the neutron, while it is chosen: beside hydrogen, into which it decays
   if (z >= 57 && z <= 71) return [z - 57 + 2, 7.35];
   if (z >= 89 && z <= 103) return [z - 89 + 2, 8.35];
   const noble = [2, 10, 18, 36, 54, 86, 118];
@@ -35,6 +35,8 @@ type Box = [x: number, y: number, width: number, height: number];
 export class TableScene implements Scene {
   readonly bend = 0.22;
   unit = 1;
+  /** No element, so it shows only while it is the chosen nuclide. */
+  hasNeutron = false;
   #chart: Chart;
   #elements: { z: number; isotopes: Nuclide[]; main: Nuclide }[];
   #tiles = new Map<number, Box>();
@@ -93,6 +95,7 @@ export class TableScene implements Scene {
   draw(g: CanvasRenderingContext2D, look: Look): void {
     const { colours, settings, names } = look;
     for (const { z, isotopes, main } of this.#elements) {
+      if (!z && !this.hasNeutron) continue;
       const [x, y, w, h] = this.#tiles.get(z)!;
       const shown = Math.max(...isotopes.map(look.opacity));
       g.globalAlpha = Math.max(0.12, shown);
@@ -163,6 +166,7 @@ export class TableScene implements Scene {
 
   hit(x: number, y: number): Nuclide | null {
     for (const { z, isotopes, main } of this.#elements) {
+      if (!z && !this.hasNeutron) continue;
       const [left, top, w, h] = this.#tiles.get(z)!;
       if (x < left || x > left + w || y < top || y > top + h) continue;
       const bars = isotopes.every((isotope) => this.#cells.get(isotope)![1] + this.#cells.get(isotope)![3] > top + h * 0.8);
@@ -182,7 +186,7 @@ export class TableScene implements Scene {
       const [column, row] = placeOf(nuclide.z);
       const near = this.#elements
         .map(({ z, main }) => ({ main, place: placeOf(z) }))
-        .filter(({ place }) => place[0] === column && (dy > 0 ? place[1] < row : place[1] > row))
+        .filter(({ main, place }) => main.z > 0 && place[0] === column && (dy > 0 ? place[1] < row : place[1] > row))
         .sort((a, b) => Math.abs(a.place[1] - row) - Math.abs(b.place[1] - row));
       return near[0]?.main ?? null;
     }

@@ -36,6 +36,7 @@ const root = document.documentElement;
 const flatScene = new ChartScene(chart);
 const tableScene = new TableScene(chart);
 const clicker = new Clicker();
+for (const type of ['click', 'keydown'] as const) addEventListener(type, () => { if (settings.clicks) clicker.wake(); }, { capture: true });
 const names = { de: ELEMENTS.map(({ name }) => name.de), en: ELEMENTS.map(({ name }) => name.en) };
 const elementYears = ELEMENTS.map(({ year }) => year);
 const [base, over] = [find<HTMLCanvasElement>('#base'), find<HTMLCanvasElement>('#over')];
@@ -165,13 +166,16 @@ function tick(now: number): void {
     redraw('over');
     if (player.isDone && isIntro) stop();
   }
+  tableScene.hasNeutron = selected.z === 0;
   if (dirty.base) {
     scene().layout(map.clientWidth, map.clientHeight, camera, look);
     scene().draw(context(base), look);
   }
   if (dirty.over) {
     const g = context(over);
-    const focus = focusOn(focused());
+    let focus = focusOn(focused());
+    // The neutron has no place in the periodic table that a line could start from.
+    if (settings.view === 'table' && !tableScene.hasNeutron) focus = { ...focus, origins: focus.origins.filter(({ from }) => from.z > 0) };
     if (settings.view === 'table' && timeline.year === LAST_YEAR) {
       for (const z of new Set([focus.nuclide, ...focus.flow.nuclides].map((x) => x.z))) tableScene.outline(g, z, look.colours.accent, 3.5);
     }
@@ -329,7 +333,7 @@ function showPlayer(): void {
   const current = player.current(flow);
   const swarming = player.atoms.length > 0;
   const ways = chart.branches(current).filter(({ share }) => share >= LEAST);
-  const text = player.isDone && swarming ? t.finished : swarming ? t.atomsLeft(player.atomsLeft) : t.playing(current.id, lifeOf(current, settings.lang));
+  const text = player.isDone && swarming ? t.finished : swarming ? t.atomsLeft(player.atomsLeft) : current.stable ? `${current.id} · ${lifeOf(current, settings.lang)}` : t.playing(current.id, lifeOf(current, settings.lang));
   // One way out is explained; of several, each is named with its share.
   const more = swarming ? '' : ways.length === 1 ? t.emits[familyOf(ways[0]!.mode)] : ways.map(({ mode, to, share }) => `${signOf(mode)} ${formatShare(share * 100, settings.lang)} → ${to?.id ?? daughterOf(current, mode) ?? t.fissionTo}`).join(', ');
   if (!playerBox.children.length) {
