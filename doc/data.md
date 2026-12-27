@@ -15,14 +15,19 @@ The paper is open access under [CC BY 3.0](https://creativecommons.org/licenses/
 DOI, version of record), so the data may be shown and adapted as long as the source is named. The site names it on the
 page itself and says that the data was adapted.
 
-The *Karlsruhe Nuclide Chart* article of 2019 ([doi:10.1051/epjn/2019004](https://doi.org/10.1051/epjn/2019004), CC BY 4.0)
-describes that chart; it is not a table of data, and none of our numbers come from it. The black upper part for nuclides
-as old as the Earth follows its example.
+Two articles on the *Karlsruhe Nuclide Chart*, both CC BY 4.0, describe that chart: the 10th edition
+([doi:10.1051/epjn/2019004](https://doi.org/10.1051/epjn/2019004), 2019) and its history up to the 11th
+([doi:10.1051/epjn/2024009](https://doi.org/10.1051/epjn/2024009), 2024). Neither is a table of data, and none of our numbers
+come from them. The black upper part for nuclides as old as the Earth follows their example.
 
-It also served as a cross-check on 27 December 2026. Its thorium-232 series and the decays of the 26 nuclides looked up
-agree with ours, most half-lives to three digits. The largest difference is caesium-135, with 1.33 million years here
-and 2.3 million there; NUBASE2020 is the newer evaluation. Of the 47 nuclides the article lists as new, 43 are here. Ni-54m and Th-229m live
-for less than a millisecond, and Cl-29m and Ar-30m are not in NUBASE.
+They also served as a cross-check on 27 December 2026:
+
+- The thorium-232 and actinium-225 series agree with ours step by step, and so do the decays of the other nuclides
+  looked up.
+- Most half-lives agree to two or three digits. The largest difference is caesium-135, with 1.33 million years here and
+  2.3 million in the 10th edition. Double beta decays differ by up to a fifth: tellurium-128 and -130.
+- Of the 47 nuclides new in the 10th edition, 44 are here. Ni-54m lives for less than a millisecond, and Cl-29m and Ar-30m
+  are not in NUBASE.
 
 ## What is kept
 
@@ -30,6 +35,7 @@ for less than a millisecond, and Cl-29m and Ar-30m are not in NUBASE.
   properties are predicted. The site says so.
 - Isomers that live for at least a millisecond, with NUBASE's letters: `m` and `n`, and `p`, `q`, `r`, `x` where there are
   more. What medicine calls Lu-177m is Lu-177p there. Isomers marked `non-exist`, which later work refuted, are left out.
+  Th-229m is kept although it lives for 7 microseconds only, because of the nuclear clock.
 - `<`, `>`, `~`, `#` (from systematics) and `?` (expected, never measured), so that an estimate stays recognisable.
 
 ## How shares are read
