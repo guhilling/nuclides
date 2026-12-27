@@ -21,7 +21,8 @@ a page loaded before a deploy still finds its files; they are a few kilobytes ea
 Security headers: `Content-Security-Policy` with `'self'` only for scripts, styles, fonts, images
 (plus `data:` images) and connections, `'unsafe-inline'` for styles only (for style attributes), no
 inline scripts, no framing; HSTS for two years; `nosniff`; strict referrer policy;
-`Cross-Origin-Opener-Policy: same-origin`. They are in `deployment/aws-tofu/site/functions/viewer-response.js`.
+`Cross-Origin-Opener-Policy: same-origin`. They are in `deployment/aws-tofu/site/functions/viewer-response.js`;
+`npm run preview` and the browser tests send the same headers, so a page they would break fails in CI.
 A missing file shows the chart's own `index.html` with status 404 (without the headers: CloudFront
 functions do not run on error responses).
 
@@ -97,8 +98,6 @@ re-running the *Deploy* run of the commit to go back to is quicker.
   `hilling.it` zone, by Route 53's condition keys. If AWS compares the names differently than
   assumed (for example with a trailing dot), the first `site` apply fails at a record; widen the
   values in `bootstrap/maintainer.tf` (statement `ZoneRecords`) and apply `bootstrap/` again.
-- The site needs `npm ci` and `npm run build` to work and to write `dist/` with hashed files in
-  `dist/assets/` (Vite's default).
 - The legal notice and privacy page links (issue 17, done-when) are site content, not part of
   this infrastructure.
 
