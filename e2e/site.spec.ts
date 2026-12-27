@@ -157,6 +157,8 @@ test('every setting can be changed, is kept, and can be reset', async ({ page })
 test('runs under the headers of the published site', async ({ page }) => {
   const response = await page.goto('/');
   expect(response!.headers()['content-security-policy']).toContain("default-src 'self'");
+  // Safari would then find neither scripts nor styles on localhost.
+  expect(response!.headers()['content-security-policy']).not.toContain('upgrade-insecure-requests');
   await expect(heading(page)).toHaveText('238U');
   expect(await page.evaluate(async () => [...(await document.fonts.ready)].filter(({ status }) => status === 'loaded').length)).toBeGreaterThan(0);
 });
