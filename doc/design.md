@@ -32,6 +32,9 @@ settings with their values; each can also be set by the address, such as `?view=
   cards show the same of their event's article (`article` in `events.json`); opening the text there stops the years. All
   of it is on the site itself (`doc/data.md`), so visitors' browsers ask nobody else for anything. The setting
   `previews` turns it off.
+- **Areas:** a selection beside the colours highlights an area, such as an element group, a decay chain, medicine or
+  halo nuclei, and moves closer to it. A bar above the map says what it is about and what each notable nuclide is there
+  for. The areas are in `src/content/areas.ts`; `?area=medicine` links to one.
 - **Periodic table:** each tile, backed in blue or grey and with a rim (`CARDS` in `src/view/colours.ts`), holds
   the element's isotopes, the lightest first. Decays to the right run above, those to the left below. The neutron is no element: it
   stands beside hydrogen, into which it decays, only while it is chosen.

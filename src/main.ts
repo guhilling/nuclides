@@ -4,6 +4,7 @@ import '@guhilling/design/palette.css';
 import '@guhilling/design/themes.css';
 import '@guhilling/design/layout.css';
 import './style.css';
+import { AREAS, GROUPS, membersOf, remarkOn, type Area } from './content/areas.ts';
 import { ELEMENTS } from './content/elements.ts';
 import { TEXTS } from './content/texts.ts';
 import file from './data/nuclides.json';
@@ -43,6 +44,9 @@ const [base, over] = [find<HTMLCanvasElement>('#base'), find<HTMLCanvasElement>(
 const [map, strip, details, playerBox] = [find('#map'), find('#strip'), find('#details'), find('#player')];
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 
+/** Can be linked to: `?area=medicine`. Read before a change of settings clears the address. */
+let area: Area | null = AREAS.find(({ id }) => id === new URLSearchParams(location.search).get('area')) ?? null;
+let members: Set<Nuclide> | null = area && new Set(membersOf(area, chart));
 let settings = load();
 /** The nuclide the address names, if there is one. */
 function asked(): Nuclide | undefined {
@@ -56,9 +60,9 @@ function asked(): Nuclide | undefined {
 /** The four long decay series: uranium-radium, uranium-actinium, thorium and neptunium. */
 const SERIES = ['U-238', 'U-235', 'Th-232', 'Np-237'];
 /** A visit that no link leads to a nuclide starts with one of them; a reload counts as such a visit too. */
-const isOpening = !asked() || window.history.state === 'opening';
+const isOpening = !area && !asked() || window.history.state === 'opening';
 const hasIntro = isOpening && settings.intro && !calm.matches;
-let selected = (isOpening ? undefined : asked()) ?? chart.get(hasIntro ? SERIES[Math.floor(Math.random() * SERIES.length)]! : 'U-238')!;
+let selected = (isOpening ? undefined : asked()) ?? (area && chart.get(area.start)) ?? chart.get(hasIntro ? SERIES[Math.floor(Math.random() * SERIES.length)]! : 'U-238')!;
 let hovered: Nuclide | null = null;
 let family: Family | null = null;
 let player: Player | null = null;
@@ -119,8 +123,10 @@ function prepare(): void {
     opacity(nuclide) {
       if (nuclide.year === null) {
         if (!settings.predicted || timeline.year < LAST_YEAR) return 0;
+        if (members && !members.has(nuclide)) return 0.08;
       } else if (!history.isKnown(nuclide, timeline.year)) return 0.1;
       if (family && !chart.branches(nuclide).some(({ mode, share }) => share >= 0.03 && familyOf(mode) === family)) return 0.12;
+      if (members && !members.has(nuclide)) return 0.14;
       if (basin && !basin.has(nuclide)) return 0.14;
       return nuclide.year === null ? 0.4 : 1;
     },
@@ -229,7 +235,8 @@ function showTop(): void {
   rebuild(find('#top'), [
     h('span', { class: 'name', 'aria-hidden': 'true' }, t.title),
     choice('view', t.viewLabel, t.views),
-    h('label', { class: 'pick' }, t.colourLabel, h('select', { id: 'colour', onchange: (event: Event) => change({ colour: (event.target as HTMLSelectElement).value as Settings['colour'] }) }, OPTIONS.colour.map((value) => h('option', { value, selected: settings.colour === value }, t.colours[value])))),
+    h('label', { class: 'pick' }, h('span', {}, t.colourLabel), h('select', { id: 'colour', onchange: (event: Event) => change({ colour: (event.target as HTMLSelectElement).value as Settings['colour'] }) }, OPTIONS.colour.map((value) => h('option', { value, selected: settings.colour === value }, t.colours[value])))),
+    h('select', { id: 'areas', 'aria-label': t.areaLabel, onchange: (event: Event) => explore((event.target as HTMLSelectElement).value) }, h('option', { value: '' }, t.areasAll), GROUPS.map((group) => h('optgroup', { label: t.areaGroups[group] }, AREAS.filter((x) => x.group === group).map(({ id, title }) => h('option', { value: id, selected: area?.id === id }, title[settings.lang]))))),
     search,
     h('datalist', { id: 'names' }, names[settings.lang].slice(1).map((name) => h('option', { value: name }))),
     h(
@@ -285,6 +292,38 @@ function filterBy(next: Family | null): void {
 function showDetails(): void {
   rebuild(details, describe(focused(), chart, texts(), settings.lang, pageColours, play, settings.previews && !glanced()));
   showGlance();
+  showArea();
+}
+
+/** What the chosen area is about, with its notable nuclides and what the one in focus is there for. */
+function showArea(): void {
+  const t = texts();
+  const { lang } = settings;
+  if (!area) return find('#area').replaceChildren();
+  const remark = remarkOn(area, focused(), chart);
+  const url = `https://${lang}.wikipedia.org/wiki/${encodeURIComponent(area.article[lang].replaceAll(' ', '_'))}`;
+  rebuild(find('#area'), [
+    h('div', {}, h('h2', {}, area.title[lang]), h('p', {}, area.text[lang], ' ', h('a', { href: url, target: '_blank', rel: 'noreferrer' }, 'Wikipedia'))),
+    h(
+      'div',
+      {},
+      area.items && h('ul', { class: 'chips' }, area.items.map(([id, de, en]) => h('li', {}, h('a', { href: `#${id}`, title: lang === 'de' ? de : en, 'aria-current': remark?.[0] === id && 'true' }, id)))),
+      area.items && h('p', { class: 'remark' }, remark ? [h('b', {}, remark[0]), `: ${lang === 'de' ? remark[1] : remark[2]}`] : '\u00a0'),
+    ),
+    h('button', { class: 'icon', 'aria-label': t.areasAll, title: t.areasAll, onclick: () => explore('') }, icon('close')),
+  ]);
+}
+
+/** Highlights an area and moves closer to it; an empty name ends that. */
+function explore(id: string): void {
+  guide.end();
+  if (timeline.year < LAST_YEAR || timeline.isPlaying) timeline.stop();
+  stop();
+  area = AREAS.find((x) => x.id === id) ?? null;
+  members = area && new Set(membersOf(area, chart));
+  if (area) select(chart.get(area.start)!);
+  showAll();
+  moveTo(members ? closeTo([...members]) : { ...START, tilt: camera.tilt });
 }
 
 /** Under the pointer, the article stands at the lower right of the map; without one, in the panel, where its links can be used. */
@@ -410,7 +449,7 @@ function showPanel(): void {
   const contents = {
     help: () => helpPanel(texts(), close),
     settings: () => settingsPanel(settings, texts(), change, reset, close),
-    tours: () => toursPanel(texts(), settings.lang, (tour) => { close(); guide.start(tour); }, close),
+    tours: () => toursPanel(texts(), settings.lang, (tour) => { close(); explore(''); guide.start(tour); }, close),
   };
   panelBox.replaceChildren(...contents[panel]());
 }
@@ -474,6 +513,7 @@ function change(part: Partial<Settings>, keep = true): void {
   }
   if (changed('lang') && panel) queueMicrotask(showPanel);
   showAll();
+  if (changed('view') && members) moveTo(closeTo([...members]));
 }
 
 function showAll(): void {
@@ -650,6 +690,7 @@ addEventListener('keydown', (event) => {
   else if (player) stop();
   else if (guide.isOpen) guide.end();
   else if (timeline.year < LAST_YEAR || timeline.isPlaying) timeline.stop();
+  else if (area) explore('');
 });
 addEventListener('click', (event) => {
   if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
@@ -683,4 +724,5 @@ if (hasIntro) {
   play();
   isIntro = true;
 }
+if (members) moveTo(closeTo([...members]));
 void document.fonts.ready.then(() => redraw());

@@ -6,10 +6,12 @@ import events from './events.json';
 import previews from '../data/previews.json';
 import { isUsable } from '../../tools/previews.ts';
 import { ARTICLES, type Previews } from './previews.ts';
+import { AREAS, membersOf } from './areas.ts';
 import { TOURS } from './tours.ts';
 import file from '../data/nuclides.json';
 import { Chart } from '../model/chart.ts';
 import type { NuclideFile } from '../model/load.ts';
+import type { Nuclide } from '../model/nuclide.ts';
 
 it('has all elements, in both languages', () => {
   expect(ELEMENTS.map(({ symbol }) => symbol)).toEqual(SYMBOLS);
@@ -53,4 +55,37 @@ it('has tours that only visit nuclides there are, and play only what decays', ()
       if (play) expect(chart.branches(chart.get(id)!).length, id).toBeGreaterThan(0);
     }
   }
+});
+
+it('has areas in both languages, with a start of their own and only nuclides there are', () => {
+  const chart = new Chart(file as unknown as NuclideFile);
+  expect(new Set(AREAS.map(({ id }) => id)).size).toBe(AREAS.length);
+  for (const area of AREAS) {
+    for (const text of [area.title, area.text, area.article]) expect(text.de && text.en, area.id).toBeTruthy();
+    for (const [id, de, en] of area.items ?? []) {
+      expect(chart.get(id), id).toBeDefined();
+      expect(de && en, id).toBeTruthy();
+    }
+    const start = chart.get(area.start)!;
+    const members = membersOf(area, chart);
+    expect(members.length, area.id).toBeGreaterThan(4);
+    expect(members.some(({ z, n }) => z === start.z && n === start.n), area.id).toBe(true);
+  }
+});
+
+it('puts nuclides into the areas they belong to', () => {
+  const chart = new Chart(file as unknown as NuclideFile);
+  const ids = (id: string) => membersOf(AREAS.find((area) => area.id === id)!, chart).map((x) => x.id);
+  const ground = (test: (x: Nuclide) => boolean) => chart.ground.filter(test).map((x) => x.id);
+  expect(ids('uranium-series')).toEqual(expect.arrayContaining(['U-238', 'Ra-226', 'Rn-222', 'Pb-206']));
+  expect(ids('plutonium-chain')).toContain('Pb-207');
+  expect(ids('primordial')).toEqual(expect.arrayContaining(['K-40', 'Bi-209', 'Th-232']));
+  expect(new Set(ids('magic'))).toEqual(new Set(['He-4', 'O-16', 'Ca-40', 'Ca-48', 'Ni-48', 'Ni-56', 'Ni-78', 'Sn-100', 'Sn-132', 'Pb-208']));
+  // The four stable ones by the data; the fifth is an isomer on the tile of Ta-180.
+  expect(ids('odd-odd')).toEqual([...ground(({ stable, z, n }) => stable && z % 2 === 1 && n % 2 === 1), 'Ta-180']);
+  // Everything called a doubly magic nucleus has full shells, and nothing outside the last area is without a stable isotope below bismuth.
+  const magic = [2, 8, 20, 28, 50, 82, 126];
+  for (const id of ids('magic')) expect(magic.includes(chart.get(id)!.z) && magic.includes(chart.get(id)!.n), id).toBe(true);
+  const missing = Array.from({ length: 118 }, (_, i) => i + 1).filter((z) => !chart.ground.some((x) => x.z === z && x.stable));
+  expect(new Set(ids('no-stable').map((id) => chart.get(id)!.z))).toEqual(new Set(missing));
 });
