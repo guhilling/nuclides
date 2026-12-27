@@ -456,7 +456,7 @@ function showStrip(): void {
       { class: 'head' },
       h('h2', {}, title),
       nerd && h('div', { class: 'nav', role: 'group', 'aria-label': t.stripLabel }, OPTIONS.strip.map((value) => h('button', { 'aria-pressed': String(settings.strip === value), onclick: () => change({ strip: value }) }, t.strips[value]))),
-      !decays && !area?.route && focusOn(selected).origins.length > 0 && h('span', { class: 'dashed' }, t.dashed),
+      !decays && !area?.route && focusOn(selected).origins.some(({ from }) => from.z > 0 || settings.view !== 'table') && h('span', { class: 'dashed' }, t.dashed),
       h('output', { id: 'now' }),
     ),
     ...(decays ? [chain ? drawChain(chart, flow, pageLook(), t, settings.lang, width) : drawAmounts(chart, selected, t, settings.lang, width)] : []),

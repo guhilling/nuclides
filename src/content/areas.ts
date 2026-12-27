@@ -345,7 +345,7 @@ export const AREAS: Area[] = [
     title: { de: 'Wo Gold entsteht', en: 'Where gold is made' },
     text: { de: 'Verschmelzen Neutronensterne, fangen Kerne in Sekunden sehr viele Neutronen ein. An den magischen Zahlen 50, 82 und 126 staut sich der Weg. Danach wird durch Betazerfälle aus Kernen der Masse 197 Gold. Die allerschwersten spalten sich, und ihre Bruchstücke fangen wieder Neutronen ein.', en: 'When neutron stars merge, nuclei capture a great many neutrons within seconds. The path is held up at the magic numbers 50, 82 and 126. Then beta decays turn nuclei of mass 197 into gold. The very heaviest split, and their fragments capture neutrons again.' },
     route: {
-      reaction: { de: 'fängt Neutronen ein (vereinfacht; der wahre Weg liegt weiter rechts, meist außerhalb der Karte)', en: 'captures neutrons (simplified; the real path lies further to the right, mostly outside the chart)' },
+      reaction: { de: 'fängt Neutronen ein, mit Betazerfällen dazwischen (vereinfacht; der wahre Weg liegt weiter rechts, meist außerhalb der Karte)', en: 'captures neutrons, with beta decays in between (simplified; the real path lies further to the right, mostly outside the chart)' },
       steps: [
         ['Ni-78', 'Cu-79', 'reaction'], ['Cu-79', 'Zn-80', 'reaction'], ['Zn-80', 'Ag-129', 'reaction'],
         ['Ag-129', 'Cd-130', 'reaction'], ['Cd-130', 'In-131', 'reaction'], ['In-131', 'W-197', 'reaction'],

@@ -74,12 +74,12 @@ export function drawHint(g: CanvasRenderingContext2D, scene: Scene, nuclide: Nuc
 /** The way through an area, as arrows: reactions in the colour of text, decays in that of the chains. */
 export function drawRoute(g: CanvasRenderingContext2D, scene: Scene, steps: { from: Nuclide; to: Nuclide; isDecay: boolean }[], { colours }: Look): void {
   g.lineCap = g.lineJoin = 'round';
-  const head = Math.max(6, Math.min(11, scene.unit * 0.3));
   for (const { from, to, isDecay } of steps) {
     const [a, b] = [scene.centre(from), scene.centre(to)];
     const length = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
     // Long ones are flat, so that they stay on the map.
     const curve = new Curve(a, b, Math.min(scene.bend || 0.12, 70 / length));
+    const head = Math.min(length * 0.35, Math.max(6, Math.min(11, scene.unit * 0.3)));
     // Between the names of the two, but never less than a third of the way.
     const cut = Math.min(0.32, (scene.unit * 0.42) / length);
     const points = Array.from({ length: 25 }, (_, i) => curve.at(cut + (i / 24) * (1 - 2 * cut)));
