@@ -304,13 +304,14 @@ test('goes back to where the visit began', async ({ page }) => {
 
 test('has a legal notice and a privacy policy', async ({ page }) => {
   await page.goto('/?scheme=light');
-  await expect(page.getByRole('link', { name: 'Impressum' })).toHaveAttribute('href', 'https://hilling.it/impressum/');
-  await page.getByRole('link', { name: 'Datenschutz' }).click();
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Datenschutz');
-  const { violations } = await new AxeBuilder({ page }).analyze();
-  expect(violations.map(({ id }) => id)).toEqual([]);
-  await page.getByRole('link', { name: 'Nuklidkarte' }).click();
-  await expect(page.locator('#map')).toBeVisible();
+  for (const name of ['Impressum', 'Datenschutz']) {
+    await page.getByRole('link', { name }).click();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(name);
+    const { violations } = await new AxeBuilder({ page }).analyze();
+    expect(violations.map(({ id }) => id)).toEqual([]);
+    await page.getByRole('link', { name: 'Nuklidkarte' }).click();
+    await expect(page.locator('#map')).toBeVisible();
+  }
 });
 
 test('explores an area', async ({ page }) => {
