@@ -47,7 +47,8 @@
   "Fermium": {
     "file": "Fermium-Ytterbium Alloy.jpg",
     "de": "Ytterbium mit einer Spur Fermium",
-    "en": "Ytterbium with a trace of fermium"
+    "en": "Ytterbium with a trace of fermium",
+    "author": "Ben E. Lewis"
   },
   "Mendelevium": {
     "file": "Berkeley 60-inch cyclotron.jpg",
@@ -143,7 +144,8 @@
   "X-ray": {
     "file": "First medical X-ray by Wilhelm Röntgen of his wife Anna Bertha Ludwig's hand - 18951222.gif",
     "de": "Röntgens Aufnahme der Hand seiner Frau, 1895",
-    "en": "Röntgen’s picture of his wife’s hand, 1895"
+    "en": "Röntgen’s picture of his wife’s hand, 1895",
+    "author": "Wilhelm Röntgen"
   },
   "Rutherford scattering experiments": {
     "file": "Geiger-Marsden experiment expectation and result.svg",
@@ -156,14 +158,16 @@
     "en": "The opening in 1825, painted later by John Dobbin"
   },
   "Transistor": {
-    "file": "Replica-of-first-transistor.jpg",
-    "de": "Nachbau des ersten Transistors",
-    "en": "Replica of the first transistor"
+    "file": "The First Transistor ever made, built in 1947 - Bell Labs.jpg",
+    "de": "Der erste Transistor von 1947, ausgestellt in den Bell Labs",
+    "en": "The first transistor of 1947, on display at Bell Labs",
+    "author": "Windell Oskay"
   },
   "World Wide Web": {
     "file": "First Web Server.jpg",
     "de": "Der Rechner, der am CERN als erster Webserver diente",
-    "en": "The computer that was the first web server, at CERN"
+    "en": "The computer that was the first web server, at CERN",
+    "author": "Coolcaesar"
   },
   "CERN": {
     "file": "Globe of Science and Innovation.jpg",
@@ -349,5 +353,41 @@
   },
   "William Ramsay": {
     "rights": "Portrait of the Nobel laureate of 1904, more than 100 years old"
+  },
+  "Beryllium": {
+    "author": "Alchemist-hp (www.pse-mendelejew.de)"
+  },
+  "Vanadium": {
+    "author": "Alchemist-hp (www.pse-mendelejew.de)"
+  },
+  "Zirconium": {
+    "author": "Alchemist-hp (www.pse-mendelejew.de)"
+  },
+  "Sodium": {
+    "author": "Dnn87"
+  },
+  "Caesium": {
+    "author": "Dnn87"
+  },
+  "Lanthanum": {
+    "author": "Jurii"
+  },
+  "Calcium": {
+    "author": "范皓程"
+  },
+  "Neptunium": {
+    "author": "James St. John, Arònel123"
+  },
+  "Californium": {
+    "author": "US Department of Energy"
+  },
+  "Einsteinium": {
+    "author": "R. G. Haire, US Department of Energy; Materialscientist"
+  },
+  "Amedeo Avogadro": {
+    "author": ""
+  },
+  "Glenn T. Seaborg": {
+    "author": "US Atomic Energy Commission"
   }
 }
