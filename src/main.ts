@@ -433,7 +433,7 @@ function change(part: Partial<Settings>, keep = true): void {
     else moveTo({ ...START, tilt: settings.view === 'space' ? 1 : 0 });
   }
   if (changed('colour')) family = null;
-  if (changed('lang')) {
+  if (changed('lang', 'previews')) {
     timeline.clear();
     guide.render();
   }

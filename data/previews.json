@@ -57,7 +57,8 @@
   "Nobelium": {
     "file": "AlfredNobel2.jpg",
     "de": "Alfred Nobel, nach dem das Element heißt",
-    "en": "Alfred Nobel, after whom the element is named"
+    "en": "Alfred Nobel, after whom the element is named",
+    "author": ""
   },
   "Lawrencium": {
     "file": "Ernest Lawrence.jpg",
@@ -77,7 +78,8 @@
   "Seaborgium": {
     "file": "Seaborg in lab - restoration.jpg",
     "de": "Glenn Seaborg, nach dem das Element heißt",
-    "en": "Glenn Seaborg, after whom the element is named"
+    "en": "Glenn Seaborg, after whom the element is named",
+    "author": "restored by Bammesk"
   },
   "Bohrium": {
     "file": "Niels Bohr.jpg",
@@ -169,7 +171,8 @@
   "Large Hadron Collider": {
     "file": "CERN LHC Tunnel1.jpg",
     "de": "Im Tunnel des Beschleunigers",
-    "en": "In the tunnel of the accelerator"
+    "en": "In the tunnel of the accelerator",
+    "author": "Julian Herzog"
   },
   "James Chadwick": {
     "file": "Sir Ernest Rutherfords laboratory, early 20th century. (9660575343).jpg",
@@ -207,5 +210,64 @@
   },
   "Arsenic": {
     "author": "Tomihahndorf, Materialscientist"
+  },
+  "Aluminium": {
+    "author": "images-of-elements.com"
+  },
+  "Antimony": {
+    "author": "images-of-elements.com"
+  },
+  "Tellurium": {
+    "author": "images-of-elements.com"
+  },
+  "Samarium": {
+    "author": "images-of-elements.com"
+  },
+  "Gadolinium": {
+    "author": "images-of-elements.com"
+  },
+  "Terbium": {
+    "author": "images-of-elements.com"
+  },
+  "Holmium": {
+    "author": "images-of-elements.com"
+  },
+  "Irène Joliot-Curie": {
+    "author": "Wellcome Collection"
+  },
+  "Otto Hahn": {
+    "author": "Basch / Anefo"
+  },
+  "Dmitri Mendeleev": {
+    "author": ""
+  },
+  "Obninsk Nuclear Power Plant": {
+    "author": "RIA Novosti archive, image #409173 / Pavel Bykov"
+  },
+  "Rhodium": {
+    "author": "Alchemist-hp (www.pse-mendelejew.de), Purpy Pupple"
+  },
+  "Super-Kamiokande": {
+    "file": "Super-Kamiokande Detector.jpg",
+    "de": "Zeichnung des Detektors Super-Kamiokande",
+    "en": "Drawing of the Super-Kamiokande detector"
+  },
+  "Oganesson": {
+    "de": "Juri Oganessjan, nach dem das Element heißt, auf einer Briefmarke",
+    "en": "Yuri Oganessian, after whom the element is named, on a stamp"
+  },
+  "Hennig Brand": {
+    "de": "So stellte sich der Maler Joseph Wright die Entdeckung des Phosphors rund hundert Jahre später vor",
+    "en": "How the painter Joseph Wright imagined the discovery of phosphorus about a hundred years later"
+  },
+  "Electrical telegraph": {
+    "de": "Ein Nadeltelegraf von Cooke und Wheatstone, ein Vorläufer in England",
+    "en": "A needle telegraph by Cooke and Wheatstone, a forerunner in England"
+  },
+  "W and Z bosons": {
+    "german": "W-Boson"
+  },
+  "Island of stability": {
+    "german": null
   }
 }

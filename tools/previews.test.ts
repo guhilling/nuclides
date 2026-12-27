@@ -7,6 +7,8 @@ it('takes only licences for which naming the author and the licence is enough', 
 });
 
 it('reads the author out of the HTML', () => {
+  expect(plain('Alchemist-hp ( <a>talk</a>) ( <a>www.x.de</a>)')).toBe('Alchemist-hp (www.x.de)');
+  expect(plain('<b>Unknown author</b><i>Unknown author</i>')).toBe('');
   expect(plain('<a href="//x">Jurii</a> &amp;  <span>B&#39;s</span>, 2009')).toBe("Jurii & B's, 2009");
 });
 

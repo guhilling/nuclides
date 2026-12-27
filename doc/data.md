@@ -34,11 +34,12 @@ They also served as a cross-check on 27 December 2026:
 `npm run previews` writes `src/data/previews.json` and `src/previews/` for all elements and historic events. Look at the
 result before committing it: articles and pictures change every day.
 
-- **Texts:** the first sentences of the German and the English article, CC BY-SA 4.0. Pronunciation and word history in
-  brackets are left out; the site calls them shortened excerpts.
+- **Texts:** the first sentences of the German and the English article, CC BY-SA 4.0. Pronunciation and longer
+  remarks in brackets are left out; the site calls them shortened excerpts.
 - **Pictures:** the English article's first picture, else the German one's, from Wikimedia Commons. `data/previews.json`
   names another file where the element itself, its glow, its use or its namesake can be seen better, with a caption in
-  both languages, and an author where Commons gives none that can be read.
+  both languages, and an author where Commons gives none that can be read. It can
+  also name the German article, or `null` where the linked one is about something else.
 - **Licences:** only those for which naming author and licence is enough (`tools/previews.ts`): public domain, CC0, CC BY,
   CC BY-SA, Free Art License and the like. The GFDL alone, "Attribution" with a notice of its own (Los Alamos), and
   the "fair use" pictures of the English Wikipedia are not used.

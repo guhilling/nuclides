@@ -14,8 +14,9 @@ import { isUsable, plain, shorten } from './previews.ts';
 const SIZE = 330;
 const LANGS = ['de', 'en'] as const;
 const read = (path: string) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
-/** What people chose: another Commons file than the article's first picture, what it shows, its author where Commons is unclear. */
-const choices = JSON.parse(read('data/previews.json')) as Record<string, { file?: string; de?: string; en?: string; author?: string }>;
+/** What people chose: another Commons file than the article's first picture, what it shows, its author where
+ * Commons is unclear, and the German article where Wikipedia links none (`null`: none that fits). */
+const choices = JSON.parse(read('data/previews.json')) as Record<string, { file?: string; de?: string; en?: string; author?: string; german?: string | null }>;
 
 /** Answers are kept, so that a second run asks only for what is new; delete the folder for everything afresh. */
 const CACHE = new URL('../node_modules/.cache/previews/', import.meta.url);
@@ -100,7 +101,8 @@ mkdirSync(CACHE, { recursive: true });
 
 const ARTICLE = { piprop: 'name', pilicense: 'free', pilimit: '50', exintro: '1', explaintext: '1', exlimit: '20', inprop: 'url' };
 const english = await query('en.wikipedia.org', names, { prop: 'langlinks|pageimages|extracts|info', lllang: 'de', lllimit: '500', ...ARTICLE });
-const germanOf = (name: string): string | undefined => english.get(name).langlinks?.[0]?.title.split('#')[0];
+const germanOf = (name: string): string | undefined =>
+  choices[name]?.german === null ? undefined : (choices[name]?.german ?? english.get(name).langlinks?.[0]?.title.split('#')[0]);
 const german = await query('de.wikipedia.org', names.map(germanOf).filter((title) => title !== undefined), { prop: 'pageimages|extracts|info', ...ARTICLE });
 const filesOf = (name: string): string[] =>
   (choices[name]?.file ? [choices[name].file] : [english.get(name).pageimage, german.get(germanOf(name) ?? '')?.pageimage])

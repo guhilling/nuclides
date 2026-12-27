@@ -16,9 +16,12 @@ export function plain(html: string): string {
     .replace(/\s+/g, ' ')
     .replace(/ ([,.;:)])/g, '$1')
     .trim()
+    .replace(/\( +/g, '(')
+    .replace(/ ?\((talk|Website)\)/g, '')
     .replace(/^User:/, '')
     // Commons gives an unknown author twice.
-    .replace(/^(.+) \1$/, '$1');
+    .replace(/^(.+) \1$/, '$1')
+    .replace(/^unknown( author)?$/i, '');
 }
 
 /** What an article's opening has in brackets: dates of life stay, short remarks too; pronunciation and word history go. */
