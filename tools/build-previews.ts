@@ -90,7 +90,7 @@ async function pictureOf(file: string, page: any, name: string): Promise<Picture
     width,
     height,
     shows: de && en ? { de, en } : null,
-    author: author ?? (authorOf(meta('Attribution'), meta('Artist')) || (/^https?:/.test(meta('Credit')) ? '' : meta('Credit'))),
+    author: author ?? (authorOf(meta('Attribution'), meta('Artist')) || (/^(https?:|own work$)/i.test(meta('Credit')) ? '' : meta('Credit'))),
     licence,
     licenceUrl: meta('LicenseUrl').replace(/^http:/, 'https:'),
     source: info.descriptionurl,

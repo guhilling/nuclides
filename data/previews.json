@@ -321,9 +321,10 @@
     "author": "Ed Westcott, US Department of Energy"
   },
   "Positron": {
-    "file": "Cosmic radiations in a diffusion cloud chamber.png",
-    "de": "Kosmische Strahlung in einer Nebelkammer; in ihren Spuren wurde das Positron entdeckt",
-    "en": "Cosmic rays in a cloud chamber; the positron was discovered in such tracks"
+    "file": "DESYNebelkammer.jpg",
+    "de": "Spuren in einer Nebelkammer am DESY; an einer solchen Spur wurde das Positron entdeckt",
+    "en": "Tracks in a cloud chamber at DESY; the positron was discovered by such a track",
+    "author": "Sploing"
   },
   "Technetium": {
     "author": "Marco Cardin, Double sharp"

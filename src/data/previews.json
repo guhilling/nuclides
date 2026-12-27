@@ -3677,15 +3677,15 @@
   "picture": {
    "file": "positron",
    "width": 330,
-   "height": 230,
+   "height": 248,
    "shows": {
-    "de": "Kosmische Strahlung in einer Nebelkammer; in ihren Spuren wurde das Positron entdeckt",
-    "en": "Cosmic rays in a cloud chamber; the positron was discovered in such tracks"
+    "de": "Spuren in einer Nebelkammer am DESY; an einer solchen Spur wurde das Positron entdeckt",
+    "en": "Tracks in a cloud chamber at DESY; the positron was discovered by such a track"
    },
-   "author": "Cloudylabs",
-   "licence": "CC BY-SA 3.0",
-   "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
-   "source": "https://commons.wikimedia.org/wiki/File:Cosmic_radiations_in_a_diffusion_cloud_chamber.png"
+   "author": "Sploing",
+   "licence": "Public domain",
+   "licenceUrl": "",
+   "source": "https://commons.wikimedia.org/wiki/File:DESYNebelkammer.jpg"
   }
  },
  "Cockcroft–Walton generator": {
