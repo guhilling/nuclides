@@ -164,7 +164,7 @@ export class ChartScene implements Scene {
           k = next;
         }
       }
-      const rim = this.unit > 4 && !look.isDim(x) ? rimOn(fill, colours.background) : null;
+      const rim = look.isMarked(x) ? colours.text : this.unit > 4 && !look.isDim(x) ? rimOn(fill, colours.background) : null;
       if (rim) {
         polygon(g, top);
         g.strokeStyle = rim;

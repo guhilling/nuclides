@@ -4,7 +4,7 @@ import file from '../data/nuclides.json';
 import { Chart } from '../model/chart.ts';
 import type { NuclideFile } from '../model/load.ts';
 import { readSettings } from '../settings.ts';
-import { colourAt, inkOn, luminance, mix, partsOf, rgb, TILES, CARDS, type Colours } from './colours.ts';
+import { contrast, rimOn, colourAt, inkOn, luminance, mix, partsOf, rgb, TILES, CARDS, type Colours } from './colours.ts';
 
 /** How the colours look with each colour vision deficiency (Machado, Oliveira, Fernandes 2009, severity 1). */
 const VISION = {
@@ -86,4 +86,9 @@ describe('the parts of a tile', () => {
   it('knows the colour at each height', () => {
     expect([0.2, 0.72].map((at) => colourAt(parts('Th-232')!, at))).toEqual(['black', 'yellow']);
   });
+});
+
+it('gives a tile a rim only where its own colour does not stand out', () => {
+  expect(rimOn('#3aaaff', '#000000')).toBeNull();
+  for (const [fill, behind] of [['#f0cd1e', '#ffffff'], ['#3aaaff', '#dff0ff'], ['#06426b', '#000000']] as const) expect(contrast(rimOn(fill, behind)!, behind)).toBeGreaterThanOrEqual(3);
 });

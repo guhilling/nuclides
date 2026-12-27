@@ -38,6 +38,13 @@ settings with their values; each can also be set by the address, such as `?view=
   binding energy, spin, isomers and where a nuclide comes from. The normal mode also calls beta plus and electron capture
   just "beta plus" where the data does not tell them apart. The mode chosen with the glasses is remembered in the
   browser, so `/` leads back to it.
+- **Contrast:** text has at least 4.5 to 1 and the colours of the nuclides 3 to 1 against what is behind them
+  (WCAG 2.2); where a colour alone does not reach that, the tile gets a rim (`rimOn` in `src/view/colours.ts`), once it is large
+  enough to show one. Predicted nuclides are weaker on purpose. What
+  steps back behind a chosen area or filter keeps its colour, but weaker; the nuclides of an area with at most 40 get a
+  rim. What is not discovered yet is grey. The cards of the timeline and the tours have the panel's grey and a bright
+  rim, to stand out from the map. The menus are the page's own (`src/view/picker.ts`), because the system's follow its
+  colours instead of the page's.
 - **One play button:** beside the half-life; it plays and pauses. What happens stands beside the title of the decay
   chain. With the map focused, the arrows left and right go step by step, and Esc ends it.
 - **Areas:** a selection beside the colours highlights an area, such as an element group, a decay chain, medicine or

@@ -69,8 +69,9 @@ select, .search, .pick-button {
 .pick-button span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .pick-button::after { content: ''; flex: none; width: 0.45rem; height: 0.45rem; margin: -0.2rem 0.1rem 0 0; border: solid; border-width: 0 2px 2px 0; rotate: 45deg; }
 .menu { position: fixed; inset: auto; margin: 0; overflow-y: auto; min-width: 11rem; padding: 0.5rem; border: 1px solid var(--color-text-muted); border-radius: 1rem; color: var(--color-text); background: var(--color-background); box-shadow: 0 10px 40px rgb(0 0 0 / 0.4); }
-.menu .group { padding: 0.6rem 0.8rem 0.2rem; color: var(--color-text-muted); font: 650 0.85rem/1.3 var(--heading); }
+.menu .group { padding: 0.6rem 0.8rem 0.2rem; color: var(--color-link); font-weight: 650; }
 .menu [role='option'] { padding: 0.3rem 1.6rem 0.3rem 0.8rem; border-radius: 0.6rem; cursor: pointer; }
+.menu [role='group'] [role='option'] { padding-inline-start: 1.9rem; }
 .menu [role='option']:is(:hover, :focus) { outline: 0; color: var(--color-nav-on-hover); background: var(--color-nav-hover); }
 .menu [role='option'][aria-selected='true'] { font-weight: 650; color: var(--color-background); background: var(--color-accent); }
 .menu [role='option'][aria-selected='true']:focus-visible { outline: 3px solid var(--color-focus); outline-offset: -3px; }
@@ -132,8 +133,8 @@ canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .card {
   padding: 0.9rem 1.2rem 1rem;
   border-radius: 1.2rem;
-  background: var(--color-background);
-  box-shadow: 0 0 0 1px var(--line), 0 8px 30px rgb(0 0 0 / 0.16);
+  background: var(--color-surface);
+  box-shadow: 0 0 0 2px var(--color-accent), 0 8px 30px rgb(0 0 0 / 0.16);
   pointer-events: auto;
   animation: appear 0.35s ease-out;
 }
@@ -171,8 +172,8 @@ canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
   overflow: hidden;
   padding: 0.8rem 1rem;
   border-radius: 1.2rem;
-  background: var(--color-background);
-  box-shadow: 0 0 0 1px var(--line), 0 8px 30px rgb(0 0 0 / 0.16);
+  background: var(--color-surface);
+  box-shadow: 0 0 0 2px var(--color-accent), 0 8px 30px rgb(0 0 0 / 0.16);
   pointer-events: none;
 }
 .glance.left { right: auto; left: 0.8rem; }

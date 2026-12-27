@@ -44,7 +44,7 @@ export interface Colours {
   halo: string;
   stable: string;
   unknown: string;
-  /** For what steps back while something else is highlighted. */
+  /** For what is not discovered yet. */
   dim: string;
   family: Record<Family, string>;
   ramp: string[];

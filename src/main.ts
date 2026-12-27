@@ -18,7 +18,7 @@ import { find as findNuclide } from './model/search.ts';
 import { isNerd, load, OPTIONS, readSettings, save, saveMode, type Settings } from './settings.ts';
 import { drawAmounts } from './view/amounts-chart.ts';
 import { ChartScene } from './view/chart-scene.ts';
-import { colourOf, inkOn, partsOf, readColours, type Band, type Colours } from './view/colours.ts';
+import { colourOf, inkOn, mix, partsOf, readColours, type Band, type Colours } from './view/colours.ts';
 import { describe } from './view/details.ts';
 import { find, h, rebuild } from './view/dom.ts';
 import { Guide } from './view/guide.ts';
@@ -106,16 +106,17 @@ function prepare(): void {
   const colours = stage ? readColours(settings, true) : pageColours;
   const fills = new Map<Nuclide, string>();
   const bands = new Map<Nuclide, Band[] | null>();
+  const isAhead = (nuclide: Nuclide) => nuclide.year !== null && !history.isKnown(nuclide, timeline.year);
   const isDim = (nuclide: Nuclide) =>
-    !(nuclide.year === null || history.isKnown(nuclide, timeline.year)) ||
+    isAhead(nuclide) ||
     (members !== null && !members.has(nuclide)) ||
     (family !== null && !chart.branches(nuclide).some(({ mode, share }) => share >= 0.03 && familyOf(mode) === family)) ||
     (basin !== null && !basin.has(nuclide));
   const fill = (nuclide: Nuclide) => {
-    if (isDim(nuclide)) return colours.dim;
+    if (isAhead(nuclide)) return colours.dim;
     let result = fills.get(nuclide);
     if (!result) fills.set(nuclide, (result = colourOf(nuclide, chart, settings.colour, colours)));
-    return result;
+    return isDim(nuclide) ? mix(result, colours.background, 0.45) : result;
   };
   look = {
     colours,
@@ -125,6 +126,8 @@ function prepare(): void {
     fill,
     ink: (nuclide) => inkOn(fill(nuclide)),
     isDim,
+    // Rims around whole regions would only be a grid.
+    isMarked: (nuclide) => members !== null && members.size <= 40 && members.has(nuclide) && !isAhead(nuclide),
     bands(nuclide) {
       if (isDim(nuclide)) return null;
       if (!bands.has(nuclide)) bands.set(nuclide, partsOf(nuclide, chart, colours, settings));

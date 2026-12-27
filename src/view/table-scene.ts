@@ -2,7 +2,7 @@ import type { Chart } from '../model/chart.ts';
 import type { Nuclide } from '../model/nuclide.ts';
 import { isPrimordial, lifeScale } from '../model/scale.ts';
 import { mainNuclide } from '../model/search.ts';
-import { inkOn, rimOn } from './colours.ts';
+import { inkOn, mix, rimOn } from './colours.ts';
 import { FAINT, FONT, type Camera, type Look, type Point, type Scene } from './scene.ts';
 
 /** Column and row in the periodic table, both from 0. The lanthanides and actinides have rows of their own. */
@@ -100,8 +100,8 @@ export class TableScene implements Scene {
       const shown = Math.max(...isotopes.map(look.opacity));
       const isDim = isotopes.every(look.isDim);
       g.globalAlpha = shown;
-      g.fillStyle = isDim ? colours.background : colours.card.fill;
-      g.strokeStyle = isDim ? colours.dim : colours.card.rim;
+      g.fillStyle = isDim ? mix(colours.card.fill, colours.background, 0.5) : colours.card.fill;
+      g.strokeStyle = isDim ? mix(colours.card.rim, colours.background, 0.5) : colours.card.rim;
       g.lineWidth = 1.2;
       g.beginPath();
       g.roundRect(x, y, w, h, w * 0.07);
@@ -111,12 +111,13 @@ export class TableScene implements Scene {
         g.fillStyle = isDim ? colours.muted : colours.text;
         g.font = `700 ${Math.min(h * 0.27, w * 0.36)}px ${FONT}`;
         g.fillText(main.symbol, x + w * 0.07, y + h * 0.29);
+        const free = w * 0.83 - g.measureText(main.symbol).width;
         g.textAlign = 'right';
         g.font = `500 ${Math.min(h * 0.16, w * 0.2)}px ${FONT}`;
         if (z) g.fillText(String(z), x + w * 0.93, y + h * 0.18);
         if (w > 84) {
           g.font = `450 ${h * 0.105}px ${FONT}`;
-          g.fillText(names[z]!, x + w * 0.93, y + h * 0.31, w * 0.5);
+          g.fillText(names[z]!, x + w * 0.93, y + h * 0.31, free);
         }
         g.textAlign = 'left';
       }
@@ -130,7 +131,7 @@ export class TableScene implements Scene {
         const bands = ancient || (cw > 9 && settings.cells === 'grid') ? look.bands(isotope) : null;
         g.fillStyle = look.fill(isotope);
         g.fillRect(cx + gap, cy + gap, cw - 2 * gap, Math.max(1, ch - 2 * gap));
-        const rim = cw > 4.5 && settings.cells === 'grid' && !look.isDim(isotope) ? rimOn(look.fill(isotope), colours.card.fill) : null;
+        const rim = look.isMarked(isotope) ? colours.text : cw > 4.5 && settings.cells === 'grid' && !look.isDim(isotope) ? rimOn(look.fill(isotope), colours.card.fill) : null;
         let from = cy + gap;
         for (const [colour, share] of bands ?? []) {
           g.fillStyle = colour;

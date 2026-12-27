@@ -17,8 +17,10 @@ export interface Look {
   bands(nuclide: Nuclide): Band[] | null;
   /** Black or white, to write on the tile's colour. */
   ink(nuclide: Nuclide): string;
-  /** Not what is asked for at the moment: drawn in grey, and flat. */
+  /** Not what is asked for at the moment: drawn flat, in a weaker colour, or in grey before its discovery. */
   isDim(nuclide: Nuclide): boolean;
+  /** One of the few in the chosen area: gets a rim. */
+  isMarked(nuclide: Nuclide): boolean;
   /** From 0 (not there) to 1; `FAINT` is not discovered yet. */
   opacity(nuclide: Nuclide): number;
   names: string[];
