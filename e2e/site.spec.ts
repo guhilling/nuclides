@@ -123,6 +123,18 @@ test('previews Wikipedia with picture, author and licence, and asks nobody else 
   await expect.poll(() => preview.locator('img').evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(100);
   await expect(preview).toContainText('Wikipedia: Helium');
   await expect(preview.locator('figcaption')).toContainText('CC BY-SA');
+  // Under the pointer it moves to the map, without the caption but with the author.
+  await expect(preview).toContainText('leuchtet in einer Gasentladungsröhre');
+  const box = (await page.locator('#over').boundingBox())!;
+  const glance = page.locator('#glance');
+  for (let x = 0.3; x < 0.7 && !(await glance.isVisible()); x += 0.02) await page.mouse.move(box.x + box.width * x, box.y + box.height * 0.5);
+  await expect(glance).toContainText('Wikipedia: ');
+  await expect(glance.locator('figcaption')).toContainText('Bild: ');
+  await expect(glance.locator('figcaption span')).toHaveCount(0);
+  await expect(preview).toHaveCount(0);
+  await page.mouse.move(5, 5);
+  await expect(glance).toBeHidden();
+  await expect(preview).toContainText('Wikipedia: Helium');
   await page.locator('#timeline input').evaluate((input: HTMLInputElement) => {
     input.value = '1942';
     input.dispatchEvent(new Event('input'));

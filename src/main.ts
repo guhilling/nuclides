@@ -25,6 +25,7 @@ import { icon } from './view/icons.ts';
 import { drawOverlay, type Focus } from './view/overlay.ts';
 import { helpPanel, settingsPanel, toursPanel } from './view/panels.ts';
 import { Clicker, Player } from './view/player.ts';
+import { articleOf, preview } from './view/preview.ts';
 import { START, type Camera, type Look, type Scene } from './view/scene.ts';
 import { drawChain } from './view/strip.ts';
 import { TableScene } from './view/table-scene.ts';
@@ -268,7 +269,27 @@ function filterBy(next: Family | null): void {
 }
 
 function showDetails(): void {
-  rebuild(details, describe(focused(), chart, texts(), settings.lang, pageColours, play, settings.previews));
+  rebuild(details, describe(focused(), chart, texts(), settings.lang, pageColours, play, settings.previews && !glanced()));
+  showGlance();
+}
+
+/** Under the pointer, the article stands at the lower right of the map; without one, in the panel, where its links can be used. */
+const glanced = () => (settings.previews && !player ? hovered : null);
+const glance = find('#glance');
+let pointer = { x: 0, y: 0 };
+
+function showGlance(): void {
+  const nuclide = glanced();
+  glance.hidden = !nuclide;
+  if (!nuclide) return;
+  const article = articleOf(nuclide.z);
+  if (glance.dataset.article !== article + settings.lang) {
+    glance.dataset.article = article + settings.lang;
+    glance.replaceChildren(preview(article, texts(), settings.lang, { caption: false }));
+  }
+  // It must not cover what the pointer shows.
+  const { offsetWidth, offsetHeight } = glance;
+  glance.classList.toggle('left', pointer.x > map.clientWidth - offsetWidth - 90 && pointer.y > map.clientHeight - offsetHeight - 30);
 }
 
 function showStrip(): void {
@@ -554,6 +575,7 @@ over.addEventListener('pointermove', (event) => {
     pointers.clear();
     drag = null;
   }
+  pointer = { x: event.offsetX, y: event.offsetY };
   if (!drag || !pointers.has(event.pointerId)) return hover(visible(scene().hit(event.offsetX, event.offsetY)));
   pointers.set(event.pointerId, { x: event.offsetX, y: event.offsetY });
   if (pointers.size === 2) {
