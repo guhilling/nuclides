@@ -261,7 +261,7 @@ function tick(now: number): void {
   if (isDrawingWay()) redraw('over');
   tableScene.hasNeutron = selected.z === 0;
   // On a phone, the map may be on another page.
-  if (!map.clientWidth) {
+  if (!map.clientWidth || !map.clientHeight) {
     dirty = { base: true, over: Boolean(player?.running) };
     return;
   }
@@ -537,7 +537,7 @@ function showGlance(): void {
 }
 
 /** The same as in style.css; the second is a phone held sideways. */
-const isPhone = matchMedia('(max-width: 40rem), (max-width: 60rem) and (max-height: 30rem) and (pointer: coarse)');
+const isPhone = matchMedia('(max-width: 40rem), (orientation: landscape) and (max-width: 60rem) and (max-height: 30rem) and (pointer: coarse)');
 let page: Page = entry().page ?? (area ? 'map' : 'nuclide');
 /** What is chosen now belongs to a step in the browser that is there already. */
 let isSameStep = false;

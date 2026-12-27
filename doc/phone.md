@@ -1,18 +1,16 @@
 # The site on a phone
 
-**Status: a prototype, to be decided.** It is on the branch `feat/phone` and not on the live site.
-
 The site is made for a large screen. There, map, facts and decay chain stand side by side, and the pointer explains
 everything. That stays the primary version; new features are designed for it first.
 
-## What is wrong with the same page on a phone
+## What was wrong with the same page on a phone
 
-- The page is almost four screens long. The decay chain, the heart of it, is at the end, and only its first five of 15
-  steps fit.
-- The three rows of controls and the map fill the first screen; what the chosen nuclide is comes below that.
+- The page was almost four screens long. The decay chain, the heart of it, was at the end, and only its first five of 15
+  steps fitted.
+- The three rows of controls and the map filled the first screen; what the chosen nuclide is came below that.
 - 3340 nuclides on 390 pixels are too small to tap, and nothing rests on them to explain itself.
 
-![Ten screens of the prototype](phone.webp)
+![Ten screens on a phone](phone.webp)
 
 ## The idea: one thing at a time
 
@@ -26,20 +24,38 @@ pages, with a bar at the bottom:
 | Explore | tours and areas as lists, and what the large screen offers, with a button that sends the link there | menus in the header |
 
 A tour has its card below the map instead of on it. Timeline and nerd mode are left to the large screen; a link to a
-nuclide, an area or a tour's area works on both.
+nuclide, an area or a tour's area works on both. Who comes by a link to `/nerd` gets its settings and areas, and a way
+out of it.
+
+## How it behaves
+
+- **What counts as a phone**: a window up to 40rem wide, or a touch screen held sideways that is at most 30rem high.
+  The query is in `style.css` and once more in `main.ts`; both have to say the same. Tablets have the layout of narrow
+  windows.
+- **Swiping** on the nuclide page leads to the isotope beside. A swipe from the edge is left to the browser, whose own
+  way back it is.
+- **Back** leads through the pages, each at the place it was left. A search from another page, a tour, and swiping do not
+  add steps of their own: Back from a tour leads to the list it was chosen from.
+- **The decay plays** in the chain, and the page moves along until a finger moves it.
+- **The map** opens with the periodic table, as everywhere. In 2D and 3D it opens close to the chain, because all
+  nuclides at once are too small for a finger. In the periodic table, a tap on an element chooses its main isotope while
+  the isotopes are too small to be told apart.
+- **Room**: the text of an area takes at most 45 % of the height and scrolls. During a tour only map and card are
+  there; held sideways, they stand side by side.
 
 ## Alternatives
 
-1. **Leave it**: no work, but the first impression on a phone is poor, and links are mostly opened there.
-2. **Three pages** (this prototype): about 250 lines, no second site; everything it shows comes from the same modules.
-3. **Only a notice** "please open on a computer": honest, but sends most visitors away.
-4. **A site or app of its own**: best fit, but everything would have to be kept up twice.
+1. Leave it: no work, but links are mostly opened on phones, and the first impression was poor.
+2. **Three pages** (chosen): no second site; everything it shows comes from the same modules.
+3. Only a notice "please open on a computer": honest, but sends most visitors away.
+4. A site or app of its own: best fit, but everything would have to be kept up twice.
 
-I recommend 2.
+## Checking it
 
-## Still open
+The tests *on a phone* in `e2e/site.spec.ts` run in Chrome's emulation. Safari's engine differs where it matters here
+(height of the window, touch, history), so look at larger changes in the iOS simulator as well:
 
-- Swiping between isotopes; the page in the browser's history, so that Back leads from the nuclide to the map.
-- Settings and the areas under "Even nerdier", for those who come from `/nerd`.
-- Whether the map should open in 2D, close to the chosen nuclide, instead of the periodic table.
-- Trying it on real devices; so far only Chrome's emulation of an iPhone 14 was used. Tablets keep the present layout.
+```sh
+xcrun simctl boot "iPhone 17e" && open -a Simulator
+xcrun simctl openurl booted http://localhost:4173/
+```

@@ -678,4 +678,13 @@ test.describe('on a phone', () => {
     expect(map.x + map.width).toBeLessThanOrEqual(card.x);
     expect(map.height).toBeGreaterThan(200);
   });
+
+  test('leaves the map its room beside a long text on a short phone', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 530 });
+    await page.goto('/?area=gold&lang=en');
+    expect((await page.locator('#map').boundingBox())!.height).toBeGreaterThan(120);
+    await page.locator('#area .way').click();
+    await expect(page.locator('.card.tour .main')).toBeInViewport({ ratio: 1 });
+    expect((await page.locator('#map').boundingBox())!.height).toBeGreaterThan(90);
+  });
 });
