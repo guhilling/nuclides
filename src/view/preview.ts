@@ -16,9 +16,10 @@ const away = (href: string, text: string) => h('a', { href, target: '_blank', re
 
 /**
  * The picture and the first sentences of an article in Wikipedia, both from this site: the visitor's browser asks
- * Wikipedia for nothing. `onread` makes the text wait until it is asked for, and is called then.
+ * Wikipedia for nothing. `onread` makes the text wait until it is asked for, and is called then. `caption` tells what
+ * the picture shows; its author and licence are always there.
  */
-export function preview(name: string, texts: Texts, lang: Lang, onread?: () => void): HTMLElement {
+export function preview(name: string, texts: Texts, lang: Lang, { onread, caption = true }: { onread?: () => void; caption?: boolean } = {}): HTMLElement {
   const { picture, ...articles } = previews[name]!;
   const article = articles[lang] ?? articles.en;
   const title = `Wikipedia: ${article.title}`;
@@ -41,7 +42,7 @@ export function preview(name: string, texts: Texts, lang: Lang, onread?: () => v
           alt: picture.shows?.[lang] ?? texts.pictureOf(article.title),
           loading: 'lazy',
         }),
-        h('figcaption', {}, picture.shows && h('span', {}, picture.shows[lang]), away(picture.source, texts.picture), `: ${picture.author || texts.unknown}, `, picture.licenceUrl ? away(picture.licenceUrl, picture.licence) : picture.licence),
+        h('figcaption', {}, caption && picture.shows && h('span', {}, picture.shows[lang]), away(picture.source, texts.picture), `: ${picture.author || texts.unknown}, `, picture.licenceUrl ? away(picture.licenceUrl, picture.licence) : picture.licence),
       ),
     onread
       ? h('details', { ontoggle: (event: Event) => (event.target as HTMLDetailsElement).open && onread() }, h('summary', {}, title), body)

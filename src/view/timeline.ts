@@ -186,7 +186,7 @@ export class Timeline {
   /** Whoever opens the text wants to read it: the years wait. */
   #preview(article: string): HTMLElement | false {
     const { previews, lang } = this.#host.settings();
-    return previews && preview(article, this.#host.texts(), lang, () => this.pause());
+    return previews && preview(article, this.#host.texts(), lang, { onread: () => this.pause() });
   }
 
   #showElement(): void {

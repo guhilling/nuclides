@@ -24,9 +24,11 @@ settings with their values; each can also be set by the address, such as `?view=
   1896). It stops at each element that has stable nuclides, 80 in all, until a click or six seconds have passed.
 - **Tours:** short stories (`src/content/tours.ts`). Each stop selects a nuclide and can change settings and play the
   decay. Its last stop names the sources; numbers without one come from the chart's own data.
-- **Wikipedia:** the panel shows a picture and the first sentences of the element's article, the timeline's cards those of
-  their event's (`article` in `events.json`). All of it is on the site itself (`doc/data.md`), so visitors' browsers ask
-  nobody else for anything. The setting `previews` turns it off. Opening a card's text stops the years.
+- **Wikipedia:** the panel shows a picture and the first sentences of the element's article. While the pointer is on a
+  nuclide, they stand at the lower right of the map instead, or at the left where they would cover it. The timeline's
+  cards show the same of their event's article (`article` in `events.json`); opening the text there stops the years. All
+  of it is on the site itself (`doc/data.md`), so visitors' browsers ask nobody else for anything. The setting
+  `previews` turns it off.
 - **Periodic table:** each tile holds the element's isotopes, the lightest first. Decays to the right run above, those
   to the left below. The neutron stands beside hydrogen, into which it decays.
 
