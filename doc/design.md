@@ -19,8 +19,10 @@ settings with their values; each can also be set by the address, such as `?view=
 
 - **Playing a decay:** *flow* sends light down all branches at once and lets it wait the longer, the longer a nuclide
   lives; *swarm* lets 100 atoms decay by chance.
-- **Timeline:** stable nuclides come up *with their element* (from 1650) or *in the year they were told apart* (from
+- **Timeline:** stable nuclides, and those as old as the Earth such as uranium-238, come up *with their element* (from 1650) or *in the year they were told apart* (from
   1896). It stops at each element that has stable nuclides, 80 in all, until a click or six seconds have passed.
+- **Tours:** short stories (`src/content/tours.ts`). Each stop selects a nuclide and can change settings and play the
+  decay.
 - **Periodic table:** each tile holds the element's isotopes, the lightest first. Decays to the right run above, those
   to the left below. The neutron stands beside hydrogen, into which it decays.
 
@@ -30,7 +32,7 @@ settings with their values; each can also be set by the address, such as `?view=
   (`format.ts`), search, playback times, amounts over time, history.
 - `src/view/` draws. A `Scene` (`scene.ts`) arranges the nuclides; the chart (2D and 3D) and the periodic table are
   scenes. Chains, playback, search and timeline only ask a scene where a nuclide is, and so work in all of them.
-- `src/content/` holds the texts, elements and historic events, each in German and English.
+- `src/content/` holds the texts, elements, historic events and tours, each in German and English.
 - `src/main.ts` holds the state and connects it all.
 
 **Amounts over time** (`amounts.ts`) solves the decay equations nuclide by nuclide, on a time axis in steps of 2 %. What
@@ -44,4 +46,8 @@ half-lives differ by thirty orders of magnitude. The tests compare it with the e
 
 The years and discoverers of the elements were compared with Wikipedia's *Discovery of chemical elements* on
 27 December 2026; where discovery and publication are a year apart, either may stand here. Every historic event names its
-source.
+source. The texts
+about elements and the tours were checked for facts on the same day, but not yet by a physicist.
+
+On that day, the colour and place of all 3558 tiles in the drawn chart were also read back from the picture and compared
+with the NUBASE file by a separate program; all agreed.

@@ -8,7 +8,7 @@ import { ELEMENTS } from './content/elements.ts';
 import { TEXTS } from './content/texts.ts';
 import file from './data/nuclides.json';
 import { Chart } from './model/chart.ts';
-import { familyOf, type Family } from './model/decay.ts';
+import { daughterOf, familyOf, type Family } from './model/decay.ts';
 import { formatShare, lifeOf, signOf } from './model/format.ts';
 import { History, LAST_YEAR } from './model/history.ts';
 import type { NuclideFile } from './model/load.ts';
@@ -19,7 +19,7 @@ import { drawAmounts } from './view/amounts-chart.ts';
 import { ChartScene } from './view/chart-scene.ts';
 import { bandsOf, colourOf, inkOn, readColours, type Band, type Colours } from './view/colours.ts';
 import { describe } from './view/details.ts';
-import { find, h } from './view/dom.ts';
+import { find, h, rebuild } from './view/dom.ts';
 import { Guide } from './view/guide.ts';
 import { icon } from './view/icons.ts';
 import { drawOverlay, type Focus } from './view/overlay.ts';
@@ -42,7 +42,16 @@ const [map, strip, details, playerBox] = [find('#map'), find('#strip'), find('#d
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 
 let settings = load();
-let selected = chart.get(decodeURIComponent(location.hash.slice(1))) ?? chart.get('U-238')!;
+/** The nuclide the address names, if there is one. */
+function asked(): Nuclide | undefined {
+  try {
+    return chart.get(decodeURIComponent(location.hash.slice(1)));
+  } catch {
+    // A damaged link.
+    return undefined;
+  }
+}
+let selected = asked() ?? chart.get('U-238')!;
 let hovered: Nuclide | null = null;
 let family: Family | null = null;
 let player: Player | null = null;
@@ -204,7 +213,7 @@ function showTop(): void {
   });
   search.addEventListener('input', () => search.setCustomValidity(''));
   const button = (name: string, label: string, action: () => void) => h('button', { class: 'icon', 'aria-label': label, title: label, onclick: action }, icon(name));
-  find('#top').replaceChildren(
+  rebuild(find('#top'), [
     h('span', { class: 'name', 'aria-hidden': 'true' }, t.title),
     choice('view', t.viewLabel, t.views),
     h('label', { class: 'pick' }, t.colourLabel, h('select', { id: 'colour', onchange: (event: Event) => change({ colour: (event.target as HTMLSelectElement).value as Settings['colour'] }) }, OPTIONS.colour.map((value) => h('option', { value, selected: settings.colour === value }, t.colours[value])))),
@@ -219,7 +228,7 @@ function showTop(): void {
       button('settings', t.settingsLabel, () => openPanel('settings')),
       h('button', { class: 'quiet', lang: settings.lang === 'de' ? 'en' : 'de', onclick: () => change({ lang: settings.lang === 'de' ? 'en' : 'de' }) }, t.otherLang),
     ),
-  );
+  ]);
   find('#skip').textContent = t.skip;
   find('#title').textContent = t.title;
   over.setAttribute('aria-label', t.mapLabel);
@@ -248,7 +257,7 @@ function showLegend(): void {
     items.push(h('span', {}, first!, h('span', { class: 'ramp', title: inner.join(' · ') }, colours.ramp.map(square)), end!));
   }
   items.push(h('span', {}, square(colours.unknown), t.unknown));
-  find('#legend').replaceChildren(...items);
+  rebuild(find('#legend'), items);
 }
 
 function filterBy(next: Family | null): void {
@@ -258,7 +267,7 @@ function filterBy(next: Family | null): void {
 }
 
 function showDetails(): void {
-  details.replaceChildren(...describe(focused(), chart, texts(), settings.lang, pageColours, play));
+  rebuild(details, describe(focused(), chart, texts(), settings.lang, pageColours, play));
 }
 
 function showStrip(): void {
@@ -268,7 +277,7 @@ function showStrip(): void {
   const decays = flow.edges.length > 0;
   const title = !decays ? t.noDecay(selected.id) : chain ? t.chainOf(selected.id) : t.amountsOf(selected.id);
   const width = strip.clientWidth - 40;
-  strip.replaceChildren(
+  rebuild(strip, [
     h(
       'div',
       { class: 'head' },
@@ -276,7 +285,7 @@ function showStrip(): void {
       h('div', { class: 'nav', role: 'group', 'aria-label': t.stripLabel }, OPTIONS.strip.map((value) => h('button', { 'aria-pressed': String(settings.strip === value), onclick: () => change({ strip: value }) }, t.strips[value]))),
     ),
     ...(decays ? [chain ? drawChain(chart, flow, pageLook(), t, settings.lang, width) : drawAmounts(chart, selected, t, settings.lang, width)] : []),
-  );
+  ]);
 }
 
 function showPlayer(): void {
@@ -292,7 +301,7 @@ function showPlayer(): void {
   const ways = chart.branches(current).filter(({ share }) => share >= LEAST);
   const text = player.isDone && swarming ? t.finished : swarming ? t.atomsLeft(player.atomsLeft) : t.playing(current.id, lifeOf(current, settings.lang));
   // One way out is explained; of several, each is named with its share.
-  const more = swarming ? '' : ways.length === 1 ? t.emits[familyOf(ways[0]!.mode)] : ways.map(({ mode, to, share }) => `${signOf(mode)} ${formatShare(share * 100, settings.lang)} → ${to?.id ?? t.fissionTo}`).join(', ');
+  const more = swarming ? '' : ways.length === 1 ? t.emits[familyOf(ways[0]!.mode)] : ways.map(({ mode, to, share }) => `${signOf(mode)} ${formatShare(share * 100, settings.lang)} → ${to?.id ?? daughterOf(current, mode) ?? t.fissionTo}`).join(', ');
   if (!playerBox.children.length) {
     const button = (id: string, action: () => void) => h('button', { class: id === 'toggle' ? 'round' : 'icon', id, onclick: action });
     playerBox.append(
@@ -358,7 +367,6 @@ function openPanel(which: PanelName): void {
 function showPanel(): void {
   const close = () => panelBox.close();
   const reset = () => {
-    localStorage.clear();
     change(readSettings(null, '', navigator.languages));
     showPanel();
   };
@@ -426,10 +434,8 @@ function showAll(): void {
   else root.dataset.scheme = settings.scheme;
   document.title = `${selected.id} · ${texts().title}`;
   basin = settings.basin ? chart.basin(selected) : null;
-  const active = document.activeElement?.closest('#top')?.querySelector('[data-value]:focus')?.getAttribute('data-value');
   prepare();
   showTop();
-  if (active) find(`#top [data-value="${active}"]`).focus();
   showLegend();
   showDetails();
   showStrip();
@@ -523,11 +529,17 @@ const apart = () => {
   return a && b ? Math.hypot(a.x - b.x, a.y - b.y) : 0;
 };
 over.addEventListener('pointerdown', (event) => {
+  if (event.button !== 0) return;
   over.setPointerCapture(event.pointerId);
   pointers.set(event.pointerId, { x: event.offsetX, y: event.offsetY });
   drag = { x: event.offsetX, y: event.offsetY, camera, moved: pointers.size > 1, apart: apart() };
 });
 over.addEventListener('pointermove', (event) => {
+  // The end of a press can get lost, for instance to a menu.
+  if (!event.buttons) {
+    pointers.clear();
+    drag = null;
+  }
   if (!drag || !pointers.has(event.pointerId)) return hover(visible(scene().hit(event.offsetX, event.offsetY)));
   pointers.set(event.pointerId, { x: event.offsetX, y: event.offsetY });
   if (pointers.size === 2) {
@@ -565,10 +577,13 @@ over.addEventListener('wheel', (event) => {
   zoom(Math.exp(-event.deltaY * 0.0016), event.offsetX, event.offsetY);
 }, { passive: false });
 over.addEventListener('keydown', (event) => {
+  // Those are the browser's own: larger text, back, …
+  if (event.ctrlKey || event.metaKey || event.altKey) return;
   const arrows: Record<string, [number, number]> = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] };
   const arrow = arrows[event.key];
   if (arrow) {
-    const next = scene().neighbour(selected, ...arrow);
+    let next = scene().neighbour(selected, ...arrow);
+    while (next && !visible(next)) next = scene().neighbour(next, ...arrow);
     // Not every tile on the way is worth a step back in the browser.
     if (next) select(next, 'replace');
   } else if (event.key === 'Enter' || event.key === ' ') play();
@@ -586,7 +601,7 @@ addEventListener('keydown', (event) => {
   else if (timeline.year < LAST_YEAR || timeline.isPlaying) timeline.stop();
 });
 addEventListener('hashchange', () => {
-  const nuclide = chart.get(decodeURIComponent(location.hash.slice(1)));
+  const nuclide = asked();
   if (nuclide) select(nuclide);
 });
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', showAll);

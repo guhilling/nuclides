@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { containedIn, familyOf, stepOf } from './decay.ts';
+import { containedIn, daughterOf, familyOf, stepOf } from './decay.ts';
 
 describe('stepOf', () => {
   it.each([
@@ -40,4 +40,10 @@ it('sorts modes into families', () => {
 
 it('knows which shares are part of another', () => {
   expect(['B-n', 'B+p', 'EC', 'B-', '2B-', 'A', 'B-SF'].map(containedIn)).toEqual(['B-', 'B+', 'B+', null, null, null, 'B-']);
+});
+
+it('names the daughter, whether or not it was ever seen', () => {
+  expect(daughterOf({ z: 107, n: 169 }, 'A')).toBe('Db-272');
+  expect(daughterOf({ z: 3, n: 0 }, 'p')).toBe('He-2');
+  expect(daughterOf({ z: 98, n: 154 }, 'SF')).toBeNull();
 });

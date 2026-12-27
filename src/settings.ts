@@ -43,7 +43,7 @@ export const PANEL = {
 const STORE = 'nuclides';
 
 const isValid = (key: string, value: unknown): boolean =>
-  key in OPTIONS && (OPTIONS[key as Key] as readonly unknown[]).includes(value);
+  Object.hasOwn(OPTIONS, key) && (OPTIONS[key as Key] as readonly unknown[]).includes(value);
 
 /**
  * The defaults, changed by what the visitor chose before, and that by the address: `?view=table&lang=en`
@@ -76,6 +76,8 @@ export function load(): Settings {
 }
 
 export function save(settings: Settings): void {
+  // What was asked for in the address is now stored with the rest, and must not win again after a reload.
+  if (location.search) window.history.replaceState(null, '', location.pathname + location.hash);
   try {
     localStorage.setItem(STORE, JSON.stringify(settings));
   } catch {

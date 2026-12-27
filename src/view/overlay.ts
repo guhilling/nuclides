@@ -1,5 +1,5 @@
 import type { Flow, FlowEdge, Origin } from '../model/chart.ts';
-import { familyOf } from '../model/decay.ts';
+import { daughterOf, familyOf } from '../model/decay.ts';
 import { lifeOf } from '../model/format.ts';
 import type { Nuclide } from '../model/nuclide.ts';
 import { dwell, TRAVEL } from '../model/playback.ts';
@@ -86,7 +86,7 @@ export function drawOverlay(g: CanvasRenderingContext2D, scene: Scene, focus: Fo
       const done = flowing ? Math.max(0, Math.min(1, end > start ? (time - start) / (end - start) : 1)) : 1;
       const { width, colour } = lineStyle(edge, look, widest);
       if (!edge.to) {
-        if (pass === 'line' && done > 0) burst(g, scene.centre(edge.from), scene.unit, done, colours.family.fission);
+        if (pass === 'line' && done > 0 && !daughterOf(edge.from, edge.mode)) burst(g, scene.centre(edge.from), scene.unit, done, colours.family.fission);
         continue;
       }
       const curve = curveOf(edge.from, edge.to);

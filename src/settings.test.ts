@@ -9,7 +9,7 @@ it('starts with the first option of each, in the browser’s language', () => {
 });
 
 it('puts the address before what was stored, and ignores nonsense', () => {
-  const settings = readSettings('{"view":"space","colour":"pink","gone":1}', '?view=table&stops=false&lang=xx', ['de']);
+  const settings = readSettings('{"view":"space","colour":"pink","gone":1}', '?view=table&stops=false&lang=xx&constructor=1', ['de']);
   expect(settings).toMatchObject({ view: 'table', colour: 'decay', stops: false, lang: 'de' });
   expect(settings).not.toHaveProperty('gone');
   expect(readSettings('{broken', '', ['de']).view).toBe('flat');

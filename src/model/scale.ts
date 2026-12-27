@@ -35,5 +35,9 @@ const COMPARISONS = [
 
 export type Comparison = (typeof COMPARISONS)[number][1];
 
-export const compare = ({ halfLife }: Nuclide): Comparison | null =>
-  halfLife && COMPARISONS.find(([limit]) => halfLife.seconds < limit)![1];
+/** `null` where there is nothing to say: "more than 9 years" may still be longer than a lifetime. */
+export function compare({ halfLife }: Nuclide): Comparison | null {
+  if (!halfLife) return null;
+  const found = COMPARISONS.find(([limit]) => halfLife.seconds < limit)![1];
+  return halfLife.relation === '>' && found !== 'beyond' ? null : found;
+}

@@ -1,7 +1,7 @@
 import { discoverers, ELEMENTS } from '../content/elements.ts';
 import type { Texts } from '../content/texts.ts';
 import type { Chart } from '../model/chart.ts';
-import { familyOf } from '../model/decay.ts';
+import { daughterOf, familyOf } from '../model/decay.ts';
 import { formatNumber, formatShare, lifeOf, signOf, type Lang } from '../model/format.ts';
 import type { Nuclide } from '../model/nuclide.ts';
 import { bindingEnergy, compare } from '../model/scale.ts';
@@ -53,7 +53,7 @@ export function describe(nuclide: Nuclide, chart: Chart, texts: Texts, lang: Lan
             'li',
             {},
             h('i', { style: `background:${colours.family[familyOf(mode)]}` }),
-            h('span', {}, `${nameOf(mode, texts)} → `, to ? link(to) : texts.fissionTo),
+            h('span', {}, `${nameOf(mode, texts)} → `, to ? link(to) : (daughterOf(nuclide, mode) ?? texts.fissionTo)),
             h('span', {}, assumed && share > 0.99 ? '' : `${assumed ? '≈ ' : ''}${formatShare(share * 100, lang)}`),
             assumed && h('small', {}, texts.assumed),
           ),

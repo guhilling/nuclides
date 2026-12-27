@@ -20,6 +20,14 @@ function fill<E extends HTMLElement | SVGElement>(element: E, props: Props, chil
   return element;
 }
 
+/** Rebuilds a part of the page, and gives the focus back to the control that had it. */
+export function rebuild(root: HTMLElement, children: (Node | string)[]): void {
+  const controls = () => [...root.querySelectorAll<HTMLElement>('a, button, input, select')];
+  const at = controls().indexOf(document.activeElement as HTMLElement);
+  root.replaceChildren(...children);
+  if (at >= 0) controls()[at]?.focus({ preventScroll: true });
+}
+
 export const find = <E extends Element = HTMLElement>(selector: string): E => {
   const element = document.querySelector<E>(selector);
   if (!element) throw new Error(`Missing on the page: ${selector}`);

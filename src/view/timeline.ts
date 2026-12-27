@@ -5,7 +5,7 @@ import type { Lang } from '../model/format.ts';
 import { firstYear, LAST_YEAR, type History } from '../model/history.ts';
 import type { Settings } from '../settings.ts';
 import { elementFacts } from './details.ts';
-import { h, s } from './dom.ts';
+import { h, rebuild, s } from './dom.ts';
 import { icon } from './icons.ts';
 
 type Event_ = (typeof events)[number];
@@ -46,6 +46,7 @@ export class Timeline {
     this.#slider.addEventListener('input', () => {
       this.#host.onPlay();
       this.pause();
+      this.#waiting = [];
       this.#go(Number(this.#slider.value));
       this.#tell();
     });
@@ -69,12 +70,12 @@ export class Timeline {
         const row = ['science', 'nobel', 'world'].indexOf(kind);
         return s('rect', { x: ((year - first) / (LAST_YEAR - first)) * 1000 - 1, y: row * 3, width: 2.4, height: 2.6, fill: `var(--palette-${MARK[kind as Kind]})` });
       });
-    this.#root.replaceChildren(
+    rebuild(this.#root, [
       this.#button,
       this.#label,
       h('div', { class: 'track' }, this.#slider, s('svg', { viewBox: '0 0 1000 9', preserveAspectRatio: 'none', class: 'marks', 'aria-hidden': 'true' }, marks)),
       this.#count,
-    );
+    ]);
     this.#go(Math.max(first, this.year));
     this.#showButton();
   }
@@ -109,13 +110,13 @@ export class Timeline {
   pause(): void {
     clearTimeout(this.#timer);
     this.#timer = undefined;
-    this.#waiting = [];
     this.#showButton();
   }
 
   /** Ends the playing and shows everything again. */
   stop(): void {
     this.pause();
+    this.#waiting = [];
     this.#cards.replaceChildren();
     this.#go(LAST_YEAR);
   }
@@ -158,7 +159,7 @@ export class Timeline {
     const shown = this.#cards.querySelector<HTMLElement>('[data-year]');
     this.#cards.querySelector('.element')?.remove();
     if (!found.length) {
-      if (shown && Math.abs(Number(shown.dataset.year) - this.year) > 12) this.#cards.replaceChildren();
+      if (this.year === LAST_YEAR || (shown && Math.abs(Number(shown.dataset.year) - this.year) > 12)) this.#cards.replaceChildren();
       return false;
     }
     this.#cards.replaceChildren(
@@ -195,7 +196,7 @@ export class Timeline {
       ' ',
       h('button', { class: 'quiet', onclick: (event: Event) => { event.stopPropagation(); this.#host.change({ stops: false }); this.skip(true); } }, texts.noStops),
     );
-    card.addEventListener('click', () => this.skip());
+    card.addEventListener('click', () => (this.isPlaying ? this.skip() : this.play()));
     this.#cards.querySelector('.element')?.remove();
     this.#cards.prepend(card);
     this.#wait(PAUSE.element);
@@ -203,10 +204,10 @@ export class Timeline {
 
   /** Goes on at once; `all` leaves out the other elements of this year as well. Returns whether there was a stop. */
   skip(all = false): boolean {
-    if (!this.isPlaying || !this.#cards.querySelector('.element')) return false;
+    if (!(this.isPlaying || all) || !this.#cards.querySelector('.element')) return false;
     if (all) this.#waiting = [];
     if (!this.#waiting.length) this.#cards.querySelector('.element')!.remove();
-    this.#wait(0);
+    if (this.isPlaying) this.#wait(0);
     return true;
   }
 

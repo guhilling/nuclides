@@ -1,4 +1,5 @@
 import type { Chart, Flow } from '../model/chart.ts';
+import { daughterOf } from '../model/decay.ts';
 import { formatShare, lifeOf, signOf, type Lang } from '../model/format.ts';
 import type { Nuclide } from '../model/nuclide.ts';
 import type { Texts } from '../content/texts.ts';
@@ -50,7 +51,7 @@ export function drawChain(chart: Chart, flow: Flow, look: Look, texts: Texts, la
     const [x1, y1] = at(edge.from);
     const { width: thick, colour } = lineStyle(edge, look, 12);
     if (!edge.to) {
-      signs.push(s('text', { x: x1 + TILE / 2 + 3, y: y1 - 14, class: 'sign' }, `${signOf(edge.mode)} → ${texts.fissionTo}`));
+      signs.push(s('text', { x: x1 + TILE / 2 + 3, y: y1 - 14, class: 'sign' }, `${signOf(edge.mode)} → ${daughterOf(edge.from, edge.mode) ?? texts.fissionTo}`));
       continue;
     }
     const [x2, y2] = at(edge.to);

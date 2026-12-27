@@ -110,17 +110,22 @@ export function colourOf(nuclide: Nuclide, chart: Chart, by: Settings['colour'],
   }
   if (nuclide.stable) return colours.stable;
   if (by === 'life') return nuclide.halfLife ? colours.ramp[step(lifeScale(nuclide) / 0.92)]! : colours.unknown;
-  const main = chart.branches(nuclide)[0];
-  return main ? colours.family[familyOf(main.mode)] : colours.unknown;
+  const main = familiesOf(nuclide, chart)[0];
+  return main ? colours.family[main[0]] : colours.unknown;
+}
+
+/** Every kind of decay with its share, the most frequent first. */
+function familiesOf(nuclide: Nuclide, chart: Chart): [Family, number][] {
+  const shares = new Map<Family, number>();
+  for (const { mode, share } of chart.branches(nuclide)) shares.set(familyOf(mode), (shares.get(familyOf(mode)) ?? 0) + share);
+  return [...shares].sort((a, b) => b[1] - a[1]);
 }
 
 export type Band = [colour: string, share: number];
 
 /** The parts of a divided tile, the largest first: every kind of decay with at least 3 %. */
 export function bandsOf(nuclide: Nuclide, chart: Chart, colours: Colours): Band[] | null {
-  const shares = new Map<Family, number>();
-  for (const { mode, share } of chart.branches(nuclide)) shares.set(familyOf(mode), (shares.get(familyOf(mode)) ?? 0) + share);
-  const large = [...shares].filter(([, share]) => share >= 0.03).sort((a, b) => b[1] - a[1]);
+  const large = familiesOf(nuclide, chart).filter(([, share]) => share >= 0.03);
   if (large.length < 2) return null;
   const sum = large.reduce((total, [, share]) => total + share, 0);
   return large.map(([family, share]) => [colours.family[family], share / sum]);

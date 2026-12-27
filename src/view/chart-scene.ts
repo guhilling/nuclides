@@ -1,8 +1,8 @@
 import type { Chart } from '../model/chart.ts';
 import type { Nuclide } from '../model/nuclide.ts';
 import { lifeScale } from '../model/scale.ts';
-import { inkOn, mix } from './colours.ts';
-import { FONT, polygon, type Camera, type Look, type Point, type Scene } from './scene.ts';
+import { inkOn, luminance, mix } from './colours.ts';
+import { FONT, isInside, polygon, type Camera, type Look, type Point, type Scene } from './scene.ts';
 import { lifeOf } from '../model/format.ts';
 
 export const MAGIC = [2, 8, 20, 28, 50, 82, 126];
@@ -20,6 +20,8 @@ export class ChartScene implements Scene {
   #heightBy = '';
   #order: Nuclide[] = [];
   #orderKey = '';
+  /** How high each tile stands now: nothing while it is faded. */
+  #raised = new Map<Nuclide, number>();
   #polygons = new Map<Nuclide, Point[]>();
   #origin: Point = [0, 0];
   #cos = 1;
@@ -98,7 +100,9 @@ export class ChartScene implements Scene {
     const gap = this.unit > 5 ? 0.05 : 0.02;
     this.#polygons.clear();
     for (const x of this.#order) {
-      const top = this.#top(x, gap, opacity(x) < 0.2 ? 0 : this.#heights.get(x)! * tilt);
+      const raised = opacity(x) < 0.2 ? 0 : this.#heights.get(x)! * tilt;
+      this.#raised.set(x, raised);
+      const top = this.#top(x, gap, raised);
       const visible = top.some(([px, py]) => px > -50 && px < width + 50 && py > -300 && py < height + 300);
       if (visible) this.#polygons.set(x, top);
     }
@@ -128,7 +132,7 @@ export class ChartScene implements Scene {
       if (!flat && opacity >= 0.2) {
         const ground = this.#top(x, gap, 0);
         // A black pillar needs lighter sides to have any shape.
-        const side = fill === '#000000' ? '#4a4a4a' : fill;
+        const side = luminance(fill) < 0.01 ? mix('#ffffff', fill, 0.3) : fill;
         const faces: [number, number, number, number][] = [
           [0, 1, 0, -1],
           [1, 2, 1, 0],
@@ -244,19 +248,18 @@ export class ChartScene implements Scene {
     const ground = this.#chart.at(z, n)[0]!;
     // An isomer sits in the corner of its ground state's tile.
     const aside = level ? 0.3 : 0;
-    return this.#project(n + 0.5 + aside, z + 0.5 + aside, (this.#heights.get(ground) ?? 0) * this.#tilt);
+    return this.#project(n + 0.5 + aside, z + 0.5 + aside, this.#raised.get(ground) ?? 0);
   }
 
   hit(x: number, y: number): Nuclide | null {
     for (let i = this.#order.length - 1; i >= 0; i--) {
       const points = this.#polygons.get(this.#order[i]!);
       if (!points) continue;
-      let inside = false;
-      for (let a = 0, b = 3; a < 4; b = a++) {
-        const [p, q] = [points[a]!, points[b]!];
-        if (p[1] > y !== q[1] > y && x < ((q[0] - p[0]) * (y - p[1])) / (q[1] - p[1]) + p[0]) inside = !inside;
-      }
-      if (inside) return this.#order[i]!;
+      if (isInside(points, x, y)) return this.#order[i]!;
+      if (this.#tilt < 0.01 || points.every(([px]) => px < x) || points.every(([px]) => px > x)) continue;
+      // A pillar's sides belong to it as well.
+      const ground = this.#top(this.#order[i]!, 0.05, 0);
+      if ([0, 1, 2, 3].some((a) => isInside([points[a]!, points[(a + 1) % 4]!, ground[(a + 1) % 4]!, ground[a]!], x, y))) return this.#order[i]!;
     }
     return null;
   }

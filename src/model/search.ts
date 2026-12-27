@@ -18,6 +18,8 @@ export function find(chart: Chart, query: string, names: string[][]): Nuclide | 
   const text = plain(query);
   if (!text) return undefined;
   const elementOf = (word: string) => {
+    // The free neutron's symbol is "n" as well; it is found by its name, or as "n-1" and "1n".
+    if (word === 'n') return 7;
     const symbol = SYMBOLS.findIndex((item) => item.toLowerCase() === word);
     if (symbol >= 0) return symbol;
     const exact = names.map((list) => list.findIndex((name) => plain(name) === word)).find((z) => z >= 0);
@@ -40,5 +42,5 @@ export function find(chart: Chart, query: string, names: string[][]): Nuclide | 
   if (z < 0 && !level && /^[mnpqrx]/.test(word)) [level, z] = [word[0]!, elementOf(word.slice(1))];
   const n = Number(mass) - z;
   if (z < 0) return undefined;
-  return chart.at(z, n).find((nuclide) => nuclide.level === level);
+  return chart.at(z, n).find((nuclide) => nuclide.level === level) ?? (word === 'n' ? chart.at(0, Number(mass))[0] : undefined);
 }

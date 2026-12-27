@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import file from '../data/nuclides.json';
-import { amounts } from './amounts.ts';
+import { amounts, type Amounts } from './amounts.ts';
 import { Chart } from './chart.ts';
 import type { NuclideFile } from './load.ts';
 import { dwell, schedule, swarm, TRAVEL } from './playback.ts';
@@ -18,6 +18,7 @@ describe('search', () => {
   it.each([
     ['U-238', 'U-238'], ['238U', 'U-238'], ['u 238', 'U-238'], ['Uran-235', 'U-235'], ['uranium 235', 'U-235'], ['Tc-99m', 'Tc-99m'],
     ['99mTc', 'Tc-99m'], ['Radon', 'Rn-222'], ['blei', 'Pb-208'], ['92', 'U-238'], ['urani', 'U-238'], ['H', 'H-1'], ['Wasserstoff-3', 'H-3'],
+    ['N', 'N-14'], ['N-14', 'N-14'], ['14N', 'N-14'], ['n-1', 'n-1'], ['1n', 'n-1'], ['Neutron', 'n-1'],
   ])('%s', (query, id) => expect(find(chart, query, full)?.id).toBe(id));
   it.each(['', 'xyz', 'U-999', '999'])('finds nothing for "%s"', (query) => expect(find(chart, query, full)).toBeUndefined());
 });
@@ -36,6 +37,8 @@ describe('scales', () => {
   it('compares', () => {
     expect(compare(get('Th-232'))).toBe('beyond');
     expect(compare(get('Pb-206'))).toBeNull();
+    // Only known to be more than nine years.
+    expect(compare(get('Bk-248'))).toBeNull();
   });
 });
 
@@ -58,16 +61,20 @@ describe('playback', () => {
 });
 
 describe('amounts', () => {
-  const at = (result: ReturnType<typeof amounts>, id: string, seconds: number) => {
+  const at = (result: Amounts, id: string, seconds: number) => {
     const i = result.times.findIndex((time) => time >= seconds);
     return result.series.get(get(id))![i]!;
   };
   it('halves in a half-life', () => {
-    const result = amounts(chart, get('Tc-99m'));
+    const result = amounts(chart, get('Tc-99m'))!;
     expect(at(result, 'Tc-99m', get('Tc-99m').halfLife!.seconds)).toBeCloseTo(0.5, 1);
   });
-  it.each(['U-238', 'Th-232', 'Rn-222', 'Mo-99', 'U-235'])('loses no atoms: %s', (id) => {
-    const { times, series } = amounts(chart, get(id));
+  it('takes the shortest half-lives as they are, and none where none is known', () => {
+    expect(at(amounts(chart, get('Be-8'))!, 'Be-8', get('Be-8').halfLife!.seconds)).toBeCloseTo(0.5, 1);
+    expect(amounts(chart, chart.all.find((x) => !x.stable && !x.halfLife)!)).toBeNull();
+  });
+  it.each(['Be-8', 'U-238', 'Th-232', 'Rn-222', 'Mo-99', 'U-235'])('loses no atoms: %s', (id) => {
+    const { times, series } = amounts(chart, get(id))!;
     for (let i = 0; i < times.length; i += 50) {
       const sum = [...series.values()].reduce((total, values) => total + values[i]!, 0);
       expect(sum).toBeGreaterThan(0.999);
@@ -76,13 +83,13 @@ describe('amounts', () => {
   });
   it('reaches secular equilibrium: radium in old uranium', () => {
     // As much radium per uranium as their half-lives are to each other.
-    const result = amounts(chart, get('U-238'));
+    const result = amounts(chart, get('U-238'))!;
     const time = 1e8 * 31556926;
     const expected = get('Ra-226').halfLife!.seconds / get('U-238').halfLife!.seconds;
     expect(at(result, 'Ra-226', time) / at(result, 'U-238', time) / expected).toBeCloseTo(1, 1);
   });
   it('matches the exact solution of two steps (Bateman)', () => {
-    const result = amounts(chart, get('Sr-90'));
+    const result = amounts(chart, get('Sr-90'))!;
     const [a, b] = ['Sr-90', 'Y-90'].map((id) => Math.LN2 / get(id).halfLife!.seconds) as [number, number];
     for (const t of [1e4, 1e5, 1e6, 1e8]) {
       const i = result.times.findIndex((time) => time >= t);

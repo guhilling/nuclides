@@ -53,4 +53,13 @@ export function polygon(g: CanvasRenderingContext2D, points: Point[]): void {
   g.closePath();
 }
 
+export function isInside(points: Point[], x: number, y: number): boolean {
+  let inside = false;
+  for (let a = 0, b = points.length - 1; a < points.length; b = a++) {
+    const [p, q] = [points[a]!, points[b]!];
+    if (p[1] > y !== q[1] > y && x < ((q[0] - p[0]) * (y - p[1])) / (q[1] - p[1]) + p[0]) inside = !inside;
+  }
+  return inside;
+}
+
 export const FONT = "'Source Sans 3 Variable', system-ui, sans-serif";

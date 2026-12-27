@@ -128,6 +128,36 @@ test('every setting can be changed, is kept, and can be reset', async ({ page })
   expect(await read()).not.toEqual(changed);
 });
 
+test('survives damaged links', async ({ page }) => {
+  await page.goto('/?constructor=1#U-238%');
+  await expect(heading(page)).toHaveText('238U');
+});
+
+test('keeps focus, filters and the browser’s own keys', async ({ page }) => {
+  await page.goto('/?predicted=false#U-238');
+  const alpha = page.getByRole('button', { name: 'Alpha' });
+  await alpha.focus();
+  await page.keyboard.press('Enter');
+  await expect(alpha).toBeFocused();
+  await expect(alpha).toHaveAttribute('aria-pressed', 'true');
+  await page.locator('#colour').focus();
+  await page.selectOption('#colour', 'life');
+  await expect(page.locator('#colour')).toBeFocused();
+  await page.locator('#over').focus();
+  await page.keyboard.press('Alt+ArrowUp');
+  await expect(heading(page)).toHaveText('238U');
+  for (let i = 0; i < 12; i++) await page.keyboard.press('ArrowRight');
+  await expect(page.locator('#details')).not.toContainText('noch nie');
+});
+
+test('a choice wins over the address after a reload', async ({ page }) => {
+  await page.goto('/?view=table&lang=en');
+  await page.getByRole('button', { name: 'Deutsch' }).click();
+  await page.reload();
+  await expect(page.getByRole('button', { name: 'Touren' })).toBeVisible();
+  await expect(page.locator('#top [data-value="table"]')).toHaveAttribute('aria-pressed', 'true');
+});
+
 test('leads through every tour', async ({ page }) => {
   await page.goto('/?pace=2');
   for (let i = 0; i < 5; i++) {

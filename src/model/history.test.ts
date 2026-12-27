@@ -17,6 +17,11 @@ it('brings stable nuclides up with their element, radioactive ones in their own 
   expect(elements.isKnown(get('Fe-56'), FIRST_YEAR)).toBe(true);
   expect(elements.isKnown(get('Tc-99'), 1937)).toBe(false);
   expect(nuclides.isKnown(get('Fe-56'), 1900)).toBe(false);
+  // In hand since their elements were found, though not stable.
+  expect(elements.isKnown(get('U-238'), 1789)).toBe(true);
+  expect(elements.isKnown(get('Th-232'), 1829)).toBe(true);
+  expect(elements.isKnown(get('Bi-209'), FIRST_YEAR)).toBe(true);
+  expect(elements.isKnown(get('U-234'), 1900)).toBe(false);
 });
 
 it('stops once for each element with stable nuclides', () => {

@@ -10,26 +10,24 @@ export interface Amounts {
   activity: number[];
 }
 
-/** Half-lives nobody has measured count as this short: gone before anything else happens. */
-const AT_ONCE = 1e-9;
-
-const rateOf = (nuclide: Nuclide) =>
-  nuclide.stable ? 0 : Math.LN2 / Math.max(AT_ONCE, nuclide.halfLife?.seconds ?? AT_ONCE);
-
 /**
  * How much there is of each nuclide of a decay chain over time, starting with the first alone.
  *
  * Solves the decay equations nuclide by nuclide in the order of the chain. What flows in is taken as
  * changing evenly within a step, and is then integrated exactly; so half-lives of microseconds and of
  * billions of years do not disturb each other. Each step makes the time 2 % longer.
+ *
+ * `null` where the first nuclide's half-life is not known. A later one without a half-life counts as gone
+ * before anything else happens.
  */
-export function amounts(chart: Chart, start: Nuclide): Amounts {
+export function amounts(chart: Chart, start: Nuclide): Amounts | null {
+  if (!start.halfLife) return null;
   const { nuclides, edges } = chart.flow(start, 1e-7);
-  const lives = nuclides.map((x) => (x.stable ? 0 : (x.halfLife?.seconds ?? 0))).filter((s) => s > AT_ONCE);
-  const first = Math.max(AT_ONCE, start.halfLife?.seconds ?? AT_ONCE);
-  const end = Math.max(first, ...lives) * 20;
+  const lives = nuclides.flatMap((x) => x.halfLife?.seconds ?? []);
+  const end = Math.max(...lives) * 20;
   // Early enough that even the first daughters are still building up.
-  const begin = Math.min(first, ...lives) * 1e-3;
+  const begin = Math.min(...lives) * 1e-3;
+  const rateOf = ({ stable, halfLife }: Nuclide) => (stable ? 0 : Math.LN2 / (halfLife?.seconds ?? begin));
   const steps = Math.ceil(Math.log(end / begin) / Math.log(1.02));
   const times = Array.from({ length: steps + 1 }, (_, i) => begin * (end / begin) ** (i / steps));
   const incoming = new Map<Nuclide, { from: Nuclide; share: number }[]>();

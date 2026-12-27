@@ -219,6 +219,8 @@ svg text { fill: var(--color-text); font: 500 13px var(--heading); }
   .foot, .amounts { grid-template-columns: minmax(0, 1fr); }
   .timeline { flex-wrap: wrap; }
   .player output { min-width: 0; }
+  .map.table .cards { left: 0.5rem; width: calc(100% - 1rem); flex-direction: column; }
+  .map.table .card.element dl { grid-template-columns: minmax(0, 1fr); gap: 0.3rem; }
 }
 @media (prefers-reduced-motion: reduce) {
   .card { animation: none; }
