@@ -32,6 +32,7 @@ export const OPTIONS = {
   world: [true, false],
   years: ['1', '2', '4'],
   strip: ['chain', 'amounts'],
+  footer: [true, false],
 } as const satisfies Record<string, readonly (string | boolean)[]>;
 
 /**
@@ -55,8 +56,11 @@ export const PANEL = {
 } as const satisfies Record<string, readonly Key[]>;
 
 /** What the normal mode lets visitors choose; everything else keeps its default there. */
-export const PLAIN: readonly Key[] = ['view', 'lang', 'scheme', 'legend'];
+export const PLAIN: readonly Key[] = ['view', 'lang', 'scheme', 'legend', 'footer'];
 const NERDY = (Object.keys(OPTIONS) as Key[]).filter((key) => !PLAIN.includes(key));
+
+/** Not remembered: the map always starts with the colours that most people know it by. */
+const PASSING: readonly string[] = ['colour'] satisfies Key[];
 
 const STORE = 'nuclides';
 const MODE = 'nuclides-mode';
@@ -78,7 +82,8 @@ export function readSettings(stored: string | null, address: string, languages: 
     saved = {};
   }
   const asked = [...new URLSearchParams(address)].map(([key, value]) => [key, value === 'true' ? true : value === 'false' ? false : value]);
-  for (const [key, value] of [...Object.entries(saved ?? {}), ...asked] as [string, unknown][]) {
+  const kept = Object.entries(saved ?? {}).filter(([key]) => !PASSING.includes(key));
+  for (const [key, value] of [...kept, ...asked] as [string, unknown][]) {
     if (isValid(key, value)) Object.assign(settings, { [key]: value });
   }
   return settings;

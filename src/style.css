@@ -194,7 +194,8 @@ canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .map.table .card.element dl { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
 @keyframes appear { from { opacity: 0; transform: translateY(-0.6rem); } }
 
-.strip { grid-column: 1 / -1; max-height: 17.5rem; overflow: auto; padding: 0.5rem var(--gutter); border-top: 1px solid var(--line); }
+/* As high as the chain, which is drawn to fit: nothing scrolls (`roomForChain`). */
+.strip { grid-column: 1 / -1; overflow: hidden; padding: 0.5rem var(--gutter); border-top: 1px solid var(--line); }
 .strip .head { position: sticky; left: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem 1rem; }
 #now { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 0.92rem; }
 .strip h2 { font-size: 1.05rem; }
@@ -229,6 +230,10 @@ svg text { fill: var(--color-text); font: 500 13px var(--heading); }
 
 .foot { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 0.4rem 1.5rem; align-items: center; padding: 0.45rem var(--gutter); background: var(--color-surface); }
 .legal { display: flex; flex-direction: column; font-size: 0.85rem; }
+.credits { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem 1.4rem; font-size: 0.92rem; }
+.foot .credits { padding-top: 0.45rem; border-top: 1px solid var(--line); }
+.foot .credits .icon { width: 1.8rem; height: 1.8rem; margin-inline-start: auto; }
+.plain { padding: 0; border: 0; color: var(--color-link); background: none; text-decoration: underline; }
 .legend { position: absolute; left: 0.8rem; top: 0.8rem; width: min(21rem, calc(100% - 6rem)); padding: 0.4rem 0.7rem 0.5rem; border-radius: 1rem; font-size: 0.85rem; line-height: 1.25; background: color-mix(in srgb, var(--color-background) 88%, transparent); box-shadow: 0 0 0 1px var(--line); }
 .legend[hidden] { display: none; }
 .legend h2 { padding-inline: 0.45rem; font-size: 0.95rem; }
@@ -264,6 +269,8 @@ svg text { fill: var(--color-text); font: 500 13px var(--heading); }
   background: var(--color-background);
   box-shadow: 0 12px 44px rgb(0 0 0 / 0.28);
 }
+.panel.about { inset: 0; margin: auto; height: fit-content; }
+.panel.about::backdrop { background: rgb(0 0 0 / 0.55); }
 .tours { display: grid; gap: 0.6rem; margin: 0.8rem 0 0; padding: 0; list-style: none; }
 .tours button { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; width: 100%; padding: 0.8rem 1.1rem; border: 0; border-radius: 1rem; text-align: start; background: var(--color-surface); }
 .tours button:hover { background: var(--color-nav-hover); color: var(--color-nav-on-hover); }
@@ -299,6 +306,7 @@ svg text { fill: var(--color-text); font: 500 13px var(--heading); }
   .map { height: 68vh; order: -1; }
   .foot, .amounts { grid-template-columns: minmax(0, 1fr); }
   .timeline { flex-wrap: wrap; }
+  .strip { overflow-x: auto; }
   .legal { flex-direction: row; gap: 1.2rem; }
   .legend, .map.table .legend { left: 0.5rem; top: 0.5rem; width: calc(100% - 4.5rem); max-height: calc(100% - 1rem); overflow-y: auto; }
   .map.table .cards { left: 0; width: 100%; flex-direction: column; }
@@ -355,7 +363,7 @@ svg text { fill: var(--color-text); font: 500 13px var(--heading); }
   /* The map takes what the bars leave, however many rows they need. */
   body[data-page='map'] { display: flex; flex-direction: column; box-sizing: border-box; height: 100dvh; }
   body[data-page='map'] main { flex: 1; }
-  .panel { position: fixed; inset: 0; z-index: 4; width: auto; max-width: none; height: auto; max-height: none; border: 0; border-radius: 0; }
+  .panel:not(.about) { position: fixed; inset: 0; z-index: 4; width: auto; max-width: none; height: auto; max-height: none; border: 0; border-radius: 0; }
   .map { flex: 1; height: auto; min-height: 0; order: 0; }
   /* The map keeps its room, however short the phone; the text scrolls. */
   .area { flex: none; box-sizing: border-box; max-height: 45%; overflow-y: auto; order: 0; padding: 0.5rem var(--gutter); gap: 0.3rem; }
@@ -378,7 +386,7 @@ svg text { fill: var(--color-text); font: 500 13px var(--heading); }
   .finder .desktop p { margin: 0.3rem 0 0.7rem; }
   .finder .desktop button { border-color: currentColor; color: inherit; background: none; }
   .finder .leave { margin-top: 1rem; }
-  .foot > :not(.legal) { display: none; }
+  .foot > :not(.legal, .credits) { display: none; }
 }
 
 /* A phone held sideways has hardly any height: the bars stand beside each other. */

@@ -17,6 +17,7 @@ import type { NuclideFile } from './model/load.ts';
 import type { Nuclide } from './model/nuclide.ts';
 import { find as findNuclide } from './model/search.ts';
 import { nextScheme, isNerd, load, OPTIONS, readSettings, save, saveMode, type Settings } from './settings.ts';
+import { about, footer } from './view/about.ts';
 import { drawAmounts } from './view/amounts-chart.ts';
 import { ChartScene } from './view/chart-scene.ts';
 import { drawMark, greyOf, colourOf, inkOn, mix, partsOf, readColours, type Band, type Colours } from './view/colours.ts';
@@ -270,8 +271,7 @@ function tick(now: number): void {
     const g = context(base);
     if (isPresent()) {
       const focus = shownFocus(selected);
-      const goal = goalsOf(focus).sort((a, b) => focus.flow.reached.get(b)! - focus.flow.reached.get(a)!)[0];
-      if (goal) drawGlow(g, scene(), goal, look.colours.goal);
+      for (const goal of goalsOf(focus)) drawGlow(g, scene(), goal, look.colours.goal);
       drawGlow(g, scene(), selected, look.colours.chosen);
     }
     scene().draw(g, look);
@@ -364,6 +364,7 @@ function showTop(): void {
       h('button', { class: 'quiet', id: 'tours', ...told(t.tips.tours), onclick: () => openPanel('tours') }, t.tours),
       h('button', { class: 'quiet', id: 'nerd', 'aria-pressed': String(nerd), ...told(nerd ? t.tips.nerdOff : t.tips.nerd), onclick: () => setMode(!nerd) }, t.nerdMode),
       button('help', t.helpLabel, () => openPanel('help'), t.tips.help),
+      button('about', t.about.title, openAbout, t.about.tip),
       button(settings.scheme, t.schemes[settings.scheme], () => change({ scheme: nextScheme(settings.scheme, matchMedia('(prefers-color-scheme: dark)').matches) }), t.tips.scheme),
       h('button', { class: 'quiet', lang: settings.lang === 'de' ? 'en' : 'de', ...told(t.tips.language), onclick: () => change({ lang: settings.lang === 'de' ? 'en' : 'de' }) }, t.otherLang),
     ),
@@ -373,6 +374,13 @@ function showTop(): void {
   find('#imprint').textContent = t.imprint;
   find('#privacy').textContent = t.privacy;
   over.setAttribute('aria-label', t.mapLabel);
+  const credits = find('#credits');
+  credits.hidden = !settings.footer;
+  rebuild(credits, footer(t, openAbout, () => {
+    change({ footer: false });
+    // The way back is there.
+    find(`#top [aria-label="${texts().about.title}"]`).focus({ preventScroll: true });
+  }));
   find('#zoom').replaceChildren(
     button('plus', t.zoomIn, () => zoom(1.6)),
     button('minus', t.zoomOut, () => zoom(1 / 1.6)),
@@ -662,6 +670,12 @@ function showStripLater(): void {
   late = window.setTimeout(showStrip, 2000);
 }
 
+/** What the chain may have of the page's height, so that nothing scrolls: the map gives way down to 40 percent. */
+function roomForChain(): number {
+  const { clientHeight } = find('main');
+  return Math.max(120, clientHeight - find('#area').offsetHeight - Math.max(220, 0.4 * clientHeight) - 60);
+}
+
 function showStrip(): void {
   clearTimeout(late);
   strip.classList.remove('stale');
@@ -672,6 +686,8 @@ function showStrip(): void {
   const hasLines = flow.edges.length > 0;
   const title = isInto ? (hasLines ? t.waysTo(selected.id) : t.noDecay(selected.id)) : chain ? t.chainOf(selected.id) : t.amountsOf(selected.id);
   const width = strip.clientWidth - 40;
+  // A narrow page scrolls as a whole; there the chain stays large enough to read.
+  const [height, least] = isNarrow.matches ? [Infinity, 0.6] : [roomForChain(), 0];
   rebuild(strip, [
     h(
       'div',
@@ -680,7 +696,7 @@ function showStrip(): void {
       nerd && !isInto && h('div', { class: 'nav', role: 'group', 'aria-label': t.stripLabel }, OPTIONS.strip.map((value) => h('button', { 'aria-pressed': String(settings.strip === value), onclick: () => change({ strip: value }) }, t.strips[value]))),
       h('output', { id: 'now' }),
     ),
-    ...(hasLines ? [chain && isPhone.matches ? steps(flow, pageLook(), t, settings.lang) : chain ? drawChain(chart, flow, pageLook(), t, settings.lang, width, isInto) : drawAmounts(chart, selected, t, settings.lang, width)] : []),
+    ...(hasLines ? [chain && isPhone.matches ? steps(flow, pageLook(), t, settings.lang) : chain ? drawChain(chart, flow, pageLook(), t, settings.lang, [width, height], least, isInto) : drawAmounts(chart, selected, t, settings.lang, width)] : []),
   ]);
   showPlayer();
 }
@@ -736,6 +752,19 @@ panelBox.addEventListener('close', () => {
   panel = null;
   opener?.focus();
 });
+const aboutBox = h('dialog', { class: 'panel about', id: 'about-box', 'aria-labelledby': 'about-title', onclick: (event: Event) => event.target === aboutBox && aboutBox.close() });
+document.body.append(aboutBox);
+function openAbout(): void {
+  const close = () => aboutBox.close();
+  const show = () => {
+    change({ footer: true });
+    close();
+  };
+  panelBox.close();
+  aboutBox.replaceChildren(...about(texts(), close, settings.footer ? null : show));
+  aboutBox.showModal();
+}
+
 function openPanel(which: PanelName): void {
   if (panel === which) return panelBox.close();
   panel = which;
@@ -872,9 +901,17 @@ function showAll(): void {
 }
 
 /** `isPassing`: on the way with the arrow keys, where not every tile is worth a step back in the browser. */
+/** An isomer belongs where its nuclide does. */
+const isInArea = ({ z, n }: Nuclide) => [...members!].some((x) => x.z === z && x.n === n);
+
 function select(nuclide: Nuclide, isPassing = false): void {
   stop();
   selected = nuclide;
+  // Who goes elsewhere has done with the area. A tour goes where it likes, and the arrow keys pass over what is between.
+  if (area && !isPassing && !guide.isOpen && !isInArea(nuclide)) {
+    area = members = null;
+    showAll();
+  }
   forgetPointer();
   if (location.hash.slice(1) !== nuclide.id) record(!isPassing && !isSameStep);
   document.title = `${nuclide.id} · ${texts().title}`;
@@ -1059,7 +1096,7 @@ addEventListener('pointerdown', () => (isTabbed = false), { capture: true });
 addEventListener('keydown', (event) => (isTabbed ||= event.key === 'Tab'), { capture: true });
 /** The space bar plays from anywhere, except where it has a meaning of its own: in text, in panels, and on a control reached by Tab. */
 function isForPlaying(event: KeyboardEvent): boolean {
-  if (event.key !== ' ' || event.ctrlKey || event.metaKey || event.altKey || panelBox.open) return false;
+  if (event.key !== ' ' || event.ctrlKey || event.metaKey || event.altKey || panelBox.open || aboutBox.open) return false;
   const target = event.target as HTMLElement;
   if (target.closest('.menu, [type=search]')) return false;
   return !isTabbed || !target.closest('button, a, summary, input');
@@ -1072,7 +1109,8 @@ addEventListener('keydown', (event) => {
 // Some browsers press the focused button only now.
 addEventListener('keyup', (event) => isForPlaying(event) && event.preventDefault());
 addEventListener('keydown', (event) => {
-  if (event.key !== 'Escape') return;
+  // The window about the site closes by itself.
+  if (event.key !== 'Escape' || aboutBox.open) return;
   if (panelBox.open) panelBox.close();
   else if (player) stop();
   else if (guide.isOpen) guide.end();
@@ -1115,6 +1153,12 @@ new ResizeObserver(() => {
   showLegend();
   showStrip();
 }).observe(strip);
+let high = innerHeight;
+addEventListener('resize', () => {
+  if (innerHeight === high || isNarrow.matches) return;
+  high = innerHeight;
+  showStrip();
+});
 
 showMode();
 // So that there is something to go back to.
