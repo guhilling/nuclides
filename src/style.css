@@ -37,7 +37,7 @@ button { cursor: pointer; }
 .chips { display: flex; flex-wrap: wrap; gap: 0.35rem; margin: 0; padding: 0; list-style: none; font-size: 0.92rem; }
 .chips a { display: block; padding: 0.1rem 0.6rem; border-radius: 99px; color: var(--color-text); background: var(--color-surface); text-decoration: none; }
 .chips a:hover { background: var(--color-nav-hover); color: var(--color-nav-on-hover); }
-.chips a[aria-current] { background: var(--color-nav-current); color: var(--color-nav-on-current); }
+.chips a[aria-current] { background: var(--color-accent); color: var(--color-background); }
 
 /* Text only, such as the privacy policy. */
 body.page { display: block; height: auto; }
@@ -77,6 +77,7 @@ select, .search {
   color: var(--color-text);
   background: none;
 }
+.icon[aria-pressed='true'] { background: var(--color-accent); color: var(--color-background); }
 .icon:hover { background: var(--color-nav-hover); color: var(--color-nav-on-hover); }
 .icon svg, .round svg { width: 1.3rem; height: 1.3rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .icon svg .solid, .round svg .solid { fill: currentColor; stroke: none; }
@@ -271,8 +272,9 @@ svg text { fill: var(--color-text); font: 500 13px var(--heading); }
 /* One row for the head on a laptop; what the first selection is, its values and its label for screen readers say. */
 @media (max-width: 90rem) {
   .pick span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  .search { width: 9rem; }
-  #areas, #colour { max-width: 9.5rem; }
+  .top { column-gap: 0.7rem; }
+  .search { width: 7.5rem; }
+  #areas, #colour { max-width: 9.3rem; }
 }
 @media (max-width: 62rem) {
   .area { order: -1; grid-template-columns: minmax(0, 1fr) auto; }

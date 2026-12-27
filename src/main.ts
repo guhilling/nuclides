@@ -15,7 +15,7 @@ import { History, LAST_YEAR } from './model/history.ts';
 import type { NuclideFile } from './model/load.ts';
 import type { Nuclide } from './model/nuclide.ts';
 import { find as findNuclide } from './model/search.ts';
-import { load, OPTIONS, readSettings, save, type Settings } from './settings.ts';
+import { isNerd, load, NERDY_COLOUR, OPTIONS, readSettings, save, saveMode, type Settings } from './settings.ts';
 import { drawAmounts } from './view/amounts-chart.ts';
 import { ChartScene } from './view/chart-scene.ts';
 import { colourOf, inkOn, partsOf, readColours, type Band, type Colours } from './view/colours.ts';
@@ -47,7 +47,8 @@ const calm = matchMedia('(prefers-reduced-motion: reduce)');
 /** Can be linked to: `?area=medicine`. Read before a change of settings clears the address. */
 let area: Area | null = AREAS.find(({ id }) => id === new URLSearchParams(location.search).get('area')) ?? null;
 let members: Set<Nuclide> | null = area && new Set(membersOf(area, chart));
-let settings = load();
+let nerd = isNerd();
+let settings = load(nerd);
 /** The nuclide the address names, if there is one. */
 function asked(): Nuclide | undefined {
   try {
@@ -235,8 +236,8 @@ function showTop(): void {
   rebuild(find('#top'), [
     h('span', { class: 'name', 'aria-hidden': 'true' }, t.title),
     choice('view', t.viewLabel, t.views),
-    h('label', { class: 'pick' }, h('span', {}, t.colourLabel), h('select', { id: 'colour', onchange: (event: Event) => change({ colour: (event.target as HTMLSelectElement).value as Settings['colour'] }) }, OPTIONS.colour.map((value) => h('option', { value, selected: settings.colour === value }, t.colours[value])))),
-    h('select', { id: 'areas', 'aria-label': t.areaLabel, onchange: (event: Event) => explore((event.target as HTMLSelectElement).value) }, h('option', { value: '' }, t.areasAll), GROUPS.map((group) => h('optgroup', { label: t.areaGroups[group] }, AREAS.filter((x) => x.group === group).map(({ id, title }) => h('option', { value: id, selected: area?.id === id }, title[settings.lang]))))),
+    h('label', { class: 'pick' }, h('span', {}, t.colourLabel), h('select', { id: 'colour', onchange: (event: Event) => change({ colour: (event.target as HTMLSelectElement).value as Settings['colour'] }) }, OPTIONS.colour.filter((value) => nerd || value !== NERDY_COLOUR || settings.colour === value).map((value) => h('option', { value, selected: settings.colour === value }, t.colours[value])))),
+    h('select', { id: 'areas', 'aria-label': t.areaLabel, onchange: (event: Event) => explore((event.target as HTMLSelectElement).value) }, h('option', { value: '' }, t.areasAll), GROUPS.filter((group) => nerd || group !== 'nerdy' || area?.group === group).map((group) => h('optgroup', { label: t.areaGroups[group] }, AREAS.filter((x) => x.group === group).map(({ id, title }) => h('option', { value: id, selected: area?.id === id }, title[settings.lang]))))),
     search,
     h('datalist', { id: 'names' }, names[settings.lang].slice(1).map((name) => h('option', { value: name }))),
     h(
@@ -244,6 +245,7 @@ function showTop(): void {
       { class: 'end' },
       h('button', { class: 'quiet', onclick: () => openPanel('tours') }, t.tours),
       button('dice', t.surprise, surprise),
+      h('button', { class: 'icon', id: 'nerd', 'aria-label': t.nerdMode, title: t.nerdMode, 'aria-pressed': String(nerd), onclick: () => setMode(!nerd) }, icon('nerd')),
       button('help', t.helpLabel, () => openPanel('help')),
       button('settings', t.settingsLabel, () => openPanel('settings')),
       h('button', { class: 'quiet', lang: settings.lang === 'de' ? 'en' : 'de', onclick: () => change({ lang: settings.lang === 'de' ? 'en' : 'de' }) }, t.otherLang),
@@ -290,7 +292,7 @@ function filterBy(next: Family | null): void {
 }
 
 function showDetails(): void {
-  rebuild(details, describe(focused(), chart, texts(), settings.lang, pageColours, play, settings.previews && !glanced()));
+  rebuild(details, describe(focused(), chart, texts(), settings.lang, pageColours, play, settings.previews && !glanced(), nerd));
   showGlance();
   showArea();
 }
@@ -451,7 +453,7 @@ function showPanel(): void {
   if (!panel) return;
   const contents = {
     help: () => helpPanel(texts(), close),
-    settings: () => settingsPanel(settings, texts(), change, reset, close),
+    settings: () => settingsPanel(settings, nerd, texts(), change, reset, close),
     tours: () => toursPanel(texts(), settings.lang, (tour) => { close(); explore(''); guide.start(tour); }, close),
   };
   panelBox.replaceChildren(...contents[panel]());
@@ -498,7 +500,7 @@ const timeline = new Timeline(find('#timeline'), find('#cards'), {
 function change(part: Partial<Settings>, keep = true): void {
   const before = settings;
   settings = { ...settings, ...part };
-  if (keep) save(settings);
+  if (keep) save(settings, nerd);
   const changed = (...keys: (keyof Settings)[]) => keys.some((key) => before[key] !== settings[key]);
   if (changed('playback')) stop();
   if (changed('history')) history = new History(chart.ground, elementYears, settings.history);
@@ -517,6 +519,22 @@ function change(part: Partial<Settings>, keep = true): void {
   if (changed('lang') && panel) queueMicrotask(showPanel);
   showAll();
   if (changed('view') && members) moveTo(closeTo(framed()));
+}
+
+/** The mode is in the address, so that it can be linked to, and remembered for the next visit once it was chosen. */
+function showMode(): void {
+  const path = nerd ? '/nerd' : '/';
+  if (location.pathname !== path) window.history.replaceState(window.history.state, '', path + location.search + location.hash);
+}
+
+function setMode(next: boolean): void {
+  guide.end();
+  nerd = next;
+  saveMode(nerd);
+  showMode();
+  if (!nerd && area?.group === 'nerdy') explore('');
+  change(load(nerd), false);
+  showPanel();
 }
 
 function showAll(): void {
@@ -720,6 +738,7 @@ new ResizeObserver(() => {
   showStrip();
 }).observe(strip);
 
+showMode();
 // So that there is something to go back to.
 if (isOpening || !asked()) window.history.replaceState(isOpening ? 'opening' : null, '', `#${selected.id}`);
 showAll();

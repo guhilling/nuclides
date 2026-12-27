@@ -22,14 +22,15 @@ export function nameOf(mode: string, texts: Texts): string {
 
 const link = (nuclide: Nuclide) => h('a', { href: `#${nuclide.id}` }, nuclide.id);
 
-export function describe(nuclide: Nuclide, chart: Chart, texts: Texts, lang: Lang, colours: Colours, play: () => void, withPreview: boolean): Node[] {
+export function describe(nuclide: Nuclide, chart: Chart, texts: Texts, lang: Lang, colours: Colours, play: () => void, withPreview: boolean, nerd: boolean): Node[] {
   const element = ELEMENTS[nuclide.z]!;
   const branches = chart.branches(nuclide);
   const chain = chart.mainChain(nuclide);
   const end = chain.at(-1)!;
   const energy = bindingEnergy(nuclide);
   const comparison = compare(nuclide);
-  const levels = chart.at(nuclide.z, nuclide.n).filter((x) => x !== nuclide);
+  // Whoever looks at an isomer needs the way back to its ground state.
+  const levels = nerd || nuclide.level ? chart.at(nuclide.z, nuclide.n).filter((x) => x !== nuclide) : [];
   const parents = chart.parents(nuclide).filter(({ from, share }) => from.year && share > 0.01);
   const fact = (name: string, ...value: (Node | string | false | null)[]) => [h('dt', {}, name), h('dd', {}, ...value)];
   const nodes: (Node | false)[] = [
@@ -75,9 +76,9 @@ export function describe(nuclide: Nuclide, chart: Chart, texts: Texts, lang: Lan
     h('h3', {}, texts.element),
     h('dl', {}, elementFacts(nuclide.z, texts, lang)),
     withPreview && preview(articleOf(nuclide.z), texts, lang),
-    h('h3', {}, texts.binding),
-    h('p', {}, energy === null ? texts.unknown : `${formatNumber(energy.toFixed(3), lang)} MeV`),
-    nuclide.spin !== '' && h('p', {}, h('small', {}, `${texts.spin}: ${nuclide.spin.replace(/[*&]/g, '').trim()}`)),
+    nerd && h('h3', {}, texts.binding),
+    nerd && h('p', {}, energy === null ? texts.unknown : `${formatNumber(energy.toFixed(3), lang)} MeV`),
+    nerd && nuclide.spin !== '' && h('p', {}, h('small', {}, `${texts.spin}: ${nuclide.spin.replace(/[*&]/g, '').trim()}`)),
   ];
   return nodes.filter((node): node is Node => node !== false);
 }

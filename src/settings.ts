@@ -44,7 +44,12 @@ export const PANEL = {
   timeline: ['history', 'stops', 'science', 'nobel', 'world', 'years'],
 } as const satisfies Record<string, readonly Key[]>;
 
+/** Settings only the nerd mode offers; the normal mode keeps to their defaults. */
+export const NERDY: readonly Key[] = ['divided', 'primordial', 'predicted', 'magic', 'basin', 'height', 'width', 'line', 'history'];
+export const NERDY_COLOUR = 'binding';
+
 const STORE = 'nuclides';
+const MODE = 'nuclides-mode';
 
 const isValid = (key: string, value: unknown): boolean =>
   Object.hasOwn(OPTIONS, key) && (OPTIONS[key as Key] as readonly unknown[]).includes(value);
@@ -69,21 +74,51 @@ export function readSettings(stored: string | null, address: string, languages: 
   return settings;
 }
 
-export function load(): Settings {
+/** What the normal mode makes of the settings: what it does not offer has its default, unless the address asks for it. */
+export function plain(settings: Settings, address: string): Settings {
+  const asked = new URLSearchParams(address);
+  const defaults = NERDY.filter((key) => !asked.has(key)).map((key) => [key, OPTIONS[key][0]]);
+  const colour = settings.colour === NERDY_COLOUR && !asked.has('colour') ? OPTIONS.colour[0] : settings.colour;
+  return { ...settings, colour, ...Object.fromEntries(defaults) };
+}
+
+/** Each mode has an address of its own; at the plain one, the visitor's last choice counts. */
+export function isNerd(): boolean {
+  if (/^\/nerd\/?$/.test(location.pathname)) return true;
+  try {
+    return localStorage.getItem(MODE) === 'nerd';
+  } catch {
+    return false;
+  }
+}
+
+export function saveMode(nerd: boolean): void {
+  try {
+    localStorage.setItem(MODE, nerd ? 'nerd' : 'normal');
+  } catch {
+    // As below.
+  }
+}
+
+export function load(nerd: boolean): Settings {
   let stored = null;
   try {
     stored = localStorage.getItem(STORE);
   } catch {
     // Storage is forbidden: the settings then last as long as the page.
   }
-  return readSettings(stored, location.search, navigator.languages);
+  const settings = readSettings(stored, location.search, navigator.languages);
+  return nerd ? settings : plain(settings, location.search);
 }
 
-export function save(settings: Settings): void {
+export function save(settings: Settings, nerd: boolean): void {
   // What was asked for in the address is now stored with the rest, and must not win again after a reload.
   if (location.search) window.history.replaceState(window.history.state, '', location.pathname + location.hash);
   try {
-    localStorage.setItem(STORE, JSON.stringify(settings));
+    // The normal mode leaves alone what was chosen in the other.
+    const before = readSettings(localStorage.getItem(STORE), '', []);
+    const kept = nerd ? [] : NERDY.map((key) => [key, before[key]]);
+    localStorage.setItem(STORE, JSON.stringify({ ...settings, ...Object.fromEntries(kept) }));
   } catch {
     // As above.
   }

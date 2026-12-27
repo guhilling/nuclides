@@ -189,7 +189,7 @@ test('shows the neutron in the periodic table only while it is chosen', async ({
 });
 
 test('every setting can be changed, is kept, and can be reset', async ({ page }) => {
-  await page.goto('/?intro=false');
+  await page.goto('/nerd?intro=false');
   await page.getByRole('button', { name: 'Einstellungen' }).click();
   for (const box of await page.locator('#panel input').all()) await box.click();
   for (const box of await page.locator('#panel select').all()) await box.selectOption({ index: 1 });
@@ -313,6 +313,43 @@ test('explores an area', async ({ page }) => {
   await page.goBack();
   await expect(heading(page)).toHaveText('11Li');
   await expect(page.locator('#player')).toBeEmpty();
+});
+
+test('has a nerd mode with an address of its own, and remembers it', async ({ page }) => {
+  await page.goto('/?intro=false#Tc-99');
+  const glasses = page.getByRole('button', { name: 'Nerd-Modus' });
+  const boxes = async () => {
+    await page.getByRole('button', { name: 'Einstellungen' }).click();
+    const count = await page.locator('#panel label').count();
+    await page.getByRole('button', { name: 'Einstellungen' }).click();
+    return count;
+  };
+  await expect(page.locator('#details')).not.toContainText('Bindungsenergie');
+  await expect(page.locator('#areas option[value="halo"]')).toHaveCount(0);
+  const few = await boxes();
+  await glasses.click();
+  await expect(page).toHaveURL(/\/nerd\?intro=false#Tc-99$/);
+  await expect(glasses).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#details')).toContainText('Bindungsenergie');
+  expect(await boxes()).toBeGreaterThan(few);
+  await page.selectOption('#colour', 'binding');
+  await page.selectOption('#areas', 'halo');
+  // The plain address leads back to the mode chosen last.
+  await page.goto('/#U-238');
+  await expect(page).toHaveURL(/\/nerd#U-238$/);
+  await expect(page.locator('#colour')).toHaveValue('binding');
+  await page.selectOption('#areas', 'halo');
+  await glasses.click();
+  await expect(page).toHaveURL(/:\d+\/#Li-11$/);
+  await expect(page.locator('#area')).toBeEmpty();
+  await expect(page.locator('#colour')).toHaveValue('decay');
+  await page.reload();
+  await expect(glasses).toHaveAttribute('aria-pressed', 'false');
+  // A link leads to the nerd mode, but does not choose it for good.
+  await page.goto('/nerd#U-238');
+  await expect(glasses).toHaveAttribute('aria-pressed', 'true');
+  await page.goto('/#U-238');
+  await expect(glasses).toHaveAttribute('aria-pressed', 'false');
 });
 
 test('speaks English', async ({ page }) => {
