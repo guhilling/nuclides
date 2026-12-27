@@ -293,6 +293,28 @@ test('has a legal notice and a privacy policy', async ({ page }) => {
   await expect(page.locator('#map')).toBeVisible();
 });
 
+test('explores an area', async ({ page }) => {
+  await page.goto('/?intro=false');
+  await page.selectOption('#areas', 'technology');
+  const card = page.locator('#area');
+  await expect(card.locator('h2')).toHaveText('Technik und Alltag');
+  await expect(card.locator('.remark')).toContainText('Rauchmelder');
+  await card.getByRole('link', { name: 'Pu-238' }).click();
+  await expect(card.locator('.remark')).toContainText('Voyager');
+  await page.click('#top [data-value="flat"]');
+  await expect(card).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(card).toBeEmpty();
+  await expect(page.locator('#areas')).toHaveValue('');
+  await page.goto('/?area=halo&lang=en');
+  await expect(card.locator('h2')).toHaveText('Halo nuclei');
+  await expect(heading(page)).toHaveText('11Li');
+  await card.getByRole('link', { name: 'He-6' }).click();
+  await page.goBack();
+  await expect(heading(page)).toHaveText('11Li');
+  await expect(page.locator('#player')).toBeEmpty();
+});
+
 test('speaks English', async ({ page }) => {
   await page.goto('/#U-235');
   await page.getByRole('button', { name: 'English' }).click();

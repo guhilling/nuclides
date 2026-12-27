@@ -27,6 +27,18 @@ button { cursor: pointer; }
 .skip { position: absolute; left: 1rem; top: -4rem; z-index: 9; padding: 0.5rem 1rem; background: var(--color-background); }
 .skip:focus { top: 0.5rem; }
 
+/* What the chosen area is about: beside the details, above the map, so that it covers nothing. */
+.area { grid-area: 1 / 2; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr) auto; gap: 1.5rem; align-items: start; padding: 0.7rem 1rem 0.7rem 1.2rem; border-bottom: 1px solid var(--line); }
+.area:empty { display: none; }
+.area h2 { font-size: 1.15rem; }
+.area p { margin: 0.25rem 0 0; font-size: 0.92rem; }
+/* On one line, so that the map keeps its size while the pointer moves over it. */
+.area .remark { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.chips { display: flex; flex-wrap: wrap; gap: 0.35rem; margin: 0; padding: 0; list-style: none; font-size: 0.92rem; }
+.chips a { display: block; padding: 0.1rem 0.6rem; border-radius: 99px; color: var(--color-text); background: var(--color-surface); text-decoration: none; }
+.chips a:hover { background: var(--color-nav-hover); color: var(--color-nav-on-hover); }
+.chips a[aria-current] { background: var(--color-nav-current); color: var(--color-nav-on-current); }
+
 /* Text only, such as the privacy policy. */
 body.page { display: block; height: auto; }
 .page .name { text-decoration: none; }
@@ -51,7 +63,8 @@ select, .search {
   color: var(--color-text);
   background: var(--color-background);
 }
-.search { width: 15rem; }
+.search { width: 11rem; }
+#areas { max-width: 11rem; }
 .icon, .round {
   display: inline-grid;
   place-content: center;
@@ -74,9 +87,9 @@ select, .search {
 .main { padding: 0.5rem 1.2rem; border: 0; border-radius: 99px; font-weight: 600; }
 .quiet { padding: 0.3rem 0.8rem; border: 1px solid var(--color-text-muted); border-radius: 99px; background: none; }
 
-main { flex: 1; min-height: 0; display: grid; grid-template: minmax(0, 1fr) auto / clamp(17rem, 19vw, 24rem) minmax(0, 1fr); }
+main { flex: 1; min-height: 0; display: grid; grid-template: auto minmax(0, 1fr) auto / clamp(17rem, 19vw, 24rem) minmax(0, 1fr); }
 
-.details { grid-column: 1; overflow: auto; padding: 1rem var(--gutter) 1.5rem; background: var(--color-surface); }
+.details { grid-area: 1 / 1 / 3 / 2; overflow: auto; padding: 1rem var(--gutter) 1.5rem; background: var(--color-surface); }
 .details .big { display: flex; align-items: baseline; gap: 0.1rem; font: 700 3rem/1 var(--heading); color: var(--color-heading); }
 .details .big sup { align-self: flex-start; font-size: 0.5em; line-height: 1.3; }
 .details .sub { margin: 0.2rem 0 0; color: var(--color-text-muted); }
@@ -94,7 +107,7 @@ main { flex: 1; min-height: 0; display: grid; grid-template: minmax(0, 1fr) auto
 .modes small { grid-column: 2 / -1; color: var(--color-text-muted); }
 .links { display: flex; flex-wrap: wrap; gap: 0.2rem 0.8rem; }
 
-.map { position: relative; grid-column: 2; min-width: 0; min-height: 0; overflow: hidden; }
+.map { position: relative; grid-area: 2 / 2; min-width: 0; min-height: 0; overflow: hidden; }
 .map.stage { background: radial-gradient(ellipse at 50% 60%, color-mix(in srgb, var(--palette-logo-blue) 34%, var(--palette-black)), var(--palette-black) 72%); }
 canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 #over { cursor: grab; touch-action: none; }
@@ -255,7 +268,16 @@ svg text { fill: var(--color-text); font: 500 13px var(--heading); }
 .switch:checked { background: var(--color-accent); }
 .switch:checked::before { translate: 1.2rem; }
 
+/* One row for the head on a laptop; what the first selection is, its values and its label for screen readers say. */
+@media (max-width: 90rem) {
+  .pick span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .search { width: 9rem; }
+  #areas, #colour { max-width: 9.5rem; }
+}
 @media (max-width: 62rem) {
+  .area { order: -1; grid-template-columns: minmax(0, 1fr) auto; }
+  .area > :nth-child(2) { grid-row: 2; }
+  .area .remark { white-space: normal; }
   html, body { height: auto; }
   main { display: flex; flex-direction: column; }
   .map { height: 68vh; order: -1; }
