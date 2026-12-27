@@ -201,7 +201,8 @@ svg text { fill: var(--color-text); font: 500 13px var(--heading); }
 .amounts ul { margin: 0; padding: 0; list-style: none; columns: 2; column-gap: 1.2rem; font-size: 0.92rem; }
 .amounts li { display: flex; justify-content: space-between; break-inside: avoid; }
 
-.foot { display: grid; grid-template-columns: minmax(0, 1fr) minmax(22rem, 44%); gap: 0.4rem 2rem; align-items: center; padding: 0.45rem var(--gutter); background: var(--color-surface); }
+.foot { display: grid; grid-template-columns: minmax(0, 1fr) minmax(20rem, 42%) auto; gap: 0.4rem 1.5rem; align-items: center; padding: 0.45rem var(--gutter); background: var(--color-surface); }
+.legal { display: flex; flex-direction: column; font-size: 0.85rem; }
 .legend { display: flex; flex-wrap: wrap; align-items: center; gap: 0.1rem 0.3rem; font-size: 0.88rem; }
 .legend button, .legend span { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.15rem 0.55rem; border: 0; border-radius: 99px; background: none; }
 .legend button:hover { background: var(--color-nav-hover); color: var(--color-nav-on-hover); }
@@ -253,6 +254,7 @@ svg text { fill: var(--color-text); font: 500 13px var(--heading); }
   .map { height: 68vh; order: -1; }
   .foot, .amounts { grid-template-columns: minmax(0, 1fr); }
   .timeline { flex-wrap: wrap; }
+  .legal { flex-direction: row; gap: 1.2rem; }
   .player output { min-width: 0; }
   .map.table .cards { left: 0; width: 100%; flex-direction: column; }
   .map.table .card.element dl { grid-template-columns: minmax(0, 1fr); gap: 0.3rem; }

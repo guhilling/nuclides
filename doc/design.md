@@ -35,6 +35,7 @@ settings with their values; each can also be set by the address, such as `?view=
 - **Periodic table:** each tile, backed in blue or grey and with a rim (`CARDS` in `src/view/colours.ts`), holds
   the element's isotopes, the lightest first. Decays to the right run above, those to the left below. The neutron is no element: it
   stands beside hydrogen, into which it decays, only while it is chosen.
+- **Legal notice:** the footer links to hilling.it's, which names the same operator.
 
 ## Code
 
