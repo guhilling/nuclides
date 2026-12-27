@@ -1,7 +1,7 @@
 import type { Chart } from '../model/chart.ts';
 import { familyOf, type Family } from '../model/decay.ts';
 import type { Nuclide } from '../model/nuclide.ts';
-import { bindingEnergy, lifeScale } from '../model/scale.ts';
+import { bindingEnergy, isPrimordial, lifeScale } from '../model/scale.ts';
 import type { Settings } from '../settings.ts';
 
 /** Which step of the shared palette a tile gets. */
@@ -123,8 +123,27 @@ function familiesOf(nuclide: Nuclide, chart: Chart): [Family, number][] {
 
 export type Band = [colour: string, share: number];
 
-/** The parts of a divided tile, the largest first: every kind of decay with at least 3 %. */
-export function bandsOf(nuclide: Nuclide, chart: Chart, colours: Colours): Band[] | null {
+/** How much of a tile is black where a nuclide is as old as the Earth: its name stands there. */
+const ANCIENT = 0.5;
+
+/** The parts of a tile from the top down; `null` where it has one colour only. */
+export function partsOf(nuclide: Nuclide, chart: Chart, colours: Colours, { colour, divided, primordial }: Settings): Band[] | null {
+  if (colour !== 'decay') return null;
+  const bands = divided ? bandsOf(nuclide, chart, colours) : null;
+  if (!primordial || !isPrimordial(nuclide)) return bands;
+  const below = bands ?? [[colourOf(nuclide, chart, 'decay', colours), 1] as Band];
+  return [[colours.stable, ANCIENT], ...below.map(([colour, share]): Band => [colour, share * (1 - ANCIENT)])];
+}
+
+/** The colour of a tile at a height, from 0 at the top to 1. */
+export function colourAt(bands: Band[], height: number): string {
+  let from = 0;
+  for (const [colour, share] of bands) if ((from += share) >= height) return colour;
+  return bands.at(-1)![0];
+}
+
+/** The kinds of decay in a divided tile, the largest first: each with at least 3 %. */
+function bandsOf(nuclide: Nuclide, chart: Chart, colours: Colours): Band[] | null {
   const large = familiesOf(nuclide, chart).filter(([, share]) => share >= 0.03);
   if (large.length < 2) return null;
   const sum = large.reduce((total, [, share]) => total + share, 0);

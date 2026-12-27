@@ -11,6 +11,7 @@ export interface Look {
   settings: Settings;
   texts: Texts;
   fill(nuclide: Nuclide): string;
+  /** The parts of its tile from the top down; `null` where it has one colour only. */
   bands(nuclide: Nuclide): Band[] | null;
   /** Black or white, to write on the tile's colour. */
   ink(nuclide: Nuclide): string;

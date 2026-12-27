@@ -1,9 +1,10 @@
 import type { Chart } from '../model/chart.ts';
 import type { Nuclide } from '../model/nuclide.ts';
-import { lifeScale } from '../model/scale.ts';
-import { inkOn, luminance, mix } from './colours.ts';
+import { isPrimordial, lifeScale } from '../model/scale.ts';
+import { colourAt, inkOn, luminance, mix, type Band } from './colours.ts';
 import { FONT, isInside, polygon, type Camera, type Look, type Point, type Scene } from './scene.ts';
 import { lifeOf } from '../model/format.ts';
+import type { Settings } from '../settings.ts';
 
 export const MAGIC = [2, 8, 20, 28, 50, 82, 126];
 
@@ -150,7 +151,7 @@ export class ChartScene implements Scene {
       polygon(g, top);
       g.fillStyle = fill;
       g.fill();
-      const bands = settings.colour === 'decay' && settings.divided && this.unit > 3 ? look.bands(x) : null;
+      const bands = this.unit > 3 ? look.bands(x) : null;
       if (bands) {
         // From the top down; along the sides 0–3 and 1–2 of the tile.
         const between = (a: Point, b: Point, k: number): Point => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k];
@@ -163,7 +164,7 @@ export class ChartScene implements Scene {
           k = next;
         }
       }
-      if (flat && this.unit > 20) this.#write(g, x, inkOn(bands ? bands[0]![0] : fill), settings.lang);
+      if (flat && this.unit > 20) this.#write(g, x, bands ?? [[fill, 1]], settings);
     }
     g.globalAlpha = 1;
     if (flat && settings.magic && this.unit > 3) this.#drawMagic(g, look);
@@ -174,15 +175,18 @@ export class ChartScene implements Scene {
     }
   }
 
-  #write(g: CanvasRenderingContext2D, x: Nuclide, ink: string, lang: 'de' | 'en'): void {
+  #write(g: CanvasRenderingContext2D, x: Nuclide, bands: Band[], { lang, primordial }: Settings): void {
     const [cx, cy] = this.centre(x);
     const s = this.unit;
-    g.fillStyle = ink;
+    g.fillStyle = inkOn(bands[0]![0]);
     g.textAlign = 'center';
     g.font = `650 ${s * 0.34}px ${FONT}`;
     const detailed = s > 46;
-    g.fillText(`${x.a}${x.symbol}`, cx, cy + (detailed ? 0 : s * 0.12), s * 0.86);
+    // Where only the upper half is black, the name keeps to it.
+    const name = primordial && isPrimordial(x) && bands.length > 1 ? -0.06 : detailed ? 0 : 0.12;
+    g.fillText(`${x.a}${x.symbol}`, cx, cy + s * name, s * 0.86);
     if (detailed) {
+      g.fillStyle = inkOn(colourAt(bands, 0.72));
       g.font = `450 ${s * 0.155}px ${FONT}`;
       g.fillText(lifeOf(x, lang), cx, cy + s * 0.24, s * 0.86);
     }

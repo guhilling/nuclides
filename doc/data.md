@@ -16,7 +16,13 @@ DOI, version of record), so the data may be shown and adapted as long as the sou
 page itself and says that the data was adapted.
 
 The *Karlsruhe Nuclide Chart* article of 2019 ([doi:10.1051/epjn/2019004](https://doi.org/10.1051/epjn/2019004), CC BY 4.0)
-describes that chart; it is not a table of data, and nothing here is taken from it.
+describes that chart; it is not a table of data, and none of our numbers come from it. The black upper part for nuclides
+as old as the Earth follows its example.
+
+It also served as a cross-check on 27 December 2026. Its thorium-232 series and the decays of the 26 nuclides looked up
+agree with ours, most half-lives to three digits. The largest difference is caesium-135, with 1.33 million years here
+and 2.3 million there; NUBASE2020 is the newer evaluation. Of the 47 nuclides the article lists as new, 43 are here. Ni-54m and Th-229m live
+for less than a millisecond, and Cl-29m and Ar-30m are not in NUBASE.
 
 ## What is kept
 

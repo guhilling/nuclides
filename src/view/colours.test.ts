@@ -1,6 +1,10 @@
 import palette from '@guhilling/design/palette.json';
 import { describe, expect, it } from 'vitest';
-import { inkOn, luminance, mix, rgb, TILES } from './colours.ts';
+import file from '../data/nuclides.json';
+import { Chart } from '../model/chart.ts';
+import type { NuclideFile } from '../model/load.ts';
+import { readSettings } from '../settings.ts';
+import { colourAt, inkOn, luminance, mix, partsOf, rgb, TILES, type Colours } from './colours.ts';
 
 /** How the colours look with each colour vision deficiency (Machado, Oliveira, Fernandes 2009, severity 1). */
 const VISION = {
@@ -52,3 +56,23 @@ it('writes on every tile colour with enough contrast', () => {
 });
 
 it('mixes', () => expect(mix('#ff0000', '#0000ff', 0.5)).toBe('#800080'));
+
+describe('the parts of a tile', () => {
+  const chart = new Chart(file as unknown as NuclideFile);
+  const colours = { stable: 'black', unknown: 'grey', family: { alpha: 'yellow', 'beta-minus': 'blue', 'beta-plus': 'red' } } as unknown as Colours;
+  const settings = readSettings(null, '', ['de']);
+  const parts = (id: string, part = {}) => partsOf(chart.get(id)!, chart, colours, { ...settings, ...part });
+
+  it('starts with black where a radioactive nuclide is as old as the Earth', () => {
+    expect(parts('Th-232')).toEqual([['black', 0.5], ['yellow', 0.5]]);
+    expect(parts('K-40')!.map(([colour]) => colour)).toEqual(['black', 'blue', 'red']);
+    expect(parts('Th-232', { primordial: false })).toBeNull();
+    // Found in nature, but only as daughters of older ones; and stable.
+    expect(parts('Th-230')).toBeNull();
+    expect(parts('Pb-208')).toBeNull();
+  });
+  it('has none when the colours show something else', () => expect(parts('Th-232', { colour: 'life' })).toBeNull());
+  it('knows the colour at each height', () => {
+    expect([0.2, 0.72].map((at) => colourAt(parts('Th-232')!, at))).toEqual(['black', 'yellow']);
+  });
+});

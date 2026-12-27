@@ -4,7 +4,7 @@ import type { Chart } from '../model/chart.ts';
 import { daughterOf, familyOf } from '../model/decay.ts';
 import { formatNumber, formatShare, lifeOf, signOf, type Lang } from '../model/format.ts';
 import type { Nuclide } from '../model/nuclide.ts';
-import { bindingEnergy, compare } from '../model/scale.ts';
+import { bindingEnergy, compare, isPrimordial } from '../model/scale.ts';
 import type { Colours } from './colours.ts';
 import { h } from './dom.ts';
 
@@ -38,7 +38,7 @@ export function describe(nuclide: Nuclide, chart: Chart, texts: Texts, lang: Lan
       'dl',
       {},
       fact(texts.halfLife, lifeOf(nuclide, lang), comparison && h('small', {}, texts.compare[comparison])),
-      nuclide.abundance ? fact(texts.abundance, formatShare(nuclide.abundance, lang)) : [],
+      nuclide.abundance ? fact(texts.abundance, formatShare(nuclide.abundance, lang), isPrimordial(nuclide) && h('small', {}, texts.primordialLong)) : [],
       nuclide.level ? [] : fact(texts.discovered, nuclide.year ? String(nuclide.year) : texts.neverSeen),
     ),
     branches.length > 0 && h('h3', {}, texts.decays),

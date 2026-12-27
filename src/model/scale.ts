@@ -11,6 +11,13 @@ export function lifeScale({ stable, halfLife }: Nuclide): number {
   return Math.max(0.02, Math.min(0.92, (Math.log10(halfLife.seconds) + 9) / 29));
 }
 
+/**
+ * Radioactive, and yet around since the Earth was formed. Others found in nature, such as thorium-230, are
+ * only there because these keep making them.
+ */
+export const isPrimordial = ({ stable, abundance, halfLife }: Nuclide): boolean =>
+  !stable && abundance !== null && halfLife !== null && halfLife.seconds > 1e8 * YEAR;
+
 /** Binding energy per nucleon in MeV; `null` where the mass is not known. */
 export function bindingEnergy({ z, n, a, massExcess }: Nuclide): number | null {
   // Mass excess of a hydrogen atom and of a neutron in keV (AME2020).
