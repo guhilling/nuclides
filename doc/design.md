@@ -45,6 +45,10 @@ settings with their values; each can also be set by the address, such as `?view=
   tiles. Some tiles are orange too; the dark edge around the rim sets it off from them. Where its decays end is marked in
   the same way in green (`goal`). While someone walks through the nuclides with the arrow keys, the chain below turns grey
   and follows only after two seconds on the same one.
+- **The chain below** is never scrolled on a large screen: the map gives it the height it needs, down to 40 percent of the page, and
+  only then is the chain drawn smaller (`roomForChain`). Narrow pages scroll as a whole.
+- **Whose site it is** stands in the footer, which can be hidden, and with the site's purpose in the window that the button beside
+  the help opens (`src/view/about.ts`). The legal notice and the privacy policy stay in sight when the footer is hidden.
 - **Origin:** a stable nuclide has no chain, so the ways that lead to it take its place (`Chart.waysTo`), dashed on the map
   and played by the same button. Each goes back to a nuclide as old as the Earth, or else up to five of the most frequent
   decays; all ways would be hundreds. In areas with arrows they are left out, as reactions matter there.
@@ -63,11 +67,13 @@ settings with their values; each can also be set by the address, such as `?view=
 - **One play button:** beside the half-life; it plays and pauses. What happens stands beside the title of the decay
   chain. So does the space bar, except in text, menus and panels, and on a control reached by Tab. With the map or the button focused, the arrows
   left and right go step by step, and Esc ends it.
+- **Colours:** both modes start with the kinds of decay. What else the nerd mode's selection offers lasts until the page is left.
 - **Areas:** a selection beside the colours highlights an area, such as an element group, a decay chain, medicine or
   halo nuclei, and moves closer to it. A bar above the map says what it is about and what each notable nuclide is there
   for. Where an area is about reactions, such as fusion in the Sun, `route` draws them as arrows, as the chart's own lines
   only know decays; they give way while a decay plays. Such an area has a tour of its own (`area` and `way` in `tours.ts`) that draws the arrows
-  one after the other and explains them. The areas are in `src/content/areas.ts`; `?area=medicine` links to one.
+  one after the other and explains them. The areas are in `src/content/areas.ts`; `?area=medicine` links to one. Choosing a
+  nuclide outside the area ends it, except in a tour or with the arrow keys.
 - **Periodic table:** each tile, backed in blue or grey and with a rim (`CARDS` in `src/view/colours.ts`), holds
   the element's isotopes, the lightest first. Decays to the right run above, those to the left below. The neutron is no element: it
   stands beside hydrogen, into which it decays, only while it is chosen.

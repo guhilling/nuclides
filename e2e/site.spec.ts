@@ -316,6 +316,103 @@ test('has a legal notice and a privacy policy', async ({ page }) => {
   }
 });
 
+test('says whose site it is, in a footer that can be hidden and in a window', async ({ page }) => {
+  await page.goto('/?intro=false&lang=de#C-14');
+  const credits = page.locator('#credits');
+  await expect(credits).toContainText('© 2026 Gunnar Hilling');
+  await expect(credits.getByRole('link', { name: 'hilling.it' })).toHaveAttribute('href', 'https://hilling.it');
+  await expect(credits.getByRole('link', { name: /GitHub/ })).toHaveAttribute('href', 'https://github.com/guhilling/nuclides');
+  await credits.getByRole('button', { name: 'Fußzeile ausblenden' }).click();
+  await expect(credits).toBeHidden();
+  await expect(page.locator('#imprint')).toBeVisible();
+  await page.reload();
+  await expect(credits).toBeHidden();
+  await page.getByRole('button', { name: 'Über diese Seite' }).click();
+  const box = page.locator('#about-box');
+  await expect(box).toContainText('von Haus aus Physiker');
+  // In the middle of the page.
+  const { x, y, width, height } = (await box.boundingBox())!;
+  const size = page.viewportSize()!;
+  expect(Math.abs(x + width / 2 - size.width / 2)).toBeLessThan(10);
+  expect(Math.abs(y + height / 2 - size.height / 2)).toBeLessThan(10);
+  expect((await new AxeBuilder({ page }).include('#about-box').analyze()).violations).toEqual([]);
+  // Escape closes the window and nothing else.
+  await page.keyboard.press('Escape');
+  await expect(box).toBeHidden();
+  await expect(heading(page)).toHaveAttribute('aria-label', 'Kohlenstoff-14');
+  await page.getByRole('button', { name: 'Über diese Seite' }).click();
+  await box.getByRole('button', { name: 'Fußzeile wieder einblenden' }).click();
+  await expect(box).toBeHidden();
+  await expect(credits).toBeVisible();
+  await expect(credits.locator('button').first()).toBeFocused();
+  // A press beside the window closes it, one on its edge does not.
+  await page.getByRole('button', { name: 'Über diese Seite' }).first().click();
+  const at = (await box.boundingBox())!;
+  await page.mouse.click(at.x + 5, at.y + at.height / 2);
+  await expect(box).toBeVisible();
+  await page.mouse.click(at.x - 40, at.y);
+  await expect(box).toBeHidden();
+});
+
+test('fits every chain below the map, which gives way to it', async ({ page }) => {
+  for (const height of [700, 1000]) {
+    await page.setViewportSize({ width: 1280, height });
+    // One long, one tall, one short.
+    for (const id of ['Cn-277', 'Ir-167', 'C-14']) {
+      await page.goto(`/?intro=false#${id}`);
+      await expect(page.locator('#strip svg.chain')).toBeVisible();
+      const strip = await page.locator('#strip').evaluate((x) => [x.scrollWidth - x.clientWidth, x.scrollHeight - x.clientHeight]);
+      expect(Math.max(...strip), `${id} at ${height}`).toBeLessThanOrEqual(1);
+      expect((await page.locator('#map').boundingBox())!.height, `${id} at ${height}`).toBeGreaterThan(200);
+      expect(await page.evaluate(() => document.documentElement.scrollHeight - innerHeight)).toBeLessThanOrEqual(0);
+    }
+  }
+});
+
+test('leaves the map its room beside a long text, and scrolls what a low window cuts off', async ({ page }) => {
+  await page.setViewportSize({ width: 1000, height: 700 });
+  await page.goto('/?intro=false&area=gold&lang=de');
+  await expect(page.locator('#strip svg.chain')).toBeVisible();
+  expect((await page.locator('#map').boundingBox())!.height).toBeGreaterThan(120);
+  await page.setViewportSize({ width: 1280, height: 320 });
+  await page.goto('/nerd?intro=false&lang=de#U-238');
+  await page.getByRole('button', { name: 'Mengen über die Zeit' }).click();
+  const input = page.locator('#strip input');
+  await input.scrollIntoViewIfNeeded();
+  await expect(input).toBeInViewport();
+});
+
+test('goes back to all areas once a nuclide elsewhere is chosen', async ({ page }) => {
+  await page.goto('/?intro=false&area=gold&lang=de');
+  const area = page.locator('#area h2');
+  await expect(area).toBeVisible();
+  // Within the area it stays.
+  await page.locator('#area .chips a').last().click();
+  await expect(area).toBeVisible();
+  await page.fill('#search', 'He-4');
+  await page.press('#search', 'Enter');
+  await expect(area).toHaveCount(0);
+  await expect(page.locator('#areas')).toContainText('Alle Bereiche');
+  // Nor does a reload bring it back.
+  await page.reload();
+  await expect(page.locator('#areas')).toContainText('Alle Bereiche');
+  await expect(heading(page)).toHaveAttribute('aria-label', 'Helium-4');
+});
+
+test('opens an area whose first nuclide is an isomer', async ({ page }) => {
+  await page.goto('/nerd?intro=false&lang=de');
+  await pick(page, '#areas', 'isomers');
+  await expect(page.locator('#area h2')).toBeVisible();
+});
+
+test('starts the nerd mode with the colours of the normal one', async ({ page }) => {
+  await page.goto('/nerd?intro=false&lang=en');
+  await pick(page, '#colour', 'year');
+  await expect(page.locator('#legend')).toContainText('1896');
+  await page.reload();
+  await expect(page.locator('#legend')).toContainText('Alpha');
+});
+
 test('explains the arrows of an area', async ({ page }) => {
   await page.goto('/?area=sun&lang=en');
   await expect(page.locator('#area .route')).toContainText('fuses, mostly with a proton');
@@ -374,7 +471,7 @@ test('shows and hides the legend, and explains what is on the map', async ({ pag
   await page.goto('/?intro=false&lang=en&view=flat#Fm-258');
   const legend = page.locator('#legend');
   const button = page.getByRole('button', { name: 'Legend', exact: true });
-  await expect(legend).toContainText('breaks apart');
+  await expect(legend).toContainText('spontaneous fission');
   await legend.getByRole('button', { name: 'Hide the legend' }).click();
   await expect(legend).toBeHidden();
   await page.reload();
@@ -386,7 +483,7 @@ test('shows and hides the legend, and explains what is on the map', async ({ pag
   await page.locator('#details .modes li', { hasText: 'fragments' }).hover();
   await expect(page.locator('.tip')).toContainText('fragments are different every time');
   await page.locator('#strip .sign').first().hover();
-  await expect(page.locator('.tip')).toContainText('bursts into two fragments');
+  await expect(page.locator('.tip')).toContainText('splits by itself into two fragments');
   // Where the periodic table leaves no gap, it is there only when asked for, just this once.
   await page.goto('/?intro=false&lang=en&area=sun');
   await expect(page.locator('#area')).toBeVisible();
@@ -437,7 +534,7 @@ test('has a nerd mode with an address of its own, and remembers it', async ({ pa
   // The plain address leads back to the mode chosen last.
   await page.goto('/#U-238');
   await expect(page).toHaveURL(/\/nerd#U-238$/);
-  await expect(page.locator('#colour')).toHaveAttribute('value', 'binding');
+  await expect(page.locator('#colour')).toHaveAttribute('value', 'decay');
   await pick(page, '#areas', 'halo');
   await nerdMode.click();
   await expect(page).toHaveURL(/:\d+\/#Li-11$/);

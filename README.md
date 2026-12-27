@@ -15,6 +15,11 @@ npm ci
 npm run dev
 ```
 
+## Contributing
+
+Mistakes, ideas and pull requests are welcome: open an [issue](https://github.com/guhilling/nuclides/issues), in English or
+German. Corrections of nuclear data need a source ([the data](doc/data.md)).
+
 ## Licence
 
 Apache-2.0, see [LICENSE](LICENSE). Whoever passes it on keeps the author's name in [NOTICE](NOTICE). The nuclear data, the

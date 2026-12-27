@@ -40,7 +40,10 @@ export function arrange(chart: Chart, flow: Flow, isInto = false): Map<Nuclide, 
 
 const TILE = 46;
 
-export function drawChain(chart: Chart, flow: Flow, look: Look, texts: Texts, lang: Lang, width: number, isInto = false): SVGSVGElement {
+/** How much smaller a chain has to be to fit; never larger than drawn. */
+export const fitting = ([w, h]: readonly [number, number], [width, height]: readonly [number, number], least = 0): number => Math.max(least, Math.min(1, width / w, height / h));
+
+export function drawChain(chart: Chart, flow: Flow, look: Look, texts: Texts, lang: Lang, [width, height]: readonly [number, number], least: number, isInto = false): SVGSVGElement {
   const places = arrange(chart, flow, isInto);
   const all = [...places.values()];
   const columns = Math.max(...all.map(([column]) => column)) + 1;
@@ -96,7 +99,8 @@ export function drawChain(chart: Chart, flow: Flow, look: Look, texts: Texts, la
       s('text', { x: cx, y: cy + TILE / 2 + 15, class: 'life' }, short(lifeOf(x, lang), lang)),
     );
   });
-  return s('svg', { viewBox: `0 0 ${w} ${h}`, width: w, height: h, class: 'chain' }, lines, signs, tiles);
+  const scale = fitting([w, h], [width, height], least);
+  return s('svg', { viewBox: `0 0 ${w} ${h}`, width: w * scale, height: h * scale, class: 'chain' }, lines, signs, tiles);
 }
 
 /** Long units cut to what fits below a tile. */

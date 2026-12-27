@@ -41,3 +41,8 @@ it('goes round the schemes like the button of hilling.it', () => {
   expect(['auto', 'dark', 'light'].map((x) => nextScheme(x as 'auto', false))).toEqual(['dark', 'light', 'auto']);
   expect(['auto', 'light', 'dark'].map((x) => nextScheme(x as 'auto', true))).toEqual(['light', 'dark', 'auto']);
 });
+
+it('starts with the kinds of decay, whatever was looked at before', () => {
+  expect(readSettings('{"colour":"year","tiles":"contrast"}', '', ['de'])).toMatchObject({ colour: 'decay', tiles: 'contrast' });
+  expect(readSettings('{"colour":"year"}', '?colour=life', ['de']).colour).toBe('life');
+});

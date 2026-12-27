@@ -7,12 +7,12 @@ particular here, and wins where the two differ.
 ## About
 
 An interactive chart of nuclides for **nuclides.hilling.it**: a static site for curious people, schools and students, in
-German and English. No server, no tracking; visits are counted from access logs without addresses. The repository is in English and private; the licence is
+German and English. No server, no tracking; visits are counted from access logs without addresses. The repository is in English and public; the licence is
 Apache-2.0, and `NOTICE` lists what keeps other terms.
 
 ## Rules
 
-- **Pull requests** are squash-merged. Nothing on GitHub enforces them on this private repository;
+- **Pull requests** are squash-merged. Nothing on GitHub enforces them here;
   `.githooks/pre-push` refuses pushes to `main` (`git config core.hooksPath .githooks` once per clone).
 - **Each property has one means of expression** (Gunnar, 2026-12-27): colour = decay mode, switchable; height in 3D = half-life,
   switchable; divided tile = several decay modes by share; glowing lines = the chosen nuclide's decay chain.

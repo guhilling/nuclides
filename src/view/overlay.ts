@@ -66,6 +66,8 @@ export interface Focus {
 /** A glow behind the tiles, so that it covers none of the neighbours: it shines through the gaps and over the background. */
 export function drawGlow(g: CanvasRenderingContext2D, scene: Scene, nuclide: Nuclide, colour: string): void {
   const { at: [x, y], size } = scene.glow(nuclide);
+  // No room for a map, no glow.
+  if (size <= 0) return;
   const light = g.createRadialGradient(x, y, 0, x, y, size);
   // An S-curve, level at both ends: neither the bright middle nor the rim of the glow shows an edge.
   for (let i = 0; i <= 16; i++) {

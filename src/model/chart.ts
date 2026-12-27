@@ -6,7 +6,7 @@ import { isPrimordial } from './scale.ts';
 /** One way out of a nuclide. */
 export interface Branch {
   mode: string;
-  /** `null`: it breaks apart (fission), or the daughter is not in the data. */
+  /** `null`: it splits (fission), or the daughter is not in the data. */
   to: Nuclide | null;
   /** Of all decays of this nuclide, from 0 to 1. */
   share: number;
