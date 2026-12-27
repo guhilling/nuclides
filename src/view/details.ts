@@ -73,7 +73,7 @@ export function describe(nuclide: Nuclide, chart: Chart, texts: Texts, lang: Lan
         ),
       ),
     chain.length > 1 && h('p', {}, h('small', {}, texts.chainTo(chain.length - 1, end.id, end.stable))),
-    h('h3', {}, texts.element),
+    h('h3', { class: 'about' }, texts.element),
     h('dl', {}, elementFacts(nuclide.z, texts, lang)),
     withPreview && preview(articleOf(nuclide.z), texts, lang),
     nerd && parents.length > 0 && h('h3', {}, texts.origins),

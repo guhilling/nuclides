@@ -31,6 +31,7 @@ import { helpPanel, settingsPanel, toursPanel } from './view/panels.ts';
 import { Clicker, Player } from './view/player.ts';
 import { explainOnHover } from './view/tips.ts';
 import { picker } from './view/picker.ts';
+import { finder, isotopes, steps, tabs, type Page } from './view/phone.ts';
 import { articleOf, preview } from './view/preview.ts';
 import { BEHIND, FAINT, START, type Arrow, type Camera, type Look, type Scene } from './view/scene.ts';
 import { drawChain } from './view/strip.ts';
@@ -251,6 +252,11 @@ function tick(now: number): void {
   }
   if (isDrawingWay()) redraw('over');
   tableScene.hasNeutron = selected.z === 0;
+  // On a phone, the map may be on another page.
+  if (!map.clientWidth) {
+    dirty = { base: true, over: Boolean(player?.running) };
+    return;
+  }
   if (dirty.base) {
     scene().layout(map.clientWidth, map.clientHeight, camera, look);
     const g = context(base);
@@ -320,6 +326,7 @@ function showTop(): void {
     else {
       search.value = '';
       select(found);
+      openPage('nuclide');
     }
   });
   search.addEventListener('input', () => search.setCustomValidity(''));
@@ -522,6 +529,45 @@ function showGlance(): void {
   else if (isLow && pointer.x < offsetWidth + 40) glance.classList.remove('left');
 }
 
+const isPhone = matchMedia('(max-width: 40rem)');
+let page: Page = area ? 'map' : 'nuclide';
+
+/** A phone shows the nuclide, the map or what there is to explore; wide windows show all but the last at once. */
+function openPage(next: Page): void {
+  page = next;
+  showPhone();
+  if (isPhone.matches) scrollTo(0, 0);
+}
+
+function showPhone(): void {
+  document.body.dataset.page = page;
+  // Beside a finger, there is no room for cards on the map.
+  const cards = find('#cards');
+  if (isPhone.matches !== (cards.parentElement !== map)) isPhone.matches ? map.after(cards) : find('#zoom').after(cards);
+  if (!isPhone.matches) return;
+  const t = texts();
+  rebuild(find('#tabs'), tabs(page, t, openPage));
+  const row = find('#isotopes');
+  row.setAttribute('aria-label', t.phone.isotopes);
+  rebuild(row, isotopes(selected, chart, pageLook()));
+  const current = row.querySelector<HTMLElement>('[aria-current]');
+  if (current) row.scrollLeft = current.offsetLeft - row.clientWidth / 2 + current.offsetWidth / 2;
+  find('#peek').replaceChildren(
+    h('div', {}, h('b', {}, selected.id), h('small', {}, lifeOf(selected, settings.lang))),
+    h('button', { class: 'quiet', onclick: toggleLegend }, t.legend.title),
+    h('button', { class: 'main', onclick: () => openPage('nuclide') }, t.phone.open),
+  );
+  if (page === 'find') {
+    find('#finder').replaceChildren(
+      ...finder(t, settings.lang, area, {
+        start: (tour) => { openPage('map'); startTour(tour); },
+        explore: (id) => { openPage('map'); explore(id); },
+      }),
+    );
+  }
+}
+isPhone.addEventListener('change', showAll);
+
 let late = 0;
 /** While someone walks through the nuclides, the chain below only follows where they stay; until then the last one is grey. */
 function showStripLater(): void {
@@ -549,7 +595,7 @@ function showStrip(): void {
       nerd && !isInto && h('div', { class: 'nav', role: 'group', 'aria-label': t.stripLabel }, OPTIONS.strip.map((value) => h('button', { 'aria-pressed': String(settings.strip === value), onclick: () => change({ strip: value }) }, t.strips[value]))),
       h('output', { id: 'now' }),
     ),
-    ...(hasLines ? [chain ? drawChain(chart, flow, pageLook(), t, settings.lang, width, isInto) : drawAmounts(chart, selected, t, settings.lang, width)] : []),
+    ...(hasLines ? [chain && isPhone.matches ? steps(flow, pageLook(), t, settings.lang) : chain ? drawChain(chart, flow, pageLook(), t, settings.lang, width, isInto) : drawAmounts(chart, selected, t, settings.lang, width)] : []),
   ]);
   showPlayer();
 }
@@ -588,7 +634,7 @@ function showPlayer(): void {
     now.replaceChildren(h('b', {}, text), more && ` · ${more}`);
   }
   for (const line of strip.querySelectorAll<SVGElement>('path[data-to]')) line.classList.toggle('waiting', !swarming && (player.schedule.arrivals.get(chart.get(line.dataset.to!)!) ?? 0) > player.time);
-  for (const node of strip.querySelectorAll<SVGElement>('a[data-id]')) {
+  for (const node of strip.querySelectorAll<HTMLElement | SVGElement>('a[data-id]')) {
     const nuclide = chart.get(node.dataset.id!)!;
     node.classList.toggle('here', !swarming && nuclide === current);
     node.classList.toggle('waiting', !swarming && (player.schedule.arrivals.get(nuclide) ?? 0) > player.time);
@@ -731,6 +777,7 @@ function showAll(): void {
   showStrip();
   showPlayer();
   timeline.render();
+  showPhone();
   redraw();
 }
 
@@ -747,6 +794,7 @@ function select(nuclide: Nuclide, isPassing = false): void {
   showDetails();
   if (isPassing) showStripLater();
   else showStrip();
+  showPhone();
   redraw();
 }
 

@@ -328,6 +328,26 @@ test('explains the arrows of an area', async ({ page }) => {
   await expect(page.locator('#top [data-value="table"]')).toHaveAttribute('aria-pressed', 'true');
 });
 
+test('shows one thing at a time on a phone', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/?intro=false&lang=en#U-238');
+  await expect(page.locator('#isotopes a[aria-current]')).toHaveText('238');
+  await expect(page.locator('.steps > li')).toHaveCount(15);
+  await expect(page.locator('#map')).toBeHidden();
+  await page.locator('#isotopes a', { hasText: '235' }).click();
+  await expect(heading(page)).toHaveText('235U');
+  const tabs = page.locator('#tabs');
+  await tabs.getByRole('button', { name: 'Map' }).click();
+  await expect(page.locator('#peek')).toContainText('U-235');
+  await expect(heading(page)).toBeHidden();
+  await tabs.getByRole('button', { name: 'Explore' }).click();
+  await expect(page.locator('#finder')).toContainText('More on a large screen');
+  await page.locator('#finder button', { hasText: 'The way to gold' }).click();
+  await expect(page.locator('.card.tour')).toBeInViewport({ ratio: 1 });
+  await expect(page.locator('#map')).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+});
+
 test('plays the ways to a stable nuclide', async ({ page }) => {
   await page.goto('/?intro=false&lang=en#Kr-80');
   await expect(page.locator('#strip h2')).toHaveText('Decays that lead to Kr-80');

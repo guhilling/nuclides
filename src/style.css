@@ -308,3 +308,69 @@ svg text { fill: var(--color-text); font: 500 13px var(--heading); }
   .card { animation: none; }
   .switch, .switch::before { transition: none; }
 }
+
+/* Phones: one thing at a time, with the way to the others at the bottom. */
+.isotopes, .peek, .finder, .tabs { display: none; }
+@media (max-width: 40rem) {
+  body { padding-bottom: 4.2rem; background: var(--color-background); }
+  .top { gap: 0.5rem; position: sticky; top: 0; z-index: 3; background: var(--color-background); }
+  .top .name { font-size: 1.3rem; }
+  .top :is(.pick, #areas, .pick-button, #nerd), .top .end > .quiet:first-child { display: none; }
+  .top .search { order: 1; flex: 1 0 100%; width: 100%; }
+  .top .nav { display: none; }
+  body[data-page='map'] .top .nav { display: flex; order: 1; }
+  body[data-page='map'] .top .search { display: none; }
+  body[data-page='map'] .top .end { display: none; }
+
+  body:not([data-page='nuclide']) :is(.isotopes, .details, .strip) { display: none; }
+  body:not([data-page='map']) :is(.map, .area, .peek) { display: none; }
+  body:not([data-page='find']) :is(.finder, .foot) { display: none; }
+
+  .tabs { display: grid; grid-template-columns: repeat(3, 1fr); position: fixed; inset: auto 0 0; z-index: 3; padding-bottom: env(safe-area-inset-bottom); background: var(--color-surface); border-top: 1px solid var(--line); }
+  .tabs button { display: grid; justify-items: center; gap: 0.1rem; padding: 0.45rem 0 0.5rem; border: 0; font-size: 0.82rem; background: none; }
+  .tabs svg { width: 1.5rem; height: 1.5rem; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linejoin: round; }
+  .tabs button[aria-current] { color: var(--color-accent); font-weight: 700; }
+
+  body[data-page='nuclide'] .isotopes { display: flex; gap: 0.3rem; position: relative; overflow-x: auto; padding: 0.7rem var(--gutter); scrollbar-width: none; }
+  .isotopes a { flex: none; display: grid; place-items: center; min-width: 2.75rem; height: 2.75rem; border-radius: 0.6rem; font-weight: 650; text-decoration: none; }
+  .isotopes a[aria-current] { outline: 3px solid var(--color-text); outline-offset: 2px; margin-inline: 0.3rem; }
+
+  /* The chain between what the nuclide does and what its element is. */
+  body[data-page='nuclide'] .details { display: contents; }
+  .details.details > * { margin-inline: var(--gutter); }
+  .details > .about, .details > .about ~ * { order: 3; }
+  .strip { order: 2; max-height: none; overflow: visible; margin-top: 1rem; }
+  .strip .head { position: static; }
+  .steps { margin: 0.8rem 0 0; padding: 0; list-style: none; }
+  .steps li { display: grid; grid-template-columns: 3.4rem 1fr; align-items: center; gap: 0 0.9rem; }
+  .steps li > a { display: grid; place-content: center; height: 3.4rem; border-radius: 0.7rem; font: 700 1.25rem/1 var(--heading); text-align: center; text-decoration: none; }
+  .steps li > a sup { display: block; font: 600 0.75rem/1.2 var(--heading); }
+  .steps li.goal > a { outline: 3px solid var(--color-success, var(--palette-emerald-soft)); outline-offset: 2px; }
+  .steps li > a.here { outline: 4px solid var(--color-accent); outline-offset: 2px; }
+  .steps li:has(> a.waiting) { opacity: 0.4; }
+  .steps small { display: block; color: var(--color-text-muted); }
+  .steps p { grid-column: 1 / -1; margin: 0 0 0 1.55rem; padding: 0.55rem 0 0.55rem 2.55rem; min-height: 1.4rem; border-inline-start: 0.35rem solid var(--mode); font-size: 0.95rem; }
+
+  main { min-height: 0; }
+  body[data-page='map'] main { flex: none; height: calc(100dvh - 7.9rem); }
+  .map { flex: 1; height: auto; min-height: 0; order: 0; }
+  .area { order: 0; padding: 0.5rem var(--gutter); gap: 0.3rem; }
+  .area .chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .area .chips li { flex: none; }
+  .area > :nth-child(2) { grid-column: 1 / -1; min-width: 0; }
+  body:not([data-page='map']) .cards, .cards:empty { display: none; }
+  .cards { position: static; flex: none; width: 100%; max-height: 50%; padding: 0.6rem; }
+  main:has(.card.tour) .peek.peek { display: none; }
+  body[data-page='map'] .peek { display: flex; align-items: center; gap: 0.6rem; padding: 0.6rem var(--gutter); border-top: 1px solid var(--line); background: var(--color-surface); }
+  .peek div { flex: 1; display: grid; }
+  .peek b { font: 700 1.2rem/1.1 var(--heading); }
+  main:has(.card.tour) .zoom { display: none; }
+
+  body[data-page='find'] .finder { display: block; padding: 0.8rem var(--gutter); }
+  .finder h2 { margin: 1.4rem 0 0; font-size: 1.25rem; }
+  .finder .desktop { padding: 0.9rem 1.1rem; border-radius: 1rem; color: var(--color-box-text); background: var(--color-box-surface); }
+  .finder .desktop h2 { margin: 0; color: inherit; }
+  .finder .desktop p { margin: 0.3rem 0 0.7rem; }
+  .finder .desktop button { border-color: currentColor; color: inherit; background: none; }
+  .foot > :not(.legal) { display: none; }
+}
