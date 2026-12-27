@@ -71,6 +71,37 @@ export function drawHint(g: CanvasRenderingContext2D, scene: Scene, nuclide: Nuc
   drawLabels(g, scene, [{ nuclide, text: nuclide.id, strong: true }], look);
 }
 
+/** The way through an area, as arrows: reactions in the colour of text, decays in that of the chains. */
+export function drawRoute(g: CanvasRenderingContext2D, scene: Scene, steps: { from: Nuclide; to: Nuclide; isDecay: boolean }[], { colours }: Look): void {
+  g.lineCap = g.lineJoin = 'round';
+  const head = Math.max(6, Math.min(11, scene.unit * 0.3));
+  for (const { from, to, isDecay } of steps) {
+    const [a, b] = [scene.centre(from), scene.centre(to)];
+    const length = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+    // Long ones are flat, so that they stay on the map.
+    const curve = new Curve(a, b, Math.min(scene.bend || 0.12, 70 / length));
+    // Between the names of the two, but never less than a third of the way.
+    const cut = Math.min(0.32, (scene.unit * 0.42) / length);
+    const points = Array.from({ length: 25 }, (_, i) => curve.at(cut + (i / 24) * (1 - 2 * cut)));
+    const [tip, before] = [points[24]!, points[21]!];
+    const angle = Math.atan2(tip[1] - before[1], tip[0] - before[0]);
+    const wings = [2.6, -2.6].map((turn): Point => [tip[0] + head * Math.cos(angle + turn), tip[1] + head * Math.sin(angle + turn)]);
+    for (const [colour, width] of [[colours.halo, 6], [isDecay ? colours.accent : colours.text, 2.4]] as const) {
+      g.strokeStyle = g.fillStyle = colour;
+      g.lineWidth = width;
+      g.beginPath();
+      points.forEach((point) => g.lineTo(...point));
+      g.stroke();
+      g.beginPath();
+      for (const point of [tip, ...wings]) g.lineTo(...point);
+      g.closePath();
+      g.lineWidth = width - 1.4;
+      g.stroke();
+      g.fill();
+    }
+  }
+}
+
 /** Draws the glowing decay chain over a scene, at rest or while it plays. */
 export function drawOverlay(g: CanvasRenderingContext2D, scene: Scene, focus: Focus | null, look: Look, player: Player | null, selected: Nuclide): void {
   if (!focus) return;

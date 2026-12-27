@@ -23,7 +23,7 @@ import { describe } from './view/details.ts';
 import { find, h, rebuild } from './view/dom.ts';
 import { Guide } from './view/guide.ts';
 import { icon } from './view/icons.ts';
-import { drawGlow, drawHint, drawOverlay, type Focus } from './view/overlay.ts';
+import { drawGlow, drawHint, drawOverlay, drawRoute, type Focus } from './view/overlay.ts';
 import { helpPanel, settingsPanel, toursPanel } from './view/panels.ts';
 import { Clicker, Player } from './view/player.ts';
 import { explainOnHover } from './view/tips.ts';
@@ -224,6 +224,11 @@ function tick(now: number): void {
       tableScene.outline(g, selected.z, look.colours.chosen, 4);
     }
     if (isPresent()) drawMark(g, look.colours, scene().corners(selected), scene().unit, look.colours.chosen);
+    if (area?.route) {
+      // What decays into a nuclide has nothing to do with this way.
+      focus = { ...focus, origins: [] };
+      if (isPresent() && !player) drawRoute(g, scene(), area.route.steps.map(([from, to, kind]) => ({ from: chart.get(from)!, to: chart.get(to)!, isDecay: kind === 'decay' })), look);
+    }
     // While the past is shown, the last choice would only be in the way.
     if (settled || isPresent()) drawOverlay(g, scene(), focus, look, player, selected);
     if (hovered && hovered !== settled && (hovered !== selected || !isPresent())) drawHint(g, scene(), hovered, look);
@@ -357,7 +362,8 @@ function showArea(): void {
   const remark = remarkOn(area, focused(), chart);
   const url = `https://${lang}.wikipedia.org/wiki/${encodeURIComponent(area.article[lang].replaceAll(' ', '_'))}`;
   rebuild(find('#area'), [
-    h('div', {}, h('h2', {}, area.title[lang]), h('p', {}, area.text[lang], ' ', h('a', { href: url, target: '_blank', rel: 'noreferrer' }, 'Wikipedia'))),
+    h('div', {}, h('h2', {}, area.title[lang]), h('p', {}, area.text[lang], ' ', h('a', { href: url, target: '_blank', rel: 'noreferrer' }, 'Wikipedia')),
+      area.route && h('p', { class: 'route' }, h('b', {}, '→'), ` ${area.route.reaction[lang]} · `, h('b', { class: 'falls' }, '→'), ` ${t.routeDecay}`)),
     h(
       'div',
       {},
@@ -450,6 +456,7 @@ function showStrip(): void {
       { class: 'head' },
       h('h2', {}, title),
       nerd && h('div', { class: 'nav', role: 'group', 'aria-label': t.stripLabel }, OPTIONS.strip.map((value) => h('button', { 'aria-pressed': String(settings.strip === value), onclick: () => change({ strip: value }) }, t.strips[value]))),
+      !decays && !area?.route && focusOn(selected).origins.length > 0 && h('span', { class: 'dashed' }, t.dashed),
       h('output', { id: 'now' }),
     ),
     ...(decays ? [chain ? drawChain(chart, flow, pageLook(), t, settings.lang, width) : drawAmounts(chart, selected, t, settings.lang, width)] : []),

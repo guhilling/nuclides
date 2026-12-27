@@ -313,6 +313,14 @@ test('has a legal notice and a privacy policy', async ({ page }) => {
   await expect(page.locator('#map')).toBeVisible();
 });
 
+test('explains the arrows of an area and the dashed lines', async ({ page }) => {
+  await page.goto('/?area=sun&lang=en');
+  await expect(page.locator('#area .route')).toContainText('fuses, mostly with a proton');
+  await expect(page.getByText('Dashed: nuclei')).toHaveCount(0);
+  await page.goto('/?intro=false&lang=en#Pb-206');
+  await expect(page.getByText('Dashed: nuclei that decay into it')).toBeVisible();
+});
+
 test('explores an area', async ({ page }) => {
   await page.goto('/?intro=false');
   await pick(page, '#areas', 'technology');

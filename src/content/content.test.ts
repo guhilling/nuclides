@@ -57,6 +57,21 @@ it('has tours that only visit nuclides there are, and play only what decays', ()
   }
 });
 
+it('has ways only between nuclides of the area, and names as decays only what decays', () => {
+  const chart = new Chart(file as unknown as NuclideFile);
+  for (const area of AREAS) {
+    const members = membersOf(area, chart);
+    for (const [from, to, kind] of area.route?.steps ?? []) {
+      const [a, b] = [chart.get(from)!, chart.get(to)!];
+      expect(members.includes(a) && members.includes(b), `${from} → ${to}`).toBe(true);
+      // The data goes from boron-8 straight to helium, without naming beryllium-8.
+      if (kind === 'decay' && from !== 'B-8') expect(chart.branches(a).map((x) => x.to?.id), from).toContain(to);
+    }
+  }
+  const gold = AREAS.find(({ id }) => id === 'gold')!;
+  expect(chart.flow(chart.get(gold.start)!).nuclides.at(-1)?.id).toBe('Au-197');
+});
+
 it('has areas in both languages, with a start of their own and only nuclides there are', () => {
   const chart = new Chart(file as unknown as NuclideFile);
   expect(new Set(AREAS.map(({ id }) => id)).size).toBe(AREAS.length);
