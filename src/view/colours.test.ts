@@ -4,7 +4,7 @@ import file from '../data/nuclides.json';
 import { Chart } from '../model/chart.ts';
 import type { NuclideFile } from '../model/load.ts';
 import { readSettings } from '../settings.ts';
-import { colourAt, inkOn, luminance, mix, partsOf, rgb, TILES, type Colours } from './colours.ts';
+import { colourAt, inkOn, luminance, mix, partsOf, rgb, TILES, CARDS, type Colours } from './colours.ts';
 
 /** How the colours look with each colour vision deficiency (Machado, Oliveira, Fernandes 2009, severity 1). */
 const VISION = {
@@ -52,6 +52,17 @@ it('writes on every tile colour with enough contrast', () => {
   for (const name of [...Object.values(TILES.classic), ...Object.values(TILES.contrast)]) {
     const [tile, ink] = [luminance(hex(name)), luminance(inkOn(hex(name)))];
     expect((Math.max(tile, ink) + 0.05) / (Math.min(tile, ink) + 0.05), name).toBeGreaterThan(4.5);
+  }
+});
+
+it('sets the cards of the periodic table off from the page', () => {
+  for (const [name, { light, dark }] of Object.entries(CARDS)) {
+    expect(1.05 / (luminance(hex(light[1])) + 0.05), name).toBeGreaterThan(3);
+    expect((luminance(hex(dark[1])) + 0.05) / 0.05, name).toBeGreaterThan(3);
+    for (const [fill, ink] of [[light[0], 'black'], [dark[0], 'light-grey']] as const) {
+      const [a, b] = [luminance(hex(fill)), luminance(hex(ink))];
+      expect((Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05), name).toBeGreaterThan(4.5);
+    }
   }
 });
 

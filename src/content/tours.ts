@@ -202,29 +202,33 @@ export const TOURS: Tour[] = [
     steps: [
       {
         id: 'U-235',
+        settings: { view: 'flat' },
         de: 'Nur 0,7 Prozent des Urans in der Natur sind Uran-235. Trifft ein langsames Neutron darauf, spaltet sich der Kern. Dabei werden Energie und zwei bis drei neue Neutronen frei: die Kettenreaktion.',
         en: 'Only 0.7 per cent of natural uranium is uranium-235. When a slow neutron hits it, the nucleus splits. This releases energy and two or three new neutrons: the chain reaction.',
       },
       {
         id: 'Kr-92',
         play: true,
+        settings: { view: 'flat' },
         de: 'Die Bruchstücke liegen weit rechts der stabilen Nuklide, wie Krypton-92: Sie haben zu viele Neutronen. In vielen Beta-Zerfällen nähern sie sich der Stabilität. Deshalb strahlt und heizt der Brennstoff auch nach dem Abschalten.',
         en: 'The fragments lie far to the right of the stable nuclides, like krypton-92: they have too many neutrons. In many beta decays they come closer to stability. That is why the fuel goes on radiating and heating after the reactor is shut down.',
       },
       {
         id: 'Cs-137',
+        settings: { view: 'flat' },
         de: 'Manche Spaltprodukte bleiben für Generationen gefährlich. Caesium-137 hat eine Halbwertszeit von 30 Jahren; nach dem Unfall von Tschernobyl gelangte es bis nach Mitteleuropa.',
         en: 'Some fission products stay dangerous for generations. Caesium-137 has a half-life of 30 years; after the accident at Chernobyl it reached as far as Central Europe.',
       },
       {
         id: 'U-239',
         play: true,
+        settings: { view: 'flat' },
         de: 'Das häufige Uran-238 fängt Neutronen ein und wird zu Uran-239. Zwei Beta-Zerfälle später ist daraus Plutonium-239 geworden, das sich ebenfalls spalten lässt.',
         en: 'The abundant uranium-238 captures neutrons and becomes uranium-239. Two beta decays later it has turned into plutonium-239, which can be split as well.',
       },
       {
         id: 'Pu-239',
-        settings: { strip: 'amounts' },
+        settings: { view: 'flat', strip: 'amounts' },
         de: 'Plutonium-239 hat eine Halbwertszeit von rund 24.000 Jahren. Auch deshalb muss ein Endlager so lange halten.',
         en: 'Plutonium-239 has a half-life of about 24,000 years. This is one reason why a final repository has to last so long.',
       },
@@ -242,11 +246,13 @@ export const TOURS: Tour[] = [
     steps: [
       {
         id: 'Pb-208',
+        settings: { view: 'flat' },
         de: 'Blei-208 ist das schwerste stabile Nuklid. Es hat 82 Protonen und 126 Neutronen, zwei magische Zahlen: Bei ihnen halten Kerne besonders gut zusammen.',
         en: 'Lead-208 is the heaviest stable nuclide. It has 82 protons and 126 neutrons, two magic numbers: with these, nuclei hold together especially well.',
       },
       {
         id: 'Bi-209',
+        settings: { view: 'flat' },
         de: 'Bismut-209 galt lange als stabil. Erst 2003 wurde gemessen, dass es zerfällt, in unvorstellbar langer Zeit: mehr als eine Milliarde Mal so lang wie das Alter des Weltalls.',
         en: 'Bismuth-209 was long thought to be stable. Only in 2003 was it found to decay, in an unimaginably long time: more than a billion times the age of the universe.',
       },
@@ -259,11 +265,13 @@ export const TOURS: Tour[] = [
       {
         id: 'Og-294',
         play: true,
+        settings: { view: 'flat' },
         de: 'Am Ende steht Oganesson-294 mit 118 Protonen. Nur wenige Atome wurden je erzeugt, und jedes zerfiel nach etwa einer Tausendstelsekunde.',
         en: 'At the end stands oganesson-294 with 118 protons. Only a few atoms have ever been made, and each decayed after about a thousandth of a second.',
       },
       {
         id: 'Fl-289',
+        settings: { view: 'flat' },
         de: 'Mit mehr Neutronen leben die schwersten Kerne etwas länger. Um 184 Neutronen, rechts vom heutigen Rand der Karte, erwartet man eine „Insel der Stabilität“. Erreicht hat sie noch niemand.',
         en: 'With more neutrons, the heaviest nuclei live a little longer. Around 184 neutrons, to the right of today’s edge of the chart, an “island of stability” is expected. Nobody has reached it yet.',
       },

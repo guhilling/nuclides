@@ -96,15 +96,17 @@ export class TableScene implements Scene {
       const [x, y, w, h] = this.#tiles.get(z)!;
       const shown = Math.max(...isotopes.map(look.opacity));
       g.globalAlpha = Math.max(0.12, shown);
-      g.fillStyle = colours.surface;
+      g.fillStyle = colours.card.fill;
+      g.strokeStyle = colours.card.rim;
+      g.lineWidth = 1.2;
       g.beginPath();
       g.roundRect(x, y, w, h, w * 0.07);
       g.fill();
+      g.stroke();
       if (shown >= 0.2) {
         g.fillStyle = colours.text;
         g.font = `700 ${Math.min(h * 0.27, w * 0.36)}px ${FONT}`;
         g.fillText(main.symbol, x + w * 0.07, y + h * 0.29);
-        g.fillStyle = colours.muted;
         g.textAlign = 'right';
         g.font = `500 ${Math.min(h * 0.16, w * 0.2)}px ${FONT}`;
         if (z) g.fillText(String(z), x + w * 0.93, y + h * 0.18);

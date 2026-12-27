@@ -18,6 +18,9 @@ A static page: Vite, TypeScript, two canvases and no framework. Everything runs 
 Where there are fundamentally different ways to show something, both exist and are a setting. `src/settings.ts` lists all
 settings with their values; each can also be set by the address, such as `?view=table&lang=en#U-235`.
 
+- **Opening:** dark, with the periodic table, and one of the four long decay series plays, chosen by chance: uranium-238,
+  uranium-235, thorium-232 or neptunium-237. Then the map is free again. A link to a nuclide shows that one instead;
+  the setting `intro` and the browser's wish for less motion leave the playing out.
 - **Playing a decay:** *flow* sends light down all branches at once and lets it wait the longer, the longer a nuclide
   lives; *swarm* lets 100 atoms decay by chance.
 - **Timeline:** stable nuclides, and those as old as the Earth such as uranium-238, come up *with their element* (from 1650) or *in the year they were told apart* (from
@@ -29,7 +32,7 @@ settings with their values; each can also be set by the address, such as `?view=
   cards show the same of their event's article (`article` in `events.json`); opening the text there stops the years. All
   of it is on the site itself (`doc/data.md`), so visitors' browsers ask nobody else for anything. The setting
   `previews` turns it off.
-- **Periodic table:** each tile holds the element's isotopes, the lightest first. Decays to the right run above, those
+- **Periodic table:** each tile, backed in blue or grey and with a rim (`CARDS` in `src/view/colours.ts`), holds the element's isotopes, the lightest first. Decays to the right run above, those
   to the left below. The neutron stands beside hydrogen, into which it decays.
 
 ## Code
