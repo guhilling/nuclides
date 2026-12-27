@@ -14,14 +14,14 @@ interface Answer {
 /** The function as CloudFront runs it: a script, with the list in front of it. */
 function answer(uri: string): Answer {
   const script: { handler?: (event: object) => Answer } = {};
-  runInNewContext(`var CAMPAIGNS = {"gold": "/?area=gold"};\n${readFileSync(`${folder}/functions/viewer-request.js`, 'utf8')}`, script);
+  runInNewContext(`var CAMPAIGNS = ${JSON.stringify(campaigns)};\n${readFileSync(`${folder}/functions/viewer-request.js`, 'utf8')}`, script);
   return script.handler!({ request: { uri } });
 }
 
 it.each(['/k/gold', '/k/gold/'])('leads %s to its page, and lets nobody keep the answer', (uri) => {
   const { statusCode, headers } = answer(uri);
   expect(statusCode).toBe(302);
-  expect(headers!.location!.value).toBe('/?area=gold');
+  expect(headers!.location!.value).toBe(campaigns.gold);
   expect(headers!['cache-control']!.value).toBe('no-store');
 });
 
@@ -32,6 +32,7 @@ it.each(['/', '/nerd', '/k/', '/k/other', '/k/constructor', '/k/gold/x', '/asset
 it.each(Object.entries(campaigns))('leads the campaign %s to something that exists', (name, target) => {
   // Also what the dashboard counts (guhilling/monitoring).
   expect(name).toMatch(/^[a-z0-9-]+$/);
+  expect(answer(`/k/${name}`).headers!.location!.value).toBe(target);
   // On this site only.
   const url = new URL(target, 'https://nuclides.hilling.it');
   expect(url.origin).toBe('https://nuclides.hilling.it');
