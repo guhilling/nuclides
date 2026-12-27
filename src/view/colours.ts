@@ -180,3 +180,22 @@ function bandsOf(nuclide: Nuclide, chart: Chart, colours: Colours): Band[] | nul
   const sum = large.reduce((total, [, share]) => total + share, 0);
   return large.map(([family, share]) => [colours.family[family], share / sum]);
 }
+
+/** The rim of a chosen nuclide: bright, and dark around it, to show on any neighbour. Inside, the tile keeps its colour. */
+export function drawMark(g: CanvasRenderingContext2D, colours: Colours, corners: readonly (readonly [number, number])[], size: number): void {
+  const width = Math.max(1.3, Math.min(3, size * 0.16));
+  const tile = new Path2D();
+  for (const [x, y] of corners) tile.lineTo(x, y);
+  tile.closePath();
+  const outside = new Path2D(tile);
+  outside.rect(-1e5, -1e5, 2e5, 2e5);
+  g.save();
+  g.clip(outside, 'evenodd');
+  g.lineJoin = 'round';
+  for (const [colour, reach] of [[colours.background, 2], [colours.text, 1]] as const) {
+    g.strokeStyle = colour;
+    g.lineWidth = 2 * width * reach;
+    g.stroke(tile);
+  }
+  g.restore();
+}

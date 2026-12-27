@@ -199,7 +199,7 @@ svg text { fill: var(--color-text); font: 500 13px var(--heading); }
 .chain .under { fill: var(--color-background); }
 /* Still to come: only the outline has the colour, so that the names stay readable. */
 .chain .waiting .tile { fill-opacity: 0.16; stroke: var(--own); stroke-width: 2; }
-.chain .waiting text { fill: var(--color-text-muted) !important; }
+.chain .waiting text:not(.life) { fill: var(--color-text) !important; }
 .chain path.waiting { opacity: 0.45; }
 .chain .mass, .chain .symbol, .chain .life { text-anchor: middle; }
 .chain .mass { font-size: 11.5px; }

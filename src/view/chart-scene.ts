@@ -1,7 +1,7 @@
 import type { Chart } from '../model/chart.ts';
 import type { Nuclide } from '../model/nuclide.ts';
 import { isPrimordial, lifeScale } from '../model/scale.ts';
-import { colourAt, inkOn, luminance, mix, type Band, rimOn } from './colours.ts';
+import { colourAt, drawMark, inkOn, luminance, mix, type Band, rimOn } from './colours.ts';
 import { FAINT, FONT, isInside, polygon, type Camera, type Look, type Point, type Scene } from './scene.ts';
 import { lifeOf } from '../model/format.ts';
 import type { Settings } from '../settings.ts';
@@ -164,7 +164,7 @@ export class ChartScene implements Scene {
           k = next;
         }
       }
-      const rim = look.isMarked(x) ? colours.text : this.unit > 4 && !look.isDim(x) ? rimOn(fill, colours.background) : null;
+      const rim = this.unit > 4 && !look.isDim(x) ? rimOn(fill, colours.background) : null;
       if (rim) {
         polygon(g, top);
         g.strokeStyle = rim;
@@ -175,6 +175,11 @@ export class ChartScene implements Scene {
     }
     g.globalAlpha = 1;
     if (flat && settings.magic && this.unit > 3) this.#drawMagic(g, look);
+    // Last, so that no neighbour covers the rims.
+    for (const x of this.#order) {
+      const top = this.#polygons.get(x);
+      if (top && look.isMarked(x)) drawMark(g, colours, top, this.unit);
+    }
     if (!flat) {
       g.fillStyle = colours.muted;
       g.font = `13px ${FONT}`;

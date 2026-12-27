@@ -124,7 +124,8 @@ function prepare(): void {
     if (isAhead(nuclide)) return colours.dim;
     let result = fills.get(nuclide);
     if (!result) fills.set(nuclide, (result = colourOf(nuclide, chart, settings.colour, colours)));
-    return isDim(nuclide) ? mix(result, colours.background, 0.45) : result;
+    // The stable ones have the strongest contrast of all, and would outshine what is chosen.
+    return isDim(nuclide) ? mix(result, colours.background, nuclide.stable ? 0.45 : 0.65) : result;
   };
   look = {
     colours,
