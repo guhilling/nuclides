@@ -11,7 +11,7 @@ following parts, which keep the terms of their authors:
   45, 030001 (2021), https://doi.org/10.1088/1674-1137/abddae, CC BY 3.0,
   https://creativecommons.org/licenses/by/3.0/
 - Excerpts from Wikipedia (the texts in src/data/previews.json, shortened): the authors of the
-  articles linked there, CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/
+  articles linked there (see each one's history), CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/
 - Pictures from Wikimedia Commons (src/previews, scaled down): author, licence and source of each
   are in src/data/previews.json.
 

@@ -47,7 +47,8 @@
   "Fermium": {
     "file": "Fermium-Ytterbium Alloy.jpg",
     "de": "Ytterbium mit einer Spur Fermium",
-    "en": "Ytterbium with a trace of fermium"
+    "en": "Ytterbium with a trace of fermium",
+    "author": "Ben E. Lewis"
   },
   "Mendelevium": {
     "file": "Berkeley 60-inch cyclotron.jpg",
@@ -61,9 +62,9 @@
     "author": ""
   },
   "Lawrencium": {
-    "file": "Ernest Lawrence.jpg",
-    "de": "Ernest Lawrence, nach dem das Element heißt",
-    "en": "Ernest Lawrence, after whom the element is named"
+    "file": "Ernest O. Lawrence and Jesse W. Beams at Yale University.jpg",
+    "de": "Ernest Lawrence, nach dem das Element heißt, mit Jesse Beams",
+    "en": "Ernest Lawrence, after whom the element is named, with Jesse Beams"
   },
   "Rutherfordium": {
     "file": "Sir Ernest Rutherford LCCN2014716719 - restoration1.jpg",
@@ -85,7 +86,8 @@
     "file": "Niels Bohr.jpg",
     "de": "Niels Bohr, nach dem das Element heißt",
     "en": "Niels Bohr, after whom the element is named",
-    "author": "AB Lagrelius & Westphal"
+    "author": "AB Lagrelius & Westphal",
+    "rights": "Portrait of the Nobel laureate of 1922, more than 100 years old"
   },
   "Hassium": {
     "file": "GSI, Darmstadt, Juli 2015 (4).JPG",
@@ -93,9 +95,10 @@
     "en": "Accelerator of GSI in Darmstadt, where hassium was first made"
   },
   "Meitnerium": {
-    "file": "Lise Meitner (1878-1968), lecturing at Catholic University, Washington, D.C., 1946.jpg",
-    "de": "Lise Meitner, nach der das Element heißt",
-    "en": "Lise Meitner, after whom the element is named"
+    "file": "Lise Meitner12.jpg",
+    "de": "Lise Meitner 1906; nach ihr heißt das Element",
+    "en": "Lise Meitner in 1906; the element is named after her",
+    "author": ""
   },
   "Darmstadtium": {
     "file": "Versuchsaufbau Elemente 107 bis 112 Deutsches Museum Bonn.jpg",
@@ -118,10 +121,10 @@
     "en": "Kosuke Morita, whose group discovered nihonium, and Hiroshi Matsumoto present the name"
   },
   "Flerovium": {
-    "file": "RUSMARKA-1660.jpg",
-    "de": "Georgi Fljorow auf einer Briefmarke; nach seinem Labor heißt das Element",
-    "en": "Georgy Flyorov on a stamp; the element is named after his laboratory",
-    "author": "Marka (Russia)"
+    "file": "Electron shell 114 Flerovium.svg",
+    "de": "Die 114 Elektronen eines Flerovium-Atoms in Schalen, wie berechnet",
+    "en": "The 114 electrons of a flerovium atom in shells, as calculated",
+    "author": "Pumbaa, Greg Robson"
   },
   "Moscovium": {
     "file": "RedSquare (pixinn.net).jpg",
@@ -141,7 +144,8 @@
   "X-ray": {
     "file": "First medical X-ray by Wilhelm Röntgen of his wife Anna Bertha Ludwig's hand - 18951222.gif",
     "de": "Röntgens Aufnahme der Hand seiner Frau, 1895",
-    "en": "Röntgen’s picture of his wife’s hand, 1895"
+    "en": "Röntgen’s picture of his wife’s hand, 1895",
+    "author": "Wilhelm Röntgen"
   },
   "Rutherford scattering experiments": {
     "file": "Geiger-Marsden experiment expectation and result.svg",
@@ -154,14 +158,16 @@
     "en": "The opening in 1825, painted later by John Dobbin"
   },
   "Transistor": {
-    "file": "Replica-of-first-transistor.jpg",
-    "de": "Nachbau des ersten Transistors",
-    "en": "Replica of the first transistor"
+    "file": "The First Transistor ever made, built in 1947 - Bell Labs.jpg",
+    "de": "Der erste Transistor von 1947, ausgestellt in den Bell Labs",
+    "en": "The first transistor of 1947, on display at Bell Labs",
+    "author": "Windell Oskay"
   },
   "World Wide Web": {
     "file": "First Web Server.jpg",
     "de": "Der Rechner, der am CERN als erster Webserver diente",
-    "en": "The computer that was the first web server, at CERN"
+    "en": "The computer that was the first web server, at CERN",
+    "author": "Coolcaesar"
   },
   "CERN": {
     "file": "Globe of Science and Innovation.jpg",
@@ -188,7 +194,8 @@
     "file": "Frederick Reines.jpg"
   },
   "Niels Bohr": {
-    "author": "AB Lagrelius & Westphal"
+    "author": "AB Lagrelius & Westphal",
+    "rights": "Portrait of the Nobel laureate of 1922, more than 100 years old"
   },
   "Nuclear fission": {
     "author": "Fastfission"
@@ -253,8 +260,9 @@
     "en": "Drawing of the Super-Kamiokande detector"
   },
   "Oganesson": {
-    "de": "Juri Oganessjan, nach dem das Element heißt, auf einer Briefmarke",
-    "en": "Yuri Oganessian, after whom the element is named, on a stamp"
+    "file": "Yuri Oganessian (cropped).jpg",
+    "de": "Juri Oganessjan, nach dem das Element heißt",
+    "en": "Yuri Oganessian, after whom the element is named"
   },
   "Hennig Brand": {
     "de": "So stellte sich der Maler Joseph Wright die Entdeckung des Phosphors rund hundert Jahre später vor",
@@ -269,5 +277,117 @@
   },
   "Island of stability": {
     "german": null
+  },
+  "Ernest Lawrence": {
+    "file": "Ernest O. Lawrence and Jesse W. Beams at Yale University.jpg",
+    "de": "Ernest Lawrence und Jesse Beams an der Universität Yale",
+    "en": "Ernest Lawrence and Jesse Beams at Yale University"
+  },
+  "Emilio Segrè": {
+    "file": "12. Tagung 1962 Physik; Bayrisches Frühstück- Emilio Segrè - LABW - Staatsarchiv Freiburg W 134 Nr. 069610a.jpeg",
+    "de": "Emilio Segrè 1962",
+    "en": "Emilio Segrè in 1962",
+    "author": "Landesarchiv Baden-Württemberg, Staatsarchiv Freiburg, W 134 Nr. 069610a / Willy Pragher"
+  },
+  "Edwin McMillan": {
+    "file": "24 Tagung 1974 Chemiker- Edwin M. Mc Millan - LABW - Staatsarchiv Freiburg W 134 Nr. 101110.jpeg",
+    "de": "Edwin McMillan 1974",
+    "en": "Edwin McMillan in 1974",
+    "author": "Landesarchiv Baden-Württemberg, Staatsarchiv Freiburg, W 134 Nr. 101110 / Willy Pragher"
+  },
+  "Maria Goeppert Mayer": {
+    "file": "Maria Goeppert-Mayer portrait.jpg",
+    "de": "Maria Goeppert Mayer",
+    "en": "Maria Goeppert Mayer",
+    "author": "US Department of Energy"
+  },
+  "John Cockcroft": {
+    "file": "Engelse natuurkundige Sir John Cockrott krijgt Atomen voor de vrede prijs, Bestanddeelnr 911-9628.jpg",
+    "de": "John Cockcroft 1961",
+    "en": "John Cockcroft in 1961"
+  },
+  "Wolfgang Pauli": {
+    "file": "ETH-BIB-Pauli, Wolfgang.tif",
+    "de": "Wolfgang Pauli, um 1946",
+    "en": "Wolfgang Pauli, about 1946",
+    "author": "Bettina Katzenstein / ETH-Bibliothek"
+  },
+  "Frédéric Joliot-Curie": {
+    "file": "Fotothek df roe-neg 0006331 024 Jean Frédéric Joliot-Curie (Mitte).jpg",
+    "de": "Frédéric Joliot-Curie (Mitte) 1952",
+    "en": "Frédéric Joliot-Curie (centre) in 1952",
+    "author": "Deutsche Fotothek / Roger und Renate Rössing"
+  },
+  "Arthur Compton": {
+    "file": "Arthur Compton at Oak Ridge.jpg",
+    "de": "Arthur Compton in Oak Ridge",
+    "en": "Arthur Compton at Oak Ridge",
+    "author": "Ed Westcott, US Department of Energy"
+  },
+  "Positron": {
+    "file": "DESYNebelkammer.jpg",
+    "de": "Spuren in einer Nebelkammer am DESY; an einer solchen Spur wurde das Positron entdeckt",
+    "en": "Tracks in a cloud chamber at DESY; the positron was discovered by such a track",
+    "author": "Sploing"
+  },
+  "Technetium": {
+    "author": "Marco Cardin, Double sharp"
+  },
+  "J. J. Thomson": {
+    "author": ""
+  },
+  "Uranium": {
+    "author": ""
+  },
+  "Radiocarbon dating": {
+    "author": "Google Art Project"
+  },
+  "Francis William Aston": {
+    "rights": "Portrait of the Nobel laureate of 1922, more than 100 years old"
+  },
+  "Frederick Soddy": {
+    "rights": "Portrait of the Nobel laureate of 1921, more than 100 years old"
+  },
+  "Henri Moissan": {
+    "rights": "Portrait of the Nobel laureate of 1906, more than 100 years old"
+  },
+  "William Ramsay": {
+    "rights": "Portrait of the Nobel laureate of 1904, more than 100 years old"
+  },
+  "Beryllium": {
+    "author": "Alchemist-hp (www.pse-mendelejew.de)"
+  },
+  "Vanadium": {
+    "author": "Alchemist-hp (www.pse-mendelejew.de)"
+  },
+  "Zirconium": {
+    "author": "Alchemist-hp (www.pse-mendelejew.de)"
+  },
+  "Sodium": {
+    "author": "Dnn87"
+  },
+  "Caesium": {
+    "author": "Dnn87"
+  },
+  "Lanthanum": {
+    "author": "Jurii"
+  },
+  "Calcium": {
+    "author": "范皓程"
+  },
+  "Neptunium": {
+    "author": "James St. John, Arònel123"
+  },
+  "Californium": {
+    "author": "US Department of Energy"
+  },
+  "Einsteinium": {
+    "author": "R. G. Haire, US Department of Energy; Materialscientist"
+  },
+  "Amedeo Avogadro": {
+    "author": ""
+  },
+  "Glenn T. Seaborg": {
+    "author": "US Atomic Energy Commission"
   }
 }

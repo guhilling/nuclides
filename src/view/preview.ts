@@ -9,10 +9,16 @@ const previews: Previews = file;
 const urls = import.meta.glob<string>('../previews/*.jpg', { eager: true, query: '?url', import: 'default' });
 const urlOf = (name: string) => urls[`../previews/${name}.jpg`]!;
 
+/** Who wrote an article: its history, which the German Wikipedia asks for as the list of its authors. */
+export const authorsOf = (url: string): string => `${url}${url.includes('?') ? '&' : '?'}action=history`;
+
+/** The name of a picture's file in Commons, which is its title. */
+export const titleOf = (source: string): string => decodeURIComponent(source.replace(/^.*\/File:/, '')).replaceAll('_', ' ');
+
 /** The title of an element's English article. */
 export const articleOf = (z: number): string => ARTICLES[ELEMENTS[z]!.name.en] ?? ELEMENTS[z]!.name.en;
 
-const away = (href: string, text: string) => h('a', { href, target: '_blank', rel: 'noreferrer' }, text);
+const away = (href: string, text: string, title: string | null = null) => h('a', { href, title, target: '_blank', rel: 'noreferrer' }, text);
 
 /**
  * The picture and the first sentences of an article in Wikipedia, both from this site: the visitor's browser asks
@@ -25,7 +31,7 @@ export function preview(name: string, texts: Texts, lang: Lang, { onread, captio
   const title = `Wikipedia: ${article.title}`;
   const body = [
     h('p', { lang: articles[lang] ? null : 'en' }, article.text),
-    h('small', {}, away(article.url, texts.readOn), ' · ', texts.excerpt, ' ', away('https://creativecommons.org/licenses/by-sa/4.0/', 'CC BY-SA 4.0')),
+    h('small', {}, away(article.url, texts.readOn), ' · ', away(authorsOf(article.url), texts.authors), ' · ', texts.excerpt, ' ', away('https://creativecommons.org/licenses/by-sa/4.0/', 'CC BY-SA 4.0')),
   ];
   return h(
     'div',
@@ -42,7 +48,7 @@ export function preview(name: string, texts: Texts, lang: Lang, { onread, captio
           alt: picture.shows?.[lang] ?? texts.pictureOf(article.title),
           loading: 'lazy',
         }),
-        h('figcaption', {}, caption && picture.shows && h('span', {}, picture.shows[lang]), away(picture.source, texts.picture), `: ${picture.author || texts.unknown}, `, picture.licenceUrl ? away(picture.licenceUrl, picture.licence) : picture.licence),
+        h('figcaption', {}, caption && picture.shows && h('span', {}, picture.shows[lang]), away(picture.source, texts.picture, titleOf(picture.source)), `: ${picture.author || texts.unknown}, `, picture.licenceUrl ? away(picture.licenceUrl, picture.licence) : picture.licence, `, ${texts.scaled}`),
       ),
     onread
       ? h('details', { ontoggle: (event: Event) => (event.target as HTMLDetailsElement).open && onread() }, h('summary', {}, title), body)

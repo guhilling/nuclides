@@ -8,15 +8,16 @@ import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
 import { ARTICLES, type Article, type Picture, type Previews } from '../src/content/previews.ts';
-import { isUsable, plain, shorten } from './previews.ts';
+import { authorOf, doubtOf, isUsable, plain, shorten } from './previews.ts';
 
 /** Width and height at most; there is a second file of twice the size for screens of high resolution. */
 const SIZE = 330;
 const LANGS = ['de', 'en'] as const;
 const read = (path: string) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 /** What people chose: another Commons file than the article's first picture, what it shows, its author where
- * Commons is unclear, and the German article where Wikipedia links none (`null`: none that fits). */
-const choices = JSON.parse(read('data/previews.json')) as Record<string, { file?: string; de?: string; en?: string; author?: string; german?: string | null }>;
+ * Commons is unclear, why it is free in Germany where Commons only says so of another country, and the German article
+ * where Wikipedia links none (`null`: none that fits). */
+const choices = JSON.parse(read('data/previews.json')) as Record<string, { file?: string; de?: string; en?: string; author?: string; rights?: string; german?: string | null }>;
 
 /** Answers are kept, so that a second run asks only for what is new; delete the folder for everything afresh. */
 const CACHE = new URL('../node_modules/.cache/previews/', import.meta.url);
@@ -72,6 +73,11 @@ async function pictureOf(file: string, page: any, name: string): Promise<Picture
     console.log(`  ${file}: licence "${licence}" is not usable`);
     return null;
   }
+  const doubt = doubtOf(meta('Categories'));
+  if (doubt && !choices[name]?.rights) {
+    console.log(`  ${file}: "${doubt}" may not hold in Germany`);
+    return null;
+  }
   const bytes = await get(info.thumburl);
   const slug = name.normalize('NFD').replace(/[^\w]+/g, '-').replace(/^-|-$/g, '').toLowerCase();
   const save = (size: number, suffix: string) =>
@@ -84,7 +90,7 @@ async function pictureOf(file: string, page: any, name: string): Promise<Picture
     width,
     height,
     shows: de && en ? { de, en } : null,
-    author: author ?? (meta('Attribution') || meta('Artist') || (/^https?:/.test(meta('Credit')) ? '' : meta('Credit'))),
+    author: author ?? (authorOf(meta('Attribution'), meta('Artist')) || (/^(https?:|own work$)/i.test(meta('Credit')) ? '' : meta('Credit'))),
     licence,
     licenceUrl: meta('LicenseUrl').replace(/^http:/, 'https:'),
     source: info.descriptionurl,

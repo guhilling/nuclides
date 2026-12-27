@@ -37,6 +37,7 @@ it('has a preview with author and licence for every element and event', () => {
   for (const [name, { de, en, picture }] of Object.entries(previews as Previews)) {
     for (const article of [de, en]) if (article) expect(article.text && article.url.startsWith('https://'), name).toBeTruthy();
     if (!picture) continue;
+    expect(picture.author, name).not.toMatch(/^(gfdl|unspecified|not mentioned|own work|unknown.*)$/i);
     expect(isUsable(picture.licence) && picture.source, name).toBeTruthy();
     expect(/^(public domain|cc0)$/i.test(picture.licence) || (picture.author && picture.licenceUrl), name).toBeTruthy();
     for (const size of ['', '@2x']) expect(existsSync(`src/previews/${picture.file}${size}.jpg`), name).toBe(true);

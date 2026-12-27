@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { isUsable, plain, shorten } from './previews.ts';
+import { authorOf, doubtOf, isUsable, plain, shorten } from './previews.ts';
 
 it('takes only licences for which naming the author and the licence is enough', () => {
   for (const licence of ['CC0', 'CC BY 3.0', 'CC BY-SA 4.0', 'CC BY-SA 3.0 de', 'Public domain']) expect(isUsable(licence), licence).toBe(true);
@@ -24,4 +24,17 @@ it('shortens at the end of a sentence', () => {
   expect(shorten('Schwefel (über mittelhochdeutsch swëbel von althochdeutsch swëbal (alt); lateinisch sulpur) ist gelb.', 'de')).toBe('Schwefel ist gelb.');
   expect(shorten('It opened in 1825. Then it grew.', 'en', 20)).toBe('It opened in 1825.');
   expect(shorten('One long sentence stays whole.', 'en', 5)).toBe('One long sentence stays whole.');
+});
+
+it('doubts what is in the public domain in one country only', () => {
+  expect(doubtOf('PD-old missing SDC copyright status|PD Sweden')).toBe('PD Sweden');
+  for (const category of ['PD-RU-exempt (stamps)', 'PD-AM-exempt (stamps)', 'PD Italy (20 years after creation)', 'PD France', 'PD US not renewed', 'PD US no notice']) expect(doubtOf(category), category).toBe(category);
+  for (const category of ['PD US DOE', 'PD NASA', 'PD-old-70-expired', 'PD-self', 'CC-BY-4.0', '']) expect(doubtOf(category), category).toBeNull();
+});
+
+it('takes no licence for the name of an author', () => {
+  expect(authorOf('GFDL', 'Marco Cardin')).toBe('Marco Cardin');
+  expect(authorOf('Robin Müller', 'someone')).toBe('Robin Müller');
+  expect(authorOf('', 'Harp')).toBe('Harp');
+  expect(plain('Not Mentioned')).toBe('');
 });

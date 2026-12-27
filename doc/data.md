@@ -43,6 +43,12 @@ result before committing it: articles and pictures change every day.
 - **Licences:** only those for which naming author and licence is enough (`tools/previews.ts`): public domain, CC0, CC BY,
   CC BY-SA, Free Art License and the like. The GFDL alone, "Attribution" with a notice of its own (Los Alamos), and
   the "fair use" pictures of the English Wikipedia are not used.
+- **Public domain in Germany:** some pictures are in the public domain in one country only, such as press photographs in
+  Sweden, stamps in Russia, or American ones whose copyright was not renewed. The tool refuses them (`doubtOf`), unless
+  `data/previews.json` says under `rights` why the picture is free in Germany too. All pictures were gone through on
+  2026-12-27.
+- **Named beside each excerpt:** the article, its history as the list of its authors, the licence, and that it is
+  shortened. **Beside each picture:** the author, the licence, its page on Commons, and that it is scaled down.
 - **Sizes:** at most 330 pixels, and 660 for screens of high resolution. The full pictures are not kept; each links to its
   page on Commons.
 - Wikimedia allows few requests from unnamed programs: the tool asks for 20 articles at once, waits between requests, and
