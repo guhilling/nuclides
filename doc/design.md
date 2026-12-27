@@ -52,7 +52,7 @@ settings with their values; each can also be set by the address, such as `?view=
   rim, to stand out from the map. The menus are the page's own (`src/view/picker.ts`), because the system's follow its
   colours instead of the page's.
 - **One play button:** beside the half-life; it plays and pauses. What happens stands beside the title of the decay
-  chain. So does the space bar, unless a control reached by Tab has the focus. With the map or the button focused, the arrows
+  chain. So does the space bar, except in text, menus and panels, and on a control reached by Tab. With the map or the button focused, the arrows
   left and right go step by step, and Esc ends it.
 - **Areas:** a selection beside the colours highlights an area, such as an element group, a decay chain, medicine or
   halo nuclei, and moves closer to it. A bar above the map says what it is about and what each notable nuclide is there

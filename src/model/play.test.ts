@@ -58,6 +58,10 @@ describe('playback', () => {
     const near = schedule(chart.flow(get('Mo-99'), 1e-3)).dwell;
     expect(near(get('Mo-99')) - near(get('Tc-99m'))).toBeLessThan(400);
   });
+  it('is not thrown off by the shortest half-lives', () => {
+    // Boron-9 falls apart by lithium-5 or beryllium-8 within less than a femtosecond.
+    for (const id of ['C-9', 'B-9', 'Be-8', 'H-7']) expect(schedule(chart.flow(get(id))).edges.every(({ end }) => end > 0 && end < 30_000)).toBe(true);
+  });
   it('has nothing to play for a stable nuclide', () => expect(schedule(chart.flow(get('Pb-206'))).length).toBe(0));
   it('sends atoms by the shares', () => {
     let seed = 1;

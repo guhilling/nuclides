@@ -149,9 +149,11 @@ export class TableScene implements Scene {
         const opacity = look.opacity(isotope);
         if (!opacity) continue;
         let [cx, cy, cw, ch] = this.#cells.get(isotope)!;
-        if (!isOutside && look.isOutside(isotope) && settings.cells === 'grid') {
-          [cx, cy] = [cx + (cw * (1 - SMALL)) / 2, cy + (ch * (1 - SMALL)) / 2];
-          [cw, ch] = [cw * SMALL, ch * SMALL];
+        if (!isOutside && look.isOutside(isotope)) {
+          // A bar's height says something, so it only gets thinner.
+          const high = settings.cells === 'grid' ? SMALL : 1;
+          [cx, cy] = [cx + (cw * (1 - SMALL)) / 2, cy + (ch * (1 - high)) / 2];
+          [cw, ch] = [cw * SMALL, ch * high];
         }
         const gap = settings.cells === 'bars' ? cw * 0.1 : Math.min(1, cw * 0.08);
         g.globalAlpha = opacity;

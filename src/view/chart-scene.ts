@@ -103,7 +103,7 @@ export class ChartScene implements Scene {
     const gap = this.unit > 5 ? 0.05 : 0.02;
     this.#polygons.clear();
     // One of few that stands alone among small ones can be larger without covering any.
-    const isAlone = ({ z, n }: Nuclide) => [-1, 0, 1].every((i) => [-1, 0, 1].every((j) => (!i && !j) || !this.#chart.at(z + i, n + j).some(isMarked)));
+    const isAlone = ({ z, n }: Nuclide) => [-1, 0, 1].every((i) => [-1, 0, 1].every((j) => (!i && !j) || !this.#chart.at(z + i, n + j).some((x) => !isOutside(x))));
     for (const x of this.#order) {
       const raised = isDim(x) || opacity(x) <= FAINT ? 0 : this.#heights.get(x)! * tilt;
       this.#raised.set(x, raised);

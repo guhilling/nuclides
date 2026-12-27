@@ -8,17 +8,20 @@ const [SHORTEST, LONGEST] = [150, 2400];
 /** Half-lives closer together than this many powers of ten do not use the whole range. */
 const RANGE = 6;
 
+/** Beyond these, from a nanosecond to a hundred quintillion years, nuclides would press all others together. */
+const powerOf = (seconds: number): number => Math.max(-9, Math.min(20, Math.log10(seconds)));
+
 /**
  * How long each nuclide of a chain holds the light, from 0.15 to 2.4 seconds: logarithmic, and between the shortest and
  * the longest half-life of this chain, so that of two branches the one that is quicker in nature clearly is so here.
  */
 export function dwellIn(nuclides: readonly Nuclide[]): (nuclide: Nuclide) => number {
-  const lives = nuclides.flatMap(({ stable, halfLife }) => (stable || !halfLife ? [] : [Math.log10(halfLife.seconds)]));
+  const lives = nuclides.flatMap(({ stable, halfLife }) => (stable || !halfLife ? [] : [powerOf(halfLife.seconds)]));
   const [least, most] = [Math.min(...lives), Math.max(...lives)];
   const range = Math.max(RANGE, most - least);
   return ({ halfLife }) => {
     // Where nothing is known, the nuclide is as a rule very short-lived.
-    const place = halfLife ? (Math.log10(halfLife.seconds) - (least + most) / 2) / range + 0.5 : 0;
+    const place = halfLife ? (powerOf(halfLife.seconds) - (least + most) / 2) / range + 0.5 : 0;
     return SHORTEST + (LONGEST - SHORTEST) * Math.max(0, Math.min(1, place));
   };
 }
