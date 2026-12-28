@@ -22,6 +22,6 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - uses: guhilling/conventions/second-review@5aa5f3e7a059131ae7c8ab7d0969bce563c2f39c # v2.7.0
+      - uses: guhilling/conventions/second-review@68430b759474125f2aecb77a642ce78e54f368f5
         with:
           openrouter-api-key: ${{ secrets.OPENROUTER_API_KEY }}
