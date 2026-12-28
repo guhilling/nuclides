@@ -13,13 +13,25 @@ the same `hilling.it` zone. What gets created and what it costs: [doc/deployment
 | `site/` | `nuclides-maintainer` (this project's role, 2FA, 12-hour sessions) | the site bucket, the access logs, CloudFront and its functions, the certificate, the site's DNS records | whenever needed |
 
 **Gunnar applies every change.** CI never has credentials: it checks formatting, validates both
-roots and runs Trivy (`.github/workflows/tofu-ci.yml`). Always go through `tofu.sh`, which picks
-the profile and lets the AWS CLI ask for the 2FA code, which OpenTofu cannot:
+roots and runs Trivy (`.github/workflows/tofu-ci.yml`).
+
+## Running it
+
+Both roles need a 2FA code, which OpenTofu cannot ask for. So the AWS CLI asks for it, keeps the
+session for as long as the role allows, and hands OpenTofu the credentials; the parentheses keep them
+out of the rest of the shell:
 
 ```sh
-deployment/aws-tofu/tofu.sh bootstrap plan
-deployment/aws-tofu/tofu.sh site plan
+(
+  eval "$(aws configure export-credentials --profile nuclides-maintainer --format env)"
+  unset AWS_PROFILE
+  tofu -chdir=deployment/aws-tofu/site init
+  tofu -chdir=deployment/aws-tofu/site apply
+)
 ```
+
+`apply` shows the plan, asks, and applies exactly that; `plan` only shows it. `bootstrap/` is the same
+with `hilling-it-admin`. Gunnar has a private command for this, `infra nuclides site apply`.
 
 The `hilling.it` zone, the GitHub OIDC provider and the Admin profile belong to the other
 projects in the account; this one only looks them up.
@@ -44,9 +56,9 @@ The steps with their commands are in [doc/deployment.md](../../doc/deployment.md
 up*. In short:
 
 1. Create the state bucket by hand (the backend needs it before the first apply).
-2. `tofu.sh bootstrap init`, then `apply` (Admin role). It adopts the state bucket.
+2. `init` and `apply` in `bootstrap/` (Admin role). It adopts the state bucket.
 3. Add the `nuclides-maintainer` profile to `~/.aws/config`.
-4. `tofu.sh site init`, then `apply`. It needs no private values.
+4. `init` and `apply` in `site/`. It needs no private values.
 5. Set the repository variables `AWS_DEPLOY_ROLE_ARN` and `SITE_BUCKET`.
 
 The buckets come from [tofu-modules](https://github.com/guhilling/tofu-modules), which this project shares with
@@ -61,5 +73,5 @@ before planning `site/`.
 tofu -chdir=deployment/aws-tofu/bootstrap init -backend=false && tofu -chdir=deployment/aws-tofu/bootstrap validate
 tofu -chdir=deployment/aws-tofu/site init -backend=false && tofu -chdir=deployment/aws-tofu/site validate
 tofu -chdir=deployment/aws-tofu fmt -recursive -check
-shellcheck deployment/aws-tofu/tofu.sh scripts/publish-site.sh
+shellcheck scripts/publish-site.sh
 ```

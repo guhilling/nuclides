@@ -49,8 +49,8 @@ jobs:
         with:
           args: config --skip-check-update --exit-code 1 deployment/aws-tofu
 
-      - name: Lint the scripts
-        run: shellcheck tofu.sh ../../scripts/publish-site.sh
+      - name: Lint the publishing script
+        run: shellcheck ../../scripts/publish-site.sh
 
       - name: Validate the roots
         # -backend=false skips the S3 backend, which would need credentials; the provider is

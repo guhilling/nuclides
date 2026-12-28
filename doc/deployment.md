@@ -41,30 +41,29 @@ done). All commands run from the repository root.
    ```
 
 2. **Apply `bootstrap/`** and read the plan first: it creates two roles, one origin access
-   control, and adopts the bucket.
+   control, and adopts the bucket. With the Admin role's credentials
+   ([how to get them](../deployment/aws-tofu/README.md#running-it); the later steps that read `bootstrap/` need them too):
 
    ```sh
-   deployment/aws-tofu/tofu.sh bootstrap init
-   deployment/aws-tofu/tofu.sh bootstrap plan
-   deployment/aws-tofu/tofu.sh bootstrap apply
+   tofu -chdir=deployment/aws-tofu/bootstrap init
+   tofu -chdir=deployment/aws-tofu/bootstrap apply
    ```
 
 3. **Add the maintainer profile** to `~/.aws/config`; everything but the role is the same as in
    hilling-it-website's profile:
 
    ```sh
-   aws configure set role_arn "$(deployment/aws-tofu/tofu.sh bootstrap output -raw maintainer_role_arn)" --profile nuclides-maintainer
+   aws configure set role_arn "$(tofu -chdir=deployment/aws-tofu/bootstrap output -raw maintainer_role_arn)" --profile nuclides-maintainer
    for key in source_profile mfa_serial duration_seconds region; do
      aws configure set $key "$(aws configure get $key --profile hilling-it-maintainer)" --profile nuclides-maintainer
    done
    ```
 
-4. **Apply `site/`**:
+4. **Apply `site/`**, with the maintainer role's:
 
    ```sh
-   deployment/aws-tofu/tofu.sh site init
-   deployment/aws-tofu/tofu.sh site plan
-   deployment/aws-tofu/tofu.sh site apply
+   tofu -chdir=deployment/aws-tofu/site init
+   tofu -chdir=deployment/aws-tofu/site apply
    ```
 
    The apply waits for the certificate (usually a few minutes) and the distribution (up to about
@@ -74,9 +73,9 @@ done). All commands run from the repository root.
 
    ```sh
    gh variable set AWS_DEPLOY_ROLE_ARN \
-     --body "$(deployment/aws-tofu/tofu.sh bootstrap output -raw deploy_role_arn)"
+     --body "$(tofu -chdir=deployment/aws-tofu/bootstrap output -raw deploy_role_arn)"
    gh variable set SITE_BUCKET \
-     --body "$(deployment/aws-tofu/tofu.sh bootstrap output -raw site_bucket)"
+     --body "$(tofu -chdir=deployment/aws-tofu/bootstrap output -raw site_bucket)"
    ```
 
    The next push to `main` deploys; to deploy without one, re-run the latest *Deploy* run on
@@ -110,9 +109,9 @@ The picture and the text beside a link come from the `og:` tags in `index.html` 
 ### Switching it on, once
 
 1. Merge the change of `datenschutz.html` and check that it is online.
-2. `deployment/aws-tofu/tofu.sh bootstrap plan`, then `apply`: the maintainer role may then manage the bucket and the
+2. Apply `bootstrap/`: the maintainer role may then manage the bucket and the
    log delivery, nothing else changes.
-3. `deployment/aws-tofu/tofu.sh site init`, which fetches the shared modules, then `plan`: it moves the five resources of
+3. In `site/`, `init`, which fetches the shared modules, then `plan`: it moves the five resources of
    `nuclides-site` into a module and adds the logs and a function. **It must not destroy or replace anything.** Then
    `apply`.
 4. In guhilling/monitoring, add `nuclides=nuclides-logs` to `LOGS_BUCKETS` in `compose.yaml`. The nightly deployment
