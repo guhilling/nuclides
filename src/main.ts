@@ -4,6 +4,7 @@ import '@guhilling/design/palette.css';
 import '@guhilling/design/themes.css';
 import '@guhilling/design/layout.css';
 import './style.css';
+import { elementCard, nuclideCard, pictureOf } from './text/card.ts';
 import { AREAS, GROUPS, membersOf, remarkOn, type Area } from './content/areas.ts';
 import { ELEMENTS } from './content/elements.ts';
 import { TEXTS } from './content/texts.ts';
@@ -19,6 +20,7 @@ import { Properties, PROPERTIES, type Property } from './model/properties.ts';
 import { find as findNuclide, mainNuclide } from './model/search.ts';
 import { Keys, type Command } from './model/vi.ts';
 import { nextScheme, isNerd, load, OPTIONS, readSettings, save, saveMode, type Settings } from './settings.ts';
+import { AsciiScene } from './view/ascii-scene.ts';
 import { about, footer } from './view/about.ts';
 import { drawAmounts } from './view/amounts-chart.ts';
 import { ChartScene } from './view/chart-scene.ts';
@@ -47,6 +49,7 @@ const root = document.documentElement;
 const flatScene = new ChartScene(chart);
 const tableScene = new TableScene(chart);
 const plotScene = new PlotScene(chart, new Properties(chart));
+const asciiScene = new AsciiScene(chart, { table: tableScene, flat: flatScene, plot: plotScene });
 const clicker = new Clicker();
 const tips = explainOnHover();
 for (const type of ['click', 'keydown'] as const) addEventListener(type, () => { if (settings.clicks) clicker.wake(); }, { capture: true });
@@ -82,7 +85,7 @@ const SERIES = ['U-238', 'U-235', 'Th-232', 'Np-237'];
 /** A visit that no link leads to a nuclide starts with one of them; a reload counts as such a visit too. */
 const entry = (): Partial<Entry> => window.history.state ?? {};
 const isOpening = !area && !asked() || Boolean(entry().isOpening);
-const hasIntro = isOpening && settings.intro && !calm.matches;
+const hasIntro = isOpening && settings.intro && !settings.ascii && !calm.matches;
 let selected = (isOpening ? undefined : asked()) ?? (area && chart.get(area.start)) ?? chart.get(hasIntro ? SERIES[Math.floor(Math.random() * SERIES.length)]! : 'U-238')!;
 let hovered: Nuclide | null = null;
 /** The nuclide the pointer has rested on. */
@@ -92,7 +95,8 @@ let player: Player | null = null;
 /** The series played at the start gives the map back by itself. */
 let isIntro = false;
 let history = new History(chart.ground, elementYears, settings.history);
-const isTilted = () => settings.view === 'space' || (settings.view === 'plot' && settings.bars);
+const isTilted = () => !settings.ascii && isDeep();
+const isDeep = () => settings.view === 'space' || (settings.view === 'plot' && settings.bars);
 /** Where the camera of a view begins; the plot is seen more from the side, so that the bars have room. */
 const home = (): Camera => ({ ...START, ...(settings.view === 'plot' ? TURNED : {}), tilt: isTilted() ? 1 : 0 });
 let camera: Camera = home();
@@ -104,7 +108,7 @@ let look: Look;
 let basin: Set<Nuclide> | null = null;
 
 const texts = () => TEXTS[settings.lang];
-const scene = (): Scene => ({ table: tableScene, flat: flatScene, space: flatScene, plot: plotScene })[settings.view];
+const scene = (): Scene => settings.ascii ? asciiScene : ({ table: tableScene, flat: flatScene, space: flatScene, plot: plotScene })[settings.view];
 const focused = () => (player ? selected : (settled ?? selected));
 
 /** The finest ways are left out of the drawing; the list of decays names them all. */
@@ -170,8 +174,9 @@ function familiesOf(nuclide: Nuclide): Set<string> {
 }
 
 function prepare(): void {
-  const stage = settings.view === 'space' && settings.stage;
-  map.classList.toggle('stage', stage);
+  const stage = settings.ascii || (settings.view === 'space' && settings.stage);
+  map.classList.toggle('stage', stage && !settings.ascii);
+  document.body.classList.toggle('ascii', settings.ascii);
   map.classList.toggle('table', settings.view === 'table');
   pageColours = readColours(settings, false);
   const colours = stage ? readColours(settings, true) : pageColours;
@@ -272,6 +277,7 @@ function tick(now: number): void {
   if (isDrawingWay()) redraw('over');
   tableScene.hasNeutron = selected.z === 0;
   plotScene.top = axes.offsetHeight;
+  if (settings.ascii) prepareAscii();
   // On a phone, the map may be on another page.
   if (!map.clientWidth || !map.clientHeight) {
     dirty = { base: true, over: Boolean(player?.running) };
@@ -280,7 +286,7 @@ function tick(now: number): void {
   if (dirty.base) {
     scene().layout(map.clientWidth, map.clientHeight, camera, look);
     const g = context(base);
-    if (isPresent()) {
+    if (isPresent() && !settings.ascii) {
       const focus = shownFocus(selected);
       for (const goal of goalsOf(focus)) drawGlow(g, scene(), goal, look.colours.goal);
       drawGlow(g, scene(), selected, look.colours.chosen);
@@ -288,7 +294,10 @@ function tick(now: number): void {
     scene().draw(g, look);
     showMissing();
   }
-  if (dirty.over) {
+  if (dirty.over && settings.ascii) {
+    const g = context(over);
+    if (hovered && hovered !== selected) drawHint(g, scene(), hovered, look);
+  } else if (dirty.over) {
     const g = context(over);
     const focus = shownFocus(focused());
     const goals = isPresent() ? goalsOf(focus) : [];
@@ -395,11 +404,12 @@ function showTop(): void {
     // The way back is there.
     find(`#top [aria-label="${texts().about.title}"]`).focus({ preventScroll: true });
   }));
-  find('#zoom').replaceChildren(
+  rebuild(find('#zoom'), [
+    ...(nerd || settings.ascii ? [h('button', { class: 'icon', id: 'ascii', 'aria-pressed': String(settings.ascii), 'aria-label': t.ascii.button, 'data-tip': t.ascii.tip, 'aria-description': t.ascii.tip, onclick: () => change({ ascii: !settings.ascii }) }, icon('terminal'))] : []),
     button('plus', t.zoomIn, () => zoom(1.6)),
     button('minus', t.zoomOut, () => zoom(1 / 1.6)),
     button('all', t.zoomReset, () => moveTo(home())),
-  );
+  ]);
 }
 
 const axes = find('#axes');
@@ -424,9 +434,10 @@ function showAxes(): void {
     })),
     choice('plotX', t.x),
     choice('plotY', t.y),
-    h('label', { 'data-tip': t.barsTip, 'aria-description': t.barsTip }, switchBars, t.bars),
-    ...(settings.bars ? [choice('plotFront', t.front), choice('plotBack', t.back, [['none', t.none], ...names])] : []),
-    ...(t.notes[preset] && !settings.bars ? [h('p', {}, t.notes[preset]!)] : []),
+    // In characters, the plot is always flat.
+    ...(settings.ascii ? [] : [h('label', { 'data-tip': t.barsTip, 'aria-description': t.barsTip }, switchBars, t.bars)]),
+    ...(settings.bars && !settings.ascii ? [choice('plotFront', t.front), choice('plotBack', t.back, [['none', t.none], ...names])] : []),
+    ...(t.notes[preset] && (!settings.bars || settings.ascii) ? [h('p', {}, t.notes[preset]!)] : []),
     h('p', { id: 'missing' }),
   ]);
 }
@@ -457,7 +468,7 @@ function showLegend(): void {
 
 /** Closer to the map, on a small screen or beside cards, it would cover what is looked at. */
 const isLegendInWay = () =>
-  settings.view === 'plot' || isNarrow.matches || find('#cards').childElementCount > 0 || (heading ?? camera).zoom > 1.15 || (settings.view === 'table' && tableScene.isUnder(legendPlace));
+  settings.ascii || settings.view === 'plot' || isNarrow.matches || find('#cards').childElementCount > 0 || (heading ?? camera).zoom > 1.15 || (settings.view === 'table' && tableScene.isUnder(legendPlace));
 
 function updateLegend(): void {
   const isInWay = isLegendInWay();
@@ -537,8 +548,11 @@ function explore(id: string): void {
   members = area && new Set(membersOf(area, chart));
   if (area) select(chart.get(area.start)!);
   showAll();
-  moveTo(members ? closeTo(framed()) : home());
+  moveTo(begin());
 }
+
+/** Where to look first: at the area, if there is one. In characters, more than a part of the chart would be too small to read. */
+const begin = (): Partial<Camera> => ({ ...home(), ...(settings.ascii && settings.view === 'flat' ? closeTo([selected]) : members ? closeTo(framed()) : {}) });
 
 /**
  * What the pointer is on gets its name at once. The panel, the chain and the article follow only once the pointer has
@@ -579,7 +593,7 @@ function forgetPointer(): void {
 
 function showGlance(): void {
   const isNew = glance.hidden;
-  glance.hidden = !settled || isPinned || Boolean(player) || !settings.previews;
+  glance.hidden = settings.ascii || !settled || isPinned || Boolean(player) || !settings.previews;
   if (!settled || glance.hidden) return;
   const article = articleOf(settled.z);
   if (glance.dataset.article !== article + settings.lang) {
@@ -727,6 +741,8 @@ function roomForChain(): number {
 
 function showStrip(): void {
   clearTimeout(late);
+  // Hidden there; the description has the chain.
+  if (settings.ascii && !isPhone.matches) return;
   strip.classList.remove('stale');
   strip.removeAttribute('aria-busy');
   const t = texts();
@@ -767,6 +783,7 @@ function showPlay(): void {
 /** Where the decay is: in the chain, and in words beside its title. */
 function showPlayer(): void {
   showPlay();
+  if (!strip.childElementCount) return;
   const now = find('#now');
   if (!player) {
     now.replaceChildren();
@@ -801,7 +818,9 @@ const panelBox = h('dialog', { class: 'panel', id: 'panel' });
 document.body.append(panelBox);
 panelBox.addEventListener('close', () => {
   panel = null;
-  opener?.focus();
+  // This comes a moment later; whoever has gone on to something else, such as the line of vi, stays there.
+  const { activeElement } = document;
+  if (!activeElement || activeElement === document.body || panelBox.contains(activeElement)) opener?.focus();
 });
 const aboutBox = h('dialog', { class: 'panel about', id: 'about-box', 'aria-labelledby': 'about-title' });
 // A press beside the window closes it; one that begins inside, such as to select text, does not.
@@ -860,7 +879,7 @@ const guide = new Guide(find('#cards'), {
     beforeTour ??= settings;
     // Each stop starts from the visitor's own view, whatever the one before has changed.
     const { view, colour } = beforeTour;
-    duringTour = { view, colour, strip: 'chain', ...step.settings };
+    duringTour = { view, colour, strip: 'chain', ascii: false, ...step.settings };
     change(duringTour, false);
     // On a phone a whole tour is one step, so that Back leads to where it was chosen.
     const isStep = isSameStep;
@@ -895,21 +914,118 @@ const timeline = new Timeline(find('#timeline'), find('#cards'), {
   onPlay: () => guide.end(),
 });
 
+// ---- In characters ----
+
+const [sheet, terminal] = [find('#sheet'), find('#terminal')];
+/** On a phone, the page of a nuclide stays as it is. */
+const isTerminal = () => settings.ascii && !(isPhone.matches && page !== 'map');
+
+/** What the scene has to know before it can lay out anything. */
+function prepareAscii(): void {
+  asciiScene.selected = selected;
+  asciiScene.chain = new Set(focusOn(selected).flow.nuclides.map(({ z, n, symbol }) => (settings.view === 'table' ? symbol : `${z},${n}`)));
+  [asciiScene.top, asciiScene.bottom] = [axes.offsetHeight, terminal.offsetHeight];
+}
+
+/** Who goes through the elements quickly is not shown the isotopes of each. */
+const PAUSE = 500;
+let opening = 0;
+function openLater(): void {
+  if (asciiScene.open === selected.z) return;
+  asciiScene.open = null;
+  clearTimeout(opening);
+  opening = window.setTimeout(() => {
+    asciiScene.open = selected.z;
+    if (settings.ascii) redraw();
+  }, PAUSE);
+}
+
+/** The chart moves along when the chosen nuclide comes near its edge, as text does in an editor. */
+function keepInSight(): void {
+  const { clientWidth: w, clientHeight: h } = map;
+  if (settings.view !== 'flat' || !w) return;
+  const now = heading ?? camera;
+  prepareAscii();
+  asciiScene.layout(w, h, now, look);
+  const [x, y] = asciiScene.centre(selected);
+  const [left, right, top, bottom] = [w * 0.1, w * 0.9, h * 0.12, h * 0.88 - asciiScene.bottom];
+  if (Number.isFinite(x) && (x < left || x > right || y < top || y > bottom)) moveTo({ x: now.x + w / 2 - x, y: now.y + h / 2 - y });
+}
+
+/** The line at the bottom: what is chosen, what the signs mean and what the keys do. */
+function showTerminal(): void {
+  terminal.hidden = !settings.ascii;
+  if (terminal.hidden) return terminal.replaceChildren();
+  const t = texts();
+  const key = (name: string, label: string, action: () => void, id: string) =>
+    h('button', { id, onclick: action }, hasVi() && h('kbd', { 'aria-hidden': 'true' }, name), label);
+  const signs = settings.colour === 'decay' ? t.ascii.signs.map(([sign, meaning]) => `${sign} ${meaning}`).join('  ') : t.ascii.levels[settings.colour];
+  rebuild(terminal, [
+    h('p', {}, h('b', {}, selected.id), `  ${lifeOf(selected, settings.lang)}  ${t.protons(selected.z)}, ${t.neutrons(selected.n)}`),
+    h('div', {}, key('i', t.ascii.describe, () => void toggleSheet(), 'describe'), key('y', t.ascii.copy, copy, 'copy'), key(':ascii', t.ascii.leave, () => change({ ascii: false }), 'leave')),
+    h('p', { class: 'signs' }, signs),
+  ]);
+  // How high it is depends on the width.
+  map.style.setProperty('--terminal', `${terminal.offsetHeight}px`);
+}
+
+function closeSheet(): void {
+  if (sheet.contains(document.activeElement)) over.focus({ preventScroll: true });
+  sheet.hidden = true;
+}
+
+/** Text with its addresses as links. */
+const linked = (text: string) => text.split(/(https?:\/\/\S+)/).map((part, i) => (i % 2 ? h('a', { href: part, target: '_blank', rel: 'noreferrer' }, part) : part));
+
+/** What there is to say about the chosen nuclide and its element, until the next one is chosen. */
+async function toggleSheet(): Promise<void> {
+  if (!sheet.hidden) return closeSheet();
+  const nuclide = selected;
+  // Only those who look at it load the pictures.
+  const pictures: Record<string, string[]> = settings.previews ? (await import('./data/ascii.json')).default : {};
+  if (nuclide !== selected || !settings.ascii) return;
+  const t = texts();
+  const { lang } = settings;
+  const picture = pictures[pictureOf(nuclide.z) ?? ''];
+  const text = [...nuclideCard(nuclide, chart, t, lang), ...elementCard(nuclide.z, t, lang)].join('\n');
+  sheet.setAttribute('aria-label', `${t.ascii.describe}: ${nuclide.id}`);
+  sheet.replaceChildren(
+    h('pre', {}, ...linked(text)),
+    ...(picture ? [h('pre', { class: 'picture', role: 'img', 'aria-label': t.ascii.pictureOf(names[lang][nuclide.z]!) }, picture.join('\n'))] : []),
+  );
+  sheet.hidden = false;
+  sheet.scrollTop = 0;
+}
+
+function copy(): void {
+  const tell = (text: string) => {
+    const button = document.querySelector('#copy');
+    if (button) button.lastChild!.textContent = text;
+    find('#status').textContent = text;
+  };
+  const { copied, failed } = texts().ascii;
+  navigator.clipboard?.writeText(asciiScene.text()).then(() => tell(copied), () => tell(failed)) ?? tell(failed);
+}
+
 // ---- What visitors do ----
 
 function change(part: Partial<Settings>, keep = true): void {
   const before = settings;
   settings = { ...settings, ...part };
+  // Characters are flat: whoever asks for 3D gets it, and whoever comes from there sees the same chart.
+  if (settings.ascii && settings.view === 'space') settings = { ...settings, ...(part.view === 'space' ? { ascii: false } : { view: 'flat' }) };
   if (keep) save(settings, nerd);
   const changed = (...keys: (keyof Settings)[]) => keys.some((key) => before[key] !== settings[key]);
   if (changed('playback')) stop();
   if (changed('history')) history = new History(chart.ground, elementYears, settings.history);
-  if (changed('view')) {
+  if (changed('view', 'ascii')) {
+    stop();
+    closeSheet();
     focusCache.clear();
     forgetPointer();
     // From and to the table there is nothing to turn.
     away = null;
-    if ([before.view, settings.view].some((view) => view === 'table' || view === 'plot')) [heading, camera] = [null, home()];
+    if (changed('ascii') || settings.ascii || [before.view, settings.view].some((view) => view === 'table' || view === 'plot')) [heading, camera] = [null, home()];
     else moveTo(home());
   } else if (settings.view === 'plot' && changed('plotX', 'plotY', 'bars')) {
     forgetPointer();
@@ -923,7 +1039,9 @@ function change(part: Partial<Settings>, keep = true): void {
   }
   if (changed('lang') && panel) queueMicrotask(showPanel);
   showAll();
-  if (changed('view') && members) moveTo(closeTo(framed()));
+  if (changed('view', 'ascii')) {
+    if (members || settings.ascii) moveTo(begin());
+  }
 }
 
 /** The mode is in the address, so that it can be linked to, and remembered for the next visit once it was chosen. */
@@ -962,6 +1080,7 @@ function showAll(): void {
   prepare();
   showTop();
   showAxes();
+  showTerminal();
   showLegend();
   showDetails();
   showStrip();
@@ -992,6 +1111,8 @@ function select(nuclide: Nuclide, isPassing = false): void {
   if (nuclide !== selected && !isUndoing) before.push(selected);
   if (before.length > 200) before.shift();
   selected = nuclide;
+  closeSheet();
+  openLater();
   // Who goes elsewhere has done with the area. A tour goes where it likes, and the arrow keys pass over what is between.
   if (area && !isPassing && !guide.isOpen && !isInArea(nuclide)) {
     area = members = null;
@@ -1009,11 +1130,14 @@ function select(nuclide: Nuclide, isPassing = false): void {
   if (isPassing) showStripLater();
   else showStrip();
   showPhone();
+  showTerminal();
+  if (settings.ascii) keepInSight();
   redraw();
 }
 
 /** Plays, pauses, goes on; from the start again when a swarm has arrived. */
 function toggle(): void {
+  if (isTerminal()) return void toggleSheet();
   if (!player || player.isDone) return play();
   player.running = !player.running;
   showPlayer();
@@ -1038,7 +1162,7 @@ details.addEventListener('keydown', (event) => {
 
 function play(): void {
   const { flow, isInto } = focusOn(selected);
-  if (!flow.edges.length) return;
+  if (!flow.edges.length || isTerminal()) return;
   if (strip.classList.contains('stale')) showStrip();
   if (timeline.year < LAST_YEAR) timeline.stop();
   forgetPointer();
@@ -1071,13 +1195,15 @@ function closeTo(nuclides: Nuclide[]): Partial<Camera> {
   // On a phone, the map may be on another page.
   if (!w) return {};
   plotScene.top = axes.offsetHeight;
+  if (settings.ascii) prepareAscii();
   // All scenes grow around the middle of the map.
   scene().layout(w, h, { ...(heading ?? camera), zoom: 1, x: 0, y: 0 }, look);
   const points = nuclides.map((x) => scene().centre(x)).filter(([x]) => Number.isFinite(x)).map(([x, y]) => [x - w / 2, y - h / 2] as const);
   if (!points.length) return {};
   const [xs, ys] = [points.map(([x]) => x), points.map(([, y]) => y)];
   const [left, right, top, bottom] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
-  const largest = settings.view === 'table' ? 2.5 : 48 / scene().unit;
+  // In characters, the whole table fits, and nothing gets larger than what is easy to read.
+  const largest = settings.ascii ? (settings.view === 'flat' ? asciiScene.readable : 1) : settings.view === 'table' ? 2.5 : 48 / scene().unit;
   const next = Math.max(1, Math.min(largest, (w * 0.62) / (right - left || 1), (h * 0.5) / (bottom - top || 1)));
   return next === 1 ? { zoom: 1, x: 0, y: 0 } : { zoom: next, x: (-(left + right) / 2) * next, y: (-(top + bottom) / 2) * next };
 }
@@ -1113,7 +1239,7 @@ over.addEventListener('pointermove', (event) => {
   }
   pointer = { x: event.offsetX, y: event.offsetY };
   if (!drag || !pointers.has(event.pointerId)) {
-    const sign = isPresent() && event.pointerType === 'mouse' ? signAt(scene(), shownFocus(focused()), arrows(), area?.route?.reaction[settings.lang] ?? '', texts(), settings.lang, [event.offsetX, event.offsetY]) : null;
+    const sign = isPresent() && !settings.ascii && event.pointerType === 'mouse' ? signAt(scene(), shownFocus(focused()), arrows(), area?.route?.reaction[settings.lang] ?? '', texts(), settings.lang, [event.offsetX, event.offsetY]) : null;
     tips.at(sign, event.clientX, event.clientY);
     if (!sign) return hover(visible(scene().hit(event.offsetX, event.offsetY)));
     // The chain the sign belongs to has to stay.
@@ -1149,7 +1275,8 @@ const release = (event: PointerEvent) => {
   drag = null;
   if (!clicked || timeline.skip() || timeline.dismiss()) return;
   const nuclide = visible(scene().hit(event.offsetX, event.offsetY, isPhone.matches && event.pointerType === 'touch'));
-  if (nuclide) select(nuclide);
+  if (nuclide && nuclide === selected && isTerminal()) void toggleSheet();
+  else if (nuclide) select(nuclide);
 };
 over.addEventListener('pointerup', release);
 over.addEventListener('pointercancel', release);
@@ -1186,6 +1313,7 @@ over.addEventListener('keydown', (event) => {
   else if (event.key === '+') zoom(1.4);
   else if (event.key === '-') zoom(1 / 1.4);
   else if (event.key === '0') moveTo(home());
+  else if (!sheet.hidden && /^Page(Up|Down)$/.test(event.key)) sheet.scrollBy({ top: (event.key === 'PageUp' ? -0.8 : 0.8) * sheet.clientHeight });
   else return;
   event.preventDefault();
 });
@@ -1215,6 +1343,19 @@ function obey(command: Command): void {
       if (next) select(next, true);
       break;
     }
+    case 'mass': {
+      const row = isotopesOf(selected, chart).filter(visible);
+      const next = row[Math.max(0, Math.min(row.length - 1, row.findIndex(({ n }) => n === selected.n) + command.by))];
+      asciiScene.open = selected.z;
+      if (next && next !== selected) select(next, true);
+      break;
+    }
+    case 'describe':
+      if (isTerminal()) void toggleSheet();
+      break;
+    case 'copy':
+      if (isTerminal()) copy();
+      break;
     case 'undo': {
       const [last] = before.splice(-command.count);
       isUndoing = true;
@@ -1247,12 +1388,13 @@ function openLine(): void {
     event.preventDefault();
     const text = input.value.trim();
     const found = findNuclide(chart, text, [names.de, names.en]);
-    if (text && !found && !['q', 'help'].includes(text)) {
+    if (text && !found && !['q', 'help', 'ascii'].includes(text)) {
       input.setCustomValidity(t.notFound(text));
       return input.reportValidity();
     }
     close();
     if (text === 'q') setMode(false);
+    else if (text === 'ascii') change({ ascii: !settings.ascii });
     else if (text === 'help') obey({ does: 'help' });
     else if (found) {
       leaveTour();
@@ -1306,6 +1448,7 @@ addEventListener('keydown', (event) => {
   // The window about the site closes by itself.
   if (event.key !== 'Escape' || aboutBox.open) return;
   if (panelBox.open) panelBox.close();
+  else if (!sheet.hidden) closeSheet();
   else if (player) stop();
   else if (guide.isOpen) guide.end();
   else if (timeline.year < LAST_YEAR || timeline.isPlaying) timeline.stop();
@@ -1335,7 +1478,11 @@ addEventListener('popstate', () => {
 });
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', showAll);
 matchMedia('(prefers-contrast: more)').addEventListener('change', showAll);
-new ResizeObserver(() => redraw()).observe(map);
+new ResizeObserver(() => {
+  // The size of the characters depends on it, and with that where everything is; also once the fonts have arrived.
+  if (settings.ascii && settings.view === 'flat') moveTo(begin());
+  redraw();
+}).observe(map);
 new MutationObserver(() => {
   isLegendAsked = false;
   updateLegend();
@@ -1358,9 +1505,10 @@ showMode();
 // So that there is something to go back to.
 window.history.replaceState({ ...entry(), isOpening, page }, '', `#${selected.id}`);
 showAll();
+openLater();
 if (hasIntro) {
   isIntro = true;
   play();
 }
-if (members) moveTo(closeTo(framed()));
+if (members || settings.ascii) moveTo(begin());
 void document.fonts.ready.then(() => redraw());

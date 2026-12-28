@@ -197,7 +197,7 @@ export class PlotScene implements Scene {
     if (!isFlat) for (const x of this.#order) this.#drawBar(g, look, x, 'front');
     for (const x of this.#order) if (look.isMarked(x)) drawMark(g, look.colours, this.corners(x), this.unit);
     g.restore();
-    if (isFlat) this.#drawAxes(g, look, box);
+    if (isFlat) this.#drawAxes(g, look);
     else this.#drawScales(g, look);
   }
 
@@ -244,8 +244,11 @@ export class PlotScene implements Scene {
 
   #name = (property: Property, { texts }: Look) => texts.plot.properties[property] + (isEnergy(property) ? ' (MeV)' : property === 'abundance' ? ' (%)' : '');
 
-  #drawAxes(g: CanvasRenderingContext2D, look: Look, { left, right, top, bottom }: Frame): void {
-    const { colours, settings } = look;
+  /** The flat plot's axes: what they are called, and what is written where, in pixels. */
+  scales(look: Look): { frame: Frame } & Record<'x' | 'y', { name: string; marks: [at: number, text: string][] }> {
+    const { settings } = look;
+    const frame = this.#frame();
+    const { left, right, top, bottom } = frame;
     const { zoom, x: dx, y: dy } = this.#camera;
     const { width, height } = this.#size;
     // From the screen back to the values, so that the marks fit however close one looks.
@@ -254,6 +257,16 @@ export class PlotScene implements Scene {
     const backY = (py: number) => this.#middle[1] - ((py - dy - height / 2) / zoom + height / 2);
     const spans = { x: spanOf(this.#ranges.x, this.#plane.width, backX(left), backX(right)), y: spanOf(this.#ranges.y, this.#plane.height, backY(bottom), backY(top)) };
     const at = (value: number, [low, high]: Range, from: number, to: number) => from + ((value - low) / (high - low)) * (to - from);
+    return {
+      frame,
+      x: { name: this.#name(settings.plotX, look), marks: this.#marks(settings.plotX, spans.x, right - left, 78).map(([value, text]) => [at(value, spans.x, left, right), text]) },
+      y: { name: this.#name(settings.plotY, look), marks: this.#marks(settings.plotY, spans.y, bottom - top, 34).map(([value, text]) => [at(value, spans.y, bottom, top), text]) },
+    };
+  }
+
+  #drawAxes(g: CanvasRenderingContext2D, look: Look): void {
+    const { colours } = look;
+    const { frame: { left, right, top, bottom }, x: across, y: up } = this.scales(look);
     g.strokeStyle = g.fillStyle = colours.muted;
     g.lineWidth = 1;
     g.font = `13px ${FONT}`;
@@ -263,26 +276,24 @@ export class PlotScene implements Scene {
     g.lineTo(right + 8, bottom + 8);
     g.stroke();
     g.textAlign = 'center';
-    for (const [value, text] of this.#marks(settings.plotX, spans.x, right - left, 78)) {
-      const x = at(value, spans.x, left, right);
+    for (const [x, text] of across.marks) {
       g.fillRect(x - 0.5, bottom + 8, 1, 5);
       g.fillText(text, x, bottom + 26);
     }
     g.textAlign = 'right';
-    for (const [value, text] of this.#marks(settings.plotY, spans.y, bottom - top, 34)) {
-      const y = at(value, spans.y, bottom, top);
+    for (const [y, text] of up.marks) {
       g.fillRect(left - 13, y - 0.5, 5, 1);
       g.fillText(text, left - 16, y + 4, left - 18);
     }
     g.fillStyle = colours.text;
     g.font = `600 14px ${FONT}`;
-    g.fillText(`${this.#name(settings.plotX, look)} →`, right, bottom + 43, right - left);
+    g.fillText(`${across.name} →`, right, bottom + 43, right - left);
     g.textAlign = 'left';
     // Above, where it covers nothing and can be read without turning the head.
     g.lineWidth = 4;
     g.strokeStyle = colours.background;
     g.lineJoin = 'round';
-    const name = `↑ ${this.#name(settings.plotY, look)}`;
+    const name = `↑ ${up.name}`;
     g.strokeText(name, 14, top - 14);
     g.fillText(name, 14, top - 14);
   }

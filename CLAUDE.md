@@ -28,4 +28,4 @@ Apache-2.0, and `NOTICE` lists what keeps other terms.
 ## Commands
 
 `npm run dev`, `npm test`, `npm run check`, `npm run build`, `npm run test:e2e` (against the build, in Chrome),
-`npm run data` (after changing anything in `data/`), `npm run previews` (texts and pictures from Wikipedia, `doc/data.md`).
+`npm run data` (after changing anything in `data/`), `npm run previews` (texts and pictures from Wikipedia, `doc/data.md`), then `npm run ascii` (the pictures in characters).

@@ -38,6 +38,7 @@ export const OPTIONS = {
   strip: ['chain', 'amounts'],
   footer: [true, false],
   vi: [true, false],
+  ascii: [false, true],
   plotX: startingWith('a'),
   plotY: startingWith('binding'),
   bars: [false, true],
@@ -60,7 +61,7 @@ export type Settings = { [K in Key]: (typeof OPTIONS)[K][number] };
 /** What the settings panel shows, in groups; the rest has its place elsewhere on the page. */
 export const PANEL = {
   look: ['tiles', 'divided', 'primordial', 'predicted', 'magic', 'basin', 'previews'],
-  views: ['height', 'stage', 'cells', 'cards'],
+  views: ['height', 'stage', 'cells', 'cards', 'ascii'],
   decay: ['intro', 'playback', 'width', 'line', 'pace', 'follow', 'clicks'],
   timeline: ['history', 'stops', 'science', 'nobel', 'world', 'years'],
   keyboard: ['vi'],

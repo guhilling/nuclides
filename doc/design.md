@@ -80,6 +80,14 @@ settings with their values; each can also be set by the address, such as `?view=
   plot stands in space, without perspective, so that lengths can be compared: to the front one more property, to the back another,
   or a single one with its sign. Only the chosen element or area has bars, and the axes show just its range, as thousands of
   bars would hide each other. Energies share one scale.
+- **ASCII:** a way to show the views of the nerd mode in characters (`src/view/ascii-scene.ts`), on black as on a terminal. It is a
+  scene as well. The periodic table has two characters for each element, and an element's isotopes appear below it once it has been
+  chosen for half a second; the arrows go from element to element, `n` and `N` along the isotopes. The chart has one character for
+  each nuclide and moves along with the choice, the plot keeps its axes. 3D has no such form. The description opens with a key and
+  closes with the next step; its pictures are worked out beforehand (`npm run ascii`) and loaded only when it opens. A picture on a
+  white ground is turned to its negative, as white would be the densest character of all.
+- **Text files:** `/txt/Tc-99`, `/txt/Tc`, `/txt/table`, `/txt/chart` and `/txt/help` (`src/text/files.ts`), written after the build.
+  Each holds both languages, so that an address needs no language.
 - **Areas:** a selection beside the colours highlights an area, such as an element group, a decay chain, medicine or
   halo nuclei, and moves closer to it. A bar above the map says what it is about and what each notable nuclide is there
   for. Where an area is about reactions, such as fusion in the Sun, `route` draws them as arrows, as the chart's own lines

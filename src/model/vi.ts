@@ -5,7 +5,9 @@ export type Command =
   /** The first or last isotope, or with a number the element of that number. */
   | { does: 'isotope'; end: 'first' | 'last'; count: number | null }
   | { does: 'undo'; count: number }
-  | { does: 'search' | 'line' | 'help' };
+  /** To the next isotope, or back. */
+  | { does: 'mass'; by: number }
+  | { does: 'search' | 'line' | 'help' | 'describe' | 'copy' };
 
 const MOVES: Record<string, [number, number]> = { h: [-1, 0], j: [0, -1], k: [0, 1], l: [1, 0] };
 /** As in vi's own, a number can be long; more than the chart is wide makes no sense. */
@@ -41,6 +43,10 @@ export class Keys {
       case 'w': return { does: 'element', by: count };
       case 'b': return { does: 'element', by: -count };
       case 'G': return { does: 'isotope', end: 'last', count: given };
+      case 'n': return { does: 'mass', by: count };
+      case 'N': return { does: 'mass', by: -count };
+      case 'i': case 'K': return { does: 'describe' };
+      case 'y': return { does: 'copy' };
       case 'u': return { does: 'undo', count };
       case '/': return { does: 'search' };
       case ':': return { does: 'line' };

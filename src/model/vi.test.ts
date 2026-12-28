@@ -11,6 +11,12 @@ it('moves, with a number before it if wanted', () => {
   expect(type('2u')).toEqual({ does: 'undo', count: 2 });
 });
 
+it('goes along the isotopes, and knows the keys of the ASCII view', () => {
+  expect(type('3n')).toEqual({ does: 'mass', by: 3 });
+  expect(type('N')).toEqual({ does: 'mass', by: -1 });
+  expect(['i', 'K', 'y'].map((key) => type(key))).toEqual([{ does: 'describe' }, { does: 'describe' }, { does: 'copy' }]);
+});
+
 it('goes to the ends, or to an element by its number', () => {
   expect(type('gg')).toEqual({ does: 'isotope', end: 'first', count: null });
   expect(type('G')).toEqual({ does: 'isotope', end: 'last', count: null });
