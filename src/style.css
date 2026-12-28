@@ -273,7 +273,11 @@ svg text { fill: var(--color-text); font: 500 13px var(--heading); }
   background: var(--color-background);
   box-shadow: 0 12px 44px rgb(0 0 0 / 0.28);
 }
-.panel.about { inset: 0; margin: auto; height: fit-content; }
+.panel.about { inset: 0; margin: auto; width: min(50rem, calc(100vw - 2rem)); height: fit-content; padding: 1.5rem 2rem 1.8rem; }
+.panel.about p { max-width: none; }
+.me { display: flex; align-items: center; gap: 1.5rem; margin: 1.2rem 0; }
+.me img { flex: none; width: clamp(6.5rem, 24vw, 11rem); height: auto; border-radius: 1rem; }
+@media (max-width: 40rem) { .panel.about { padding: 1.1rem 1.2rem 1.4rem; } .me { align-items: flex-start; gap: 1rem; } .me p:first-child { margin-top: 0; } }
 .panel.about::backdrop { background: rgb(0 0 0 / 0.55); }
 .tours { display: grid; gap: 0.6rem; margin: 0.8rem 0 0; padding: 0; list-style: none; }
 .tours button { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; width: 100%; padding: 0.8rem 1.1rem; border: 0; border-radius: 1rem; text-align: start; background: var(--color-surface); }

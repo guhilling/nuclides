@@ -72,6 +72,8 @@ settings with their values; each can also be set by the address, such as `?view=
   control. `src/model/vi.ts` turns keys into commands, `obey` in `main.ts` carries them out; `?` lists them. `u` has a memory of its
   own instead of the browser's, which only keeps choices and would lead away from the site at its beginning.
 - **Colours:** both modes start with the kinds of decay. What else the nerd mode's selection offers lasts until the page is left.
+- **Search engines** read the title, description, keywords and structured data in `index.html`, in both languages, as the page has
+  one address for both. The title there stays until a nuclide is chosen. `public/` has `robots.txt` and `sitemap.xml`.
 - **Areas:** a selection beside the colours highlights an area, such as an element group, a decay chain, medicine or
   halo nuclei, and moves closer to it. A bar above the map says what it is about and what each notable nuclide is there
   for. Where an area is about reactions, such as fusion in the Sun, `route` draws them as arrows, as the chart's own lines

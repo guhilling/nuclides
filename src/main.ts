@@ -893,12 +893,21 @@ function setMode(next: boolean): void {
   showPanel();
 }
 
+/**
+ * Until a nuclide is chosen, the page keeps the title of index.html: search engines run the page as well, and would
+ * otherwise list it under the nuclide it happened to start with.
+ */
+let isChosen = !isOpening;
+function showTitle(): void {
+  if (isChosen) document.title = `${selected.id} · ${texts().title}`;
+}
+
 function showAll(): void {
   root.lang = settings.lang;
   root.dataset.theme = 'hilling';
   if (settings.scheme === 'auto') delete root.dataset.scheme;
   else root.dataset.scheme = settings.scheme;
-  document.title = `${selected.id} · ${texts().title}`;
+  showTitle();
   basin = settings.basin ? chart.basin(selected) : null;
   prepare();
   showTop();
@@ -940,7 +949,8 @@ function select(nuclide: Nuclide, isPassing = false): void {
   }
   forgetPointer();
   if (location.hash.slice(1) !== nuclide.id) record(!isPassing && !isSameStep);
-  document.title = `${nuclide.id} · ${texts().title}`;
+  isChosen = true;
+  showTitle();
   find('#status').textContent = `${nuclide.id}, ${lifeOf(nuclide, settings.lang)}`;
   basin = settings.basin ? chart.basin(selected) : null;
   details.scrollTop = 0;

@@ -399,6 +399,7 @@ test('says whose site it is, in a footer that can be hidden and in a window', as
   await page.getByRole('button', { name: 'Über diese Seite' }).click();
   const box = page.locator('#about-box');
   await expect(box).toContainText('von Haus aus Physiker');
+  await expect.poll(() => box.getByRole('img', { name: 'Gunnar Hilling' }).evaluate((x: HTMLImageElement) => x.naturalWidth)).toBe(384);
   // In the middle of the page.
   const { x, y, width, height } = (await box.boundingBox())!;
   const size = page.viewportSize()!;
@@ -797,6 +798,17 @@ test('moves by the keys of vi in the nerd mode', async ({ page }) => {
   await page.keyboard.press(':');
   await expect(page.locator('.vi-line')).toHaveCount(0);
   await expect(heading(page)).toHaveText('238U');
+});
+
+test('tells search engines what it is, not where it happened to start', async ({ page, request }) => {
+  await page.goto('/?intro=false');
+  await expect(page.locator('#strip svg.chain')).toBeVisible();
+  await expect(page).toHaveTitle('Nuklidkarte mit Zerfallsreihen · Chart of nuclides');
+  expect(JSON.parse((await page.locator('script[type="application/ld+json"]').textContent())!)).toMatchObject({ '@type': 'WebApplication' });
+  await page.goto('/?lang=de#Tc-99');
+  await expect(page).toHaveTitle('Tc-99 · Nuklidkarte');
+  expect(await (await request.get('/robots.txt')).text()).toContain('https://nuclides.hilling.it/sitemap.xml');
+  expect((await request.get('/sitemap.xml')).headers()['content-type']).toContain('xml');
 });
 
 test('shows amounts over time', async ({ page }) => {
