@@ -915,6 +915,19 @@ test('shows the chart in characters, keeps the choice in sight, and gives way to
   await expect(page.locator('#top [data-value="space"]')).toHaveAttribute('aria-pressed', 'true');
 });
 
+test('has a picture for links to it, of the size it promises', async ({ page }) => {
+  await page.goto('/impressum.html');
+  const size = await page.evaluate(async () => {
+    const { head } = new DOMParser().parseFromString(await (await fetch('/')).text(), 'text/html');
+    const tag = (name: string) => head.querySelector(`[property="og:${name}"]`)!.getAttribute('content')!;
+    const picture = new Image();
+    picture.src = new URL(tag('image')).pathname;
+    await picture.decode();
+    return { promised: [tag('image:width'), tag('image:height')].map(Number), real: [picture.naturalWidth, picture.naturalHeight] };
+  });
+  expect(size.real).toEqual(size.promised);
+});
+
 test('has text files for the terminal', async ({ request }) => {
   expect(await (await request.get('/txt/Tc-99')).text()).toContain('211.100');
   expect(await (await request.get('/txt/chart')).text()).toMatch(/92 U a+/);
