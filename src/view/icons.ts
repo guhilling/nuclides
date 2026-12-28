@@ -12,6 +12,7 @@ const PATHS: Record<string, string> = {
   compass: 'M12 2.500a9.500 9.500 0 1 0 0 19 9.500 9.500 0 0 0 0-19M16 8l-2.500 5.500L8 16l2.500-5.500z',
   plus: 'M12 6v12M6 12h12',
   minus: 'M6 12h12',
+  terminal: 'M5 7l5 5-5 5M12.500 17.500H19',
   all: 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5',
 };
 const SOLID: Record<string, string> = {

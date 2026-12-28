@@ -1,5 +1,6 @@
 :root {
   --heading: 'Source Sans 3 Variable', system-ui, sans-serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   --gutter: clamp(0.8rem, 1.5vw, 1.5rem);
   --line: color-mix(in srgb, var(--color-text) 16%, transparent);
   color-scheme: light dark;
@@ -177,6 +178,28 @@ canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .card .preview img { max-width: min(10rem, 100%); max-height: 7.5rem; width: auto; }
 .card .preview figcaption { flex: 1 1 8rem; margin: 0; }
 .card.element .preview :is(a, small, figcaption, figcaption span) { color: inherit; }
+/* The nerd mode's ASCII: black as a terminal, whatever the scheme, with nothing beside it. */
+.ascii .map { background: var(--palette-black); }
+.ascii .axes { background: var(--color-background); }
+.ascii .zoom { bottom: calc(var(--terminal) + 0.8rem); }
+.ascii .vi-line { bottom: calc(var(--terminal) + 0.8rem); font-family: var(--mono); }
+.icon[aria-pressed='true'] { background: var(--color-accent); color: var(--color-background); }
+.terminal { position: absolute; inset: auto 0 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.2rem 1rem; padding: 0.5rem 0.9rem; border-top: 1px solid var(--palette-mid-grey); color: var(--palette-light-grey); background: var(--palette-black); font: 0.88rem/1.4 var(--mono); }
+.terminal p { margin: 0; white-space: pre-wrap; }
+.terminal .signs { flex: 1 0 100%; font-size: 0.8rem; }
+.terminal div { display: flex; flex-wrap: wrap; gap: 0.2rem 0.4rem; }
+.terminal button { padding: 0.15rem 0.5rem; border: 1px solid var(--palette-mid-grey); border-radius: 0.4rem; background: none; }
+.terminal button:hover { color: var(--palette-black); background: var(--palette-light-grey); }
+.terminal kbd { margin-inline-end: 0.4rem; border-color: currentColor; }
+.sheet { position: absolute; inset: 0.8rem 0.8rem calc(var(--terminal) + 0.8rem); z-index: 2; display: flex; flex-wrap: wrap; align-items: flex-start; gap: 1.5rem 2.5rem; overflow: auto; padding: 1rem 1.3rem; border: 1px solid var(--palette-light-blue); color: var(--palette-light-grey); background: var(--palette-black); font: 0.88rem/1.35 var(--mono); }
+.sheet pre { margin: 0; font: inherit; white-space: pre-wrap; overflow-wrap: anywhere; }
+.sheet .picture { line-height: 1.15; white-space: pre; }
+.sheet a { color: var(--palette-light-blue); }
+@media (min-width: 62.01rem) {
+  .ascii :is(.details, .strip) { display: none; }
+  .ascii :is(.map, .area) { grid-column: 1 / -1; }
+}
+
 /* What Wikipedia says of the element under the pointer. */
 .glance {
   position: absolute;
@@ -297,8 +320,8 @@ svg text { fill: var(--color-text); font: 500 13px var(--heading); }
 .keys { display: grid; grid-template-columns: max-content 1fr; gap: 0.4rem 1rem; align-items: baseline; margin: 0.4rem 0; }
 .keys dt { display: flex; gap: 0.25rem; }
 .keys dd { margin: 0; }
-kbd { padding: 0.05rem 0.4rem; border: 1px solid var(--color-text-muted); border-radius: 0.4rem; font: 0.88rem ui-monospace, monospace; }
-.vi-line { position: absolute; left: 0.8rem; bottom: 0.8rem; z-index: 2; display: flex; align-items: center; gap: 0.2rem; width: min(24rem, calc(100% - 6rem)); padding: 0.4rem 0.9rem; border: 1px solid var(--color-accent); border-radius: 99px; background: var(--color-background); font: 1rem ui-monospace, monospace; }
+kbd { padding: 0.05rem 0.4rem; border: 1px solid var(--color-text-muted); border-radius: 0.4rem; font: 0.88rem var(--mono); }
+.vi-line { position: absolute; left: 0.8rem; bottom: 0.8rem; z-index: 2; display: flex; align-items: center; gap: 0.2rem; width: min(24rem, calc(100% - 6rem)); padding: 0.4rem 0.9rem; border: 1px solid var(--color-accent); border-radius: 99px; background: var(--color-background); font: 1rem var(--mono); }
 .vi-line input { flex: 1; min-width: 0; padding: 0; border: 0; outline: 0; color: var(--color-text); background: none; font: inherit; }
 .panel label { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 2.4rem; }
 .panel select { max-width: 62%; }
@@ -387,6 +410,10 @@ kbd { padding: 0.05rem 0.4rem; border: 1px solid var(--color-text-muted); border
   body[data-page='map'] main { flex: 1; }
   .panel:not(.about) { position: fixed; inset: 0; z-index: 4; width: auto; max-width: none; height: auto; max-height: none; border: 0; border-radius: 0; }
   .map { flex: 1; height: auto; min-height: 0; order: 0; }
+  /* Without a keyboard, and with less room. */
+  .terminal :is(kbd, p:first-child) { display: none; }
+  .terminal .signs { font-size: 0.7rem; }
+  .sheet .picture { font-size: 0.5rem; }
   /* The map keeps its room, however short the phone; the text scrolls. */
   .area { flex: none; box-sizing: border-box; max-height: 45%; overflow-y: auto; order: 0; padding: 0.5rem var(--gutter); gap: 0.3rem; }
   .area .chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }

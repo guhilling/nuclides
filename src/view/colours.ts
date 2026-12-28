@@ -140,16 +140,22 @@ export function mix(first: string, second: string, amount: number): string {
 
 const step = (value: number) => Math.min(7, Math.max(0, Math.floor(value * 8)));
 
+/** Where a nuclide is on a scale from 0 to 1, for all colours but those of the decays; `null` where it is not known. */
+export function levelOf(nuclide: Nuclide, by: Exclude<Settings['colour'], 'decay'>): number | null {
+  if (by === 'year') return nuclide.year ? (nuclide.year - 1896) / 125 : null;
+  if (by === 'life') return nuclide.halfLife || nuclide.stable ? lifeScale(nuclide) / 0.92 : null;
+  // Almost all lie between 7 and 8.8 MeV; the light ones below share the palest colour.
+  const energy = bindingEnergy(nuclide);
+  return energy === null ? null : (energy - 7) / 1.8;
+}
+
 /** A tile's colour, by what the colours show. */
 export function colourOf(nuclide: Nuclide, chart: Chart, by: Settings['colour'], colours: Colours): string {
-  if (by === 'year') return nuclide.year ? colours.ramp[step((nuclide.year - 1896) / 125)]! : colours.unknown;
-  if (by === 'binding') {
-    // Almost all lie between 7 and 8.8 MeV; the light ones below share the palest colour.
-    const energy = bindingEnergy(nuclide);
-    return energy === null ? colours.unknown : colours.ramp[step((energy - 7) / 1.8)]!;
+  if (nuclide.stable && (by === 'decay' || by === 'life')) return colours.stable;
+  if (by !== 'decay') {
+    const level = levelOf(nuclide, by);
+    return level === null ? colours.unknown : colours.ramp[step(level)]!;
   }
-  if (nuclide.stable) return colours.stable;
-  if (by === 'life') return nuclide.halfLife ? colours.ramp[step(lifeScale(nuclide) / 0.92)]! : colours.unknown;
   const main = familiesOf(nuclide, chart)[0];
   return main ? colours.family[main[0]] : colours.unknown;
 }

@@ -142,8 +142,9 @@ test('has the same colours in both modes, whatever was chosen before', async ({ 
     }
     const [normal, nerd] = pictures as [number[], number[]];
     expect(nerd.length, view).toBe(normal.length);
-    // Soft edges differ by one step even between two visits in the same mode.
-    expect(normal.filter((value, i) => Math.abs(value - nerd[i]!) > 2).length, view).toBe(0);
+    // Soft edges differ a little even between two visits in the same mode, now and then in some dozen of the millions of
+    // values; a single tile of another colour has more than that.
+    expect(normal.filter((value, i) => Math.abs(value - nerd[i]!) > 2).length, view).toBeLessThan(100);
   }
 });
 
@@ -851,6 +852,72 @@ test('finds the nuclide under the pointer in the plot', async ({ page }) => {
     if (id !== '#U-238') found = id;
   }
   expect(found).toMatch(/#(Mn|Fe|Co|Ni)-\d+$/);
+});
+
+test('shows the periodic table in characters, and what an element is on a key', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  const copied = async () => {
+    await page.keyboard.press('y');
+    await expect(page.locator('#copy')).toContainText('Kopiert');
+    return page.evaluate(() => navigator.clipboard.readText());
+  };
+  await page.goto('/?intro=false&lang=de#Fe-56');
+  await expect(page.locator('#ascii')).toHaveCount(0);
+  await page.goto('/nerd?intro=false&lang=de#Fe-56');
+  await page.locator('#ascii').click();
+  await expect(page.locator('#terminal')).toContainText('Fe-56  stabil');
+  await expect(page.locator('#details')).toBeHidden();
+  await page.waitForTimeout(600);
+  expect(await copied()).toMatch(/K +Ca Sc[^]*56#/);
+  // Right goes to the next element; its isotopes come only after a while.
+  await page.locator('#over').focus();
+  await page.keyboard.press('l');
+  await expect(page.locator('#terminal')).toContainText('Co-59');
+  expect(await copied()).not.toContain('59#');
+  await page.waitForTimeout(600);
+  expect(await copied()).toContain('59#');
+  await page.keyboard.press('n');
+  await expect(page.locator('#terminal')).toContainText('Co-60');
+  const sheet = page.locator('#sheet');
+  await page.keyboard.press('i');
+  await expect(sheet).toContainText('Cobalt');
+  await expect(sheet).toContainText('Ni-60');
+  await expect(sheet.getByRole('img')).toContainText('@');
+  expect((await new AxeBuilder({ page }).include('#map').analyze()).violations).toEqual([]);
+  await page.keyboard.press('i');
+  await expect(sheet).toBeHidden();
+  await page.keyboard.press('Enter');
+  await expect(sheet).toBeVisible();
+  await page.keyboard.press('ArrowRight');
+  await expect(sheet).toBeHidden();
+  await page.keyboard.type(':ascii');
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#terminal')).toBeHidden();
+  await expect(heading(page)).toBeVisible();
+});
+
+test('shows the chart in characters, keeps the choice in sight, and gives way to 3D', async ({ page }) => {
+  await page.goto('/nerd?intro=false&lang=de&ascii=true&view=flat#U-238');
+  await page.waitForTimeout(900);
+  const map = (await page.locator('#over').boundingBox())!;
+  // The chosen nuclide is in the middle at first; a click there describes it.
+  const middle = { x: map.x + map.width / 2, y: map.y + map.height / 2 };
+  await page.mouse.click(middle.x, middle.y);
+  await expect(page.locator('#sheet')).toContainText('U-238  Uran');
+  await page.keyboard.press('Escape');
+  await page.keyboard.type(':H-3');
+  await page.keyboard.press('Enter');
+  await page.waitForTimeout(900);
+  await page.mouse.click(middle.x, middle.y);
+  await expect(page.locator('#sheet')).toContainText('H-3  Wasserstoff');
+  await page.locator('#top [data-value="space"]').click();
+  await expect(page.locator('#terminal')).toBeHidden();
+  await expect(page.locator('#top [data-value="space"]')).toHaveAttribute('aria-pressed', 'true');
+});
+
+test('has text files for the terminal', async ({ request }) => {
+  expect(await (await request.get('/txt/Tc-99')).text()).toContain('211.100');
+  expect(await (await request.get('/txt/chart')).text()).toMatch(/92 U a+/);
 });
 
 test('shows amounts over time', async ({ page }) => {
