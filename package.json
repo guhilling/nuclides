@@ -12,6 +12,7 @@
     "data": "node tools/build-data.ts",
     "previews": "node tools/build-previews.ts",
     "ascii": "node tools/build-ascii.ts",
+    "card": "node tools/build-card.ts",
     "build": "vite build && node tools/build-text.ts",
     "preview": "vite preview",
     "check": "tsc --noEmit",

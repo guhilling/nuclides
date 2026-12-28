@@ -104,7 +104,8 @@ requests hint at which elements were looked at; browsers keep them, so each coun
 3. Add a `[[marker]]` with `project = "nuclides"` to `markers.toml` in guhilling/monitoring, with the time of the
    posting. The dashboard counts the link by itself.
 
-Use one name for each place it is posted: many apps send no referrer.
+Use one name for each place it is posted: many apps send no referrer. `linkedin` and `facebook` lead to the front page.
+The picture and the text beside a link come from the `og:` tags in `index.html` and from `public/card.jpg`.
 
 ### Switching it on, once
 
