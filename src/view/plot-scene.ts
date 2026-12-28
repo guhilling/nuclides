@@ -115,7 +115,8 @@ export class PlotScene implements Scene {
     const across = plane.width * Math.abs(cos) + 2 * plane.depth * tilt * Math.abs(sin);
     const up = plane.height * flat + (2 * plane.depth * tilt * Math.abs(cos) + plane.width * Math.abs(sin)) * Math.abs(rise);
     this.#turn = { cos, sin, flat, rise, scale: Math.min(1, room.width / across, room.height / up) };
-    this.unit = Math.min(26, Math.max(3, Math.min(6, width / 190)) * camera.zoom ** 0.7);
+    // Points hardly grow with the zoom, so that those close together come apart.
+    this.unit = Math.max(2.6, Math.min(4, width / 280)) * camera.zoom ** 0.15;
 
     this.#barred = settings.bars ? this.#chart.ground.filter((x) => look.hasBar(x) && look.opacity(x) > FAINT) : null;
     this.#ranges = { x: this.#spanOf(settings.plotX), y: this.#spanOf(settings.plotY) };
@@ -185,12 +186,14 @@ export class PlotScene implements Scene {
       // With bars, everything else is only there to compare.
       g.globalAlpha = look.opacity(x) * (this.#barred && !look.hasBar(x) ? 0.4 : 1);
       g.fillStyle = fill;
-      g.fillRect(px - s / 2, py - s / 2, s, s);
-      const rim = this.unit > 4 && !look.isDim(x) ? rimOn(fill, look.colours.background) : null;
+      g.beginPath();
+      g.arc(px, py, s / 2, 0, 2 * Math.PI);
+      g.fill();
+      const rim = look.isDim(x) ? null : rimOn(fill, look.colours.background);
       if (rim) {
         g.strokeStyle = rim;
         g.lineWidth = 0.8;
-        g.strokeRect(px - s / 2, py - s / 2, s, s);
+        g.stroke();
       }
     }
     g.globalAlpha = 1;
@@ -208,12 +211,18 @@ export class PlotScene implements Scene {
     return { left: x - width / 2, right: x + width / 2, top: y - height / 2, bottom: y + height / 2 };
   }
 
+  /** Zoomed in, the flat plot ends at its axes. */
+  shows([x, y]: Point): boolean {
+    const { left, right, top, bottom } = this.#frame();
+    return this.#camera.tilt >= 0.01 || (x >= left - 8 && x <= right + 8 && y >= top - 8 && y <= bottom + 8);
+  }
+
   #drawBar(g: CanvasRenderingContext2D, { colours, fill, opacity, isDim }: Look, nuclide: Nuclide, side: 'front' | 'back'): void {
     const place = this.#places.get(nuclide)!;
     const length = place[side];
     if (length < 0.5 || opacity(nuclide) <= FAINT || isDim(nuclide)) return;
     const end = this.#project(place.x, place.y, side === 'front' ? length : -length);
-    const width = Math.max(2.5, this.unit * 0.75);
+    const width = Math.max(2.5, this.unit * 1.1);
     const colour = side === 'front' ? fill(nuclide) : mix(fill(nuclide), colours.muted, 0.45);
     g.lineCap = 'butt';
     for (const [stroke, wide] of [[colours.background, width + 2], [colour, width]] as const) {
@@ -405,14 +414,15 @@ export class PlotScene implements Scene {
   }
 
   glow(nuclide: Nuclide): { at: Point; size: number } {
-    return { at: this.centre(nuclide), size: this.has(nuclide) && !this.#barred ? Math.max(45, this.unit * 3) : 0 };
+    const at = this.centre(nuclide);
+    return { at, size: this.has(nuclide) && this.shows(at) && !this.#barred ? Math.max(45, this.unit * 3) : 0 };
   }
 
   hit(x: number, y: number, isFinger = false): Nuclide | null {
     let [nearest, least] = [null as Nuclide | null, Math.max(isFinger ? 20 : 7, this.unit * 0.8)];
     for (const [nuclide, { at, size }] of this.#places) {
       const distance = Math.hypot(at[0] - x, at[1] - y) / size;
-      if (distance < least) [nearest, least] = [nuclide, distance];
+      if (distance < least && this.shows(at)) [nearest, least] = [nuclide, distance];
     }
     if (nearest || !this.#settings?.bars) return nearest;
     // The bars, the nearest first.

@@ -7,9 +7,9 @@ import { inkOn } from './colours.ts';
 import type { PlotScene } from './plot-scene.ts';
 import { FAINT, type Camera, type Look, type Point, type Scene } from './scene.ts';
 
-const MONO = 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+const COURIER = "Courier, 'Courier New', monospace";
 /** Of a character, as parts of the font's size. */
-const [WIDE, HIGH] = [0.602, 1.15];
+const [WIDE, HIGH] = [0.6, 1.15];
 /** What is easy to read, in pixels. */
 const READABLE = 14;
 const MARGIN = 14;
@@ -129,7 +129,7 @@ export class AsciiScene implements Scene {
     const size = height / HIGH;
     g.textAlign = 'left';
     g.textBaseline = 'alphabetic';
-    g.font = `600 ${size}px ${MONO}`;
+    g.font = `600 ${size}px ${COURIER}`;
     this.#grid.rows.forEach((line, row) => {
       const y = this.#origin[1] + row * height;
       if (y < -height || y > g.canvas.height) return;

@@ -290,6 +290,7 @@ function drawLabels(g: CanvasRenderingContext2D, scene: Scene, labels: { nuclide
     g.font = `${strong ? 650 : 500} ${strong ? 15 : 13}px ${FONT}`;
     const [w, h] = [g.measureText(text).width + 14, strong ? 24 : 21];
     const [cx, cy] = scene.centre(nuclide);
+    if (scene.shows?.([cx, cy]) === false) continue;
     const off = 13 + Math.min(10, scene.unit * 0.4);
     const spots: Point[] = [[cx + off, cy - off - h], [cx - off - w, cy - off - h], [cx + off, cy + off], [cx - off - w, cy + off], [cx - w / 2, cy - off * 2 - h], [cx - w / 2, cy + off * 2]];
     const isFree = ([x, y]: Point) =>

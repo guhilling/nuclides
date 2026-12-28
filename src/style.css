@@ -1,6 +1,8 @@
 :root {
   --heading: 'Source Sans 3 Variable', system-ui, sans-serif;
   --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  /* The view in ASCII characters; the same as in ascii-scene.ts. */
+  --courier: Courier, 'Courier New', monospace;
   --gutter: clamp(0.8rem, 1.5vw, 1.5rem);
   --line: color-mix(in srgb, var(--color-text) 16%, transparent);
   color-scheme: light dark;
@@ -182,16 +184,16 @@ canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .ascii .map { background: var(--palette-black); }
 .ascii .axes { background: var(--color-background); }
 .ascii .zoom { bottom: calc(var(--terminal) + 0.8rem); }
-.ascii .vi-line { bottom: calc(var(--terminal) + 0.8rem); font-family: var(--mono); }
+.ascii .vi-line { bottom: calc(var(--terminal) + 0.8rem); font-family: var(--courier); }
 .icon[aria-pressed='true'] { background: var(--color-accent); color: var(--color-background); }
-.terminal { position: absolute; inset: auto 0 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.2rem 1rem; padding: 0.5rem 0.9rem; border-top: 1px solid var(--palette-mid-grey); color: var(--palette-light-grey); background: var(--palette-black); font: 0.88rem/1.4 var(--mono); }
+.terminal { position: absolute; inset: auto 0 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.2rem 1rem; padding: 0.5rem 0.9rem; border-top: 1px solid var(--palette-mid-grey); color: var(--palette-light-grey); background: var(--palette-black); font: 0.88rem/1.4 var(--courier); }
 .terminal p { margin: 0; white-space: pre-wrap; }
 .terminal .signs { flex: 1 0 100%; font-size: 0.8rem; }
 .terminal div { display: flex; flex-wrap: wrap; gap: 0.2rem 0.4rem; }
 .terminal button { padding: 0.15rem 0.5rem; border: 1px solid var(--palette-mid-grey); border-radius: 0.4rem; background: none; }
 .terminal button:hover { color: var(--palette-black); background: var(--palette-light-grey); }
 .terminal kbd { margin-inline-end: 0.4rem; border-color: currentColor; }
-.sheet { position: absolute; inset: 0.8rem 0.8rem calc(var(--terminal) + 0.8rem); z-index: 2; display: flex; flex-wrap: wrap; align-items: flex-start; gap: 1.5rem 2.5rem; overflow: auto; padding: 1rem 1.3rem; border: 1px solid var(--palette-light-blue); color: var(--palette-light-grey); background: var(--palette-black); font: 0.88rem/1.35 var(--mono); }
+.sheet { position: absolute; inset: 0.8rem 0.8rem calc(var(--terminal) + 0.8rem); z-index: 2; display: flex; flex-wrap: wrap; align-items: flex-start; gap: 1.5rem 2.5rem; overflow: auto; padding: 1rem 1.3rem; border: 1px solid var(--palette-light-blue); color: var(--palette-light-grey); background: var(--palette-black); font: 0.88rem/1.35 var(--courier); }
 .sheet pre { margin: 0; font: inherit; white-space: pre-wrap; overflow-wrap: anywhere; }
 .sheet .picture { line-height: 1.15; white-space: pre; }
 .sheet a { color: var(--palette-light-blue); }
