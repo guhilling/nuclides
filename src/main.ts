@@ -15,7 +15,8 @@ import { formatShare, lifeOf, signOf } from './model/format.ts';
 import { History, LAST_YEAR } from './model/history.ts';
 import type { NuclideFile } from './model/load.ts';
 import type { Nuclide } from './model/nuclide.ts';
-import { find as findNuclide } from './model/search.ts';
+import { find as findNuclide, mainNuclide } from './model/search.ts';
+import { Keys, type Command } from './model/vi.ts';
 import { nextScheme, isNerd, load, OPTIONS, readSettings, save, saveMode, type Settings } from './settings.ts';
 import { about, footer } from './view/about.ts';
 import { drawAmounts } from './view/amounts-chart.ts';
@@ -32,7 +33,7 @@ import { helpPanel, settingsPanel, toursPanel } from './view/panels.ts';
 import { Clicker, Player } from './view/player.ts';
 import { explainOnHover } from './view/tips.ts';
 import { picker } from './view/picker.ts';
-import { besides, finder, isotopes, steps, swipeOf, tabs, type Page, type Touched } from './view/phone.ts';
+import { besides, finder, isotopes, isotopesOf, steps, swipeOf, tabs, type Page, type Touched } from './view/phone.ts';
 import { articleOf, preview } from './view/preview.ts';
 import { BEHIND, FAINT, START, type Arrow, type Camera, type Look, type Scene } from './view/scene.ts';
 import { drawChain } from './view/strip.ts';
@@ -338,6 +339,8 @@ function showTop(): void {
     }
   });
   search.addEventListener('input', () => search.setCustomValidity(''));
+  // Who came by "/" goes on with the keys.
+  search.addEventListener('keydown', ({ key }) => key === 'Escape' && hasVi() && over.focus({ preventScroll: true }));
   const button = (name: string, label: string, action: () => void, tip = label) => h('button', { class: 'icon', 'aria-label': label, 'data-tip': tip, 'aria-description': tip === label ? null : tip, onclick: action }, icon(name));
   rebuild(find('#top'), [
     h('span', { class: 'name', 'aria-hidden': 'true' }, t.title),
@@ -788,7 +791,7 @@ function showPanel(): void {
   };
   if (!panel) return;
   const contents = {
-    help: () => helpPanel(texts(), close),
+    help: () => helpPanel(texts(), close, hasVi()),
     settings: () => settingsPanel(settings, texts(), change, reset, close),
     tours: () => toursPanel(texts(), settings.lang, (tour) => { close(); startTour(tour); }, close),
   };
@@ -920,8 +923,14 @@ function forgetArea(): void {
 /** An isomer belongs where its nuclide does. */
 const isInArea = ({ z, n }: Nuclide) => [...members!].some((x) => x.z === z && x.n === n);
 
+/** For the "u" of vi. */
+const before: Nuclide[] = [];
+let isUndoing = false;
+
 function select(nuclide: Nuclide, isPassing = false): void {
   stop();
+  if (nuclide !== selected && !isUndoing) before.push(selected);
+  if (before.length > 200) before.shift();
   selected = nuclide;
   // Who goes elsewhere has done with the area. A tour goes where it likes, and the arrow keys pass over what is between.
   if (area && !isPassing && !guide.isOpen && !isInArea(nuclide)) {
@@ -1091,23 +1100,128 @@ over.addEventListener('wheel', (event) => {
   event.preventDefault();
   zoom(Math.exp(-event.deltaY * 0.0016), event.offsetX, event.offsetY);
 }, { passive: false });
+/** Some steps from the chosen nuclide, or as many of them as there are. */
+function walk(by: [dx: number, dy: number], count = 1): void {
+  let to = selected;
+  for (let i = 0; i < count; i++) {
+    let next = scene().neighbour(to, ...by);
+    while (next && !visible(next)) next = scene().neighbour(next, ...by);
+    if (!next) break;
+    to = next;
+  }
+  if (to !== selected) select(to, true);
+}
 over.addEventListener('keydown', (event) => {
+  if (event.defaultPrevented) return;
   // Those are the browser's own: larger text, back, …
   if (event.ctrlKey || event.metaKey || event.altKey) return;
   const arrows: Record<string, [number, number]> = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] };
   const arrow = arrows[event.key];
   if (arrow && player && arrow[0]) step(arrow[0]);
-  else if (arrow) {
-    let next = scene().neighbour(selected, ...arrow);
-    while (next && !visible(next)) next = scene().neighbour(next, ...arrow);
-    if (next) select(next, true);
-  } else if (event.key === 'Enter') toggle();
+  else if (arrow) walk(arrow);
+  else if (event.key === 'Enter') toggle();
   else if (event.key === '+') zoom(1.4);
   else if (event.key === '-') zoom(1 / 1.4);
   else if (event.key === '0') moveTo({ ...START, tilt: camera.tilt });
   else return;
   event.preventDefault();
 });
+
+// ---- Keys as in vi, in the nerd mode ----
+
+const viKeys = new Keys();
+const hasVi = () => nerd && settings.vi;
+
+function obey(command: Command): void {
+  switch (command.does) {
+    case 'move':
+      if (player && command.by[0]) step(command.by[0]);
+      else walk(command.by, command.count);
+      break;
+    case 'element': {
+      const direction = Math.sign(command.by);
+      const all = ELEMENTS.map((_, z) => z).filter((z) => z > 0 && (z - selected.z) * direction > 0).map((z) => visible(mainNuclide(chart, z) ?? null)).filter((x) => x !== null);
+      if (direction < 0) all.reverse();
+      const next = all[Math.abs(command.by) - 1] ?? all.at(-1);
+      if (next) select(next, true);
+      break;
+    }
+    case 'isotope': {
+      const row = isotopesOf(selected, chart).filter(visible);
+      const next = command.count === null ? row.at(command.end === 'first' ? 0 : -1) : visible(mainNuclide(chart, command.count) ?? null);
+      if (next) select(next, true);
+      break;
+    }
+    case 'undo': {
+      const [last] = before.splice(-command.count);
+      isUndoing = true;
+      if (last) select(last, true);
+      isUndoing = false;
+      break;
+    }
+    case 'search':
+      find('#search').focus();
+      break;
+    case 'line':
+      openLine();
+      break;
+    case 'help':
+      if (panel !== 'help') openPanel('help');
+      document.querySelector('#vi-keys')?.scrollIntoView({ block: 'start' });
+  }
+}
+
+/** The line that ":" opens at the foot of the map. */
+function openLine(): void {
+  const t = texts();
+  const input = h('input', { type: 'text', 'aria-label': t.lineLabel, autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false' });
+  const line = h('form', { class: 'vi-line' }, h('span', { 'aria-hidden': 'true' }, ':'), input);
+  const close = () => {
+    line.remove();
+    over.focus({ preventScroll: true });
+  };
+  line.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const text = input.value.trim();
+    const found = findNuclide(chart, text, [names.de, names.en]);
+    if (text && !found && !['q', 'help'].includes(text)) {
+      input.setCustomValidity(t.notFound(text));
+      return input.reportValidity();
+    }
+    close();
+    if (text === 'q') setMode(false);
+    else if (text === 'help') obey({ does: 'help' });
+    else if (found) {
+      leaveTour();
+      turnTo('nuclide', () => select(found));
+    }
+  });
+  input.addEventListener('input', () => input.setCustomValidity(''));
+  line.addEventListener('keydown', (event) => {
+    // The page has its own use for these keys.
+    event.stopPropagation();
+    // As in vi, deleting the colon closes the line as well.
+    if (event.key !== 'Escape' && !(event.key === 'Backspace' && !input.value)) return;
+    event.preventDefault();
+    close();
+  });
+  line.addEventListener('focusout', ({ relatedTarget }) => relatedTarget && line.remove());
+  map.append(line);
+  input.focus();
+}
+
+// Before all others, so that the zero of "10l" does not move the map.
+addEventListener('keydown', (event) => {
+  if (!hasVi() || event.ctrlKey || event.metaKey || event.altKey || event.isComposing || aboutBox.open) return;
+  if ((event.target as Element).closest?.('input[type=search], input[type=text], select, .menu, .picker, dialog')) return;
+  // Alone, those are pressed on the way to another key.
+  if (['Shift', 'CapsLock'].includes(event.key)) return;
+  const command = viKeys.press(event.key, event.timeStamp);
+  if (!command) return;
+  event.preventDefault();
+  if (command !== 'more') obey(command);
+}, { capture: true });
+
 let isTabbed = false;
 addEventListener('pointerdown', () => (isTabbed = false), { capture: true });
 addEventListener('keydown', (event) => (isTabbed ||= event.key === 'Tab'), { capture: true });

@@ -37,11 +37,12 @@ export function toursPanel(texts: Texts, lang: Lang, start: (tour: Tour) => void
   ];
 }
 
-export function helpPanel(texts: Texts, close: () => void): Node[] {
+export function helpPanel(texts: Texts, close: () => void, hasVi: boolean): Node[] {
   const { help } = texts;
   return [
     head(help.title, texts, close),
     ...help.body.map((text) => h('p', {}, text)),
+    ...(hasVi ? [h('h3', { id: 'vi-keys' }, help.keysTitle), h('dl', { class: 'keys' }, help.keys.flatMap(([keys, text]) => [h('dt', {}, keys!.split(' ').map((key) => h('kbd', {}, key))), h('dd', {}, text!)]))] : []),
     h('h3', {}, help.sources),
     h('p', {}, `${help.data} F.G. Kondev, M. Wang, W.J. Huang, S. Naimi, G. Audi, Chinese Physics C 45, 030001 (2021), `, h('a', { href: 'https://doi.org/10.1088/1674-1137/abddae' }, 'doi:10.1088/1674-1137/abddae'), ', ', h('a', { href: 'https://creativecommons.org/licenses/by/3.0/' }, help.licence), '.'),
     h('p', {}, help.wikipedia),
