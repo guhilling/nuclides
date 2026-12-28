@@ -136,6 +136,12 @@ canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 #over.over-nuclide { cursor: pointer; }
 #over.dragging { cursor: grabbing; }
 #over:focus-visible { outline-offset: -3px; }
+.axes { position: absolute; left: 0; right: 0; top: 0; z-index: 1; display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem 0.9rem; padding: 0.55rem 0.8rem 0.2rem; font-size: 0.88rem; pointer-events: none; }
+.axes[hidden] { display: none; }
+.axes > * { pointer-events: auto; }
+.axes label, .axes .choice { display: flex; align-items: center; gap: 0.4rem; white-space: nowrap; }
+.axes .pick-button { width: 12rem; padding-block: 0.2rem; }
+.axes p { flex: 1 0 100%; margin: 0; pointer-events: none; }
 .zoom { position: absolute; right: 0.8rem; bottom: 0.8rem; display: grid; border-radius: 99px; background: var(--color-background); box-shadow: 0 0 0 1px var(--line); }
 /* What the timeline tells: over the empty corner of the chart. */
 .cards { position: absolute; left: 0; top: 0; display: grid; gap: 0.7rem; width: min(27rem, calc(100% - 3rem)); max-height: 100%; overflow-y: auto; padding: 1rem; pointer-events: none; }
@@ -304,12 +310,14 @@ kbd { padding: 0.05rem 0.4rem; border: 1px solid var(--color-text-muted); border
 /* One row for the head on a laptop; what the first selection is, its values and its label for screen readers say. */
 @media (max-width: 90rem) {
   .pick > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  .top { column-gap: 0.5rem; }
+  .top { column-gap: 0.4rem; }
   .top .end { gap: 0.3rem; }
   .top .icon { width: 2.1rem; }
-  .top .nav button { padding-inline: 0.7rem; }
+  .top .nav button { padding-inline: 0.6rem; }
   .search { width: 7.4rem; padding-inline: 0.8rem 0.4rem; }
-  .pick-button { width: 8.5rem; padding-inline: 0.8rem; }
+  .top .pick-button { width: 7.5rem; padding-inline: 0.7rem; }
+  .search:lang(en) { width: 6.6rem; }
+  .top .pick-button:lang(de) { width: 8.4rem; }
 }
 @media (max-width: 62rem) {
   .area { order: -1; grid-template-columns: minmax(0, 1fr) auto; }

@@ -15,6 +15,7 @@ import { formatShare, lifeOf, signOf } from './model/format.ts';
 import { History, LAST_YEAR } from './model/history.ts';
 import type { NuclideFile } from './model/load.ts';
 import type { Nuclide } from './model/nuclide.ts';
+import { Properties, PROPERTIES, type Property } from './model/properties.ts';
 import { find as findNuclide, mainNuclide } from './model/search.ts';
 import { Keys, type Command } from './model/vi.ts';
 import { nextScheme, isNerd, load, OPTIONS, readSettings, save, saveMode, type Settings } from './settings.ts';
@@ -35,6 +36,7 @@ import { explainOnHover } from './view/tips.ts';
 import { picker } from './view/picker.ts';
 import { besides, finder, isotopes, isotopesOf, steps, swipeOf, tabs, type Page, type Touched } from './view/phone.ts';
 import { articleOf, preview } from './view/preview.ts';
+import { PlotScene, TURNED } from './view/plot-scene.ts';
 import { BEHIND, FAINT, START, type Arrow, type Camera, type Look, type Scene } from './view/scene.ts';
 import { drawChain } from './view/strip.ts';
 import { TableScene, type Box } from './view/table-scene.ts';
@@ -44,6 +46,7 @@ const chart = new Chart(file as unknown as NuclideFile);
 const root = document.documentElement;
 const flatScene = new ChartScene(chart);
 const tableScene = new TableScene(chart);
+const plotScene = new PlotScene(chart, new Properties(chart));
 const clicker = new Clicker();
 const tips = explainOnHover();
 for (const type of ['click', 'keydown'] as const) addEventListener(type, () => { if (settings.clicks) clicker.wake(); }, { capture: true });
@@ -89,7 +92,10 @@ let player: Player | null = null;
 /** The series played at the start gives the map back by itself. */
 let isIntro = false;
 let history = new History(chart.ground, elementYears, settings.history);
-let camera: Camera = { ...START, tilt: settings.view === 'space' ? 1 : 0 };
+const isTilted = () => settings.view === 'space' || (settings.view === 'plot' && settings.bars);
+/** Where the camera of a view begins; the plot is seen more from the side, so that the bars have room. */
+const home = (): Camera => ({ ...START, ...(settings.view === 'plot' ? TURNED : {}), tilt: isTilted() ? 1 : 0 });
+let camera: Camera = home();
 /** Where the camera was before it moved closer to a chain. */
 let away: Camera | null = null;
 /** Of the page; the map has its own when it is a dark stage. */
@@ -98,7 +104,7 @@ let look: Look;
 let basin: Set<Nuclide> | null = null;
 
 const texts = () => TEXTS[settings.lang];
-const scene = (): Scene => (settings.view === 'table' ? tableScene : flatScene);
+const scene = (): Scene => ({ table: tableScene, flat: flatScene, space: flatScene, plot: plotScene })[settings.view];
 const focused = () => (player ? selected : (settled ?? selected));
 
 /** The finest ways are left out of the drawing; the list of decays names them all. */
@@ -121,7 +127,9 @@ function focusOn(nuclide: Nuclide): Focus {
 
 /** The same, except that a tour along the arrows is not about where else its nuclides go. */
 function shownFocus(nuclide: Nuclide): Focus {
-  return way && !player && nuclide === wayStart ? { nuclide, flow: { nuclides: [nuclide], edges: [], reached: new Map([[nuclide, 1]]) }, isInto: false } : focusOn(nuclide);
+  // Among bars, too.
+  const isAlone = way ? nuclide === wayStart : settings.view === 'plot' && settings.bars;
+  return !player && isAlone ? { nuclide, flow: { nuclides: [nuclide], edges: [], reached: new Map([[nuclide, 1]]) }, isInto: false } : focusOn(nuclide);
 }
 
 let minor: { selected: Nuclide; members: Set<Nuclide>; found: Set<Nuclide> } | null = null;
@@ -202,6 +210,7 @@ function prepare(): void {
     ink: (nuclide) => inkOn(fill(nuclide)),
     isDim,
     isMinor,
+    hasBar: (nuclide) => (members ? members.has(nuclide) : nuclide.z === selected.z),
     isMarked: (nuclide) => hasRims() && !isDim(nuclide) && !isOutside(nuclide),
     bands(nuclide) {
       if (isDim(nuclide)) return null;
@@ -262,6 +271,7 @@ function tick(now: number): void {
   }
   if (isDrawingWay()) redraw('over');
   tableScene.hasNeutron = selected.z === 0;
+  plotScene.top = axes.offsetHeight;
   // On a phone, the map may be on another page.
   if (!map.clientWidth || !map.clientHeight) {
     dirty = { base: true, over: Boolean(player?.running) };
@@ -276,6 +286,7 @@ function tick(now: number): void {
       drawGlow(g, scene(), selected, look.colours.chosen);
     }
     scene().draw(g, look);
+    showMissing();
   }
   if (dirty.over) {
     const g = context(over);
@@ -291,7 +302,7 @@ function tick(now: number): void {
     drawRoute(g, scene(), arrows(), look);
     // While the past is shown, the last choice would only be in the way.
     if (settled || isPresent()) drawOverlay(g, scene(), focus, look, player, selected);
-    if (hovered && hovered !== settled && (hovered !== selected || !isPresent())) drawHint(g, scene(), hovered, look);
+    if (hovered && (settings.view === 'plot' || (hovered !== settled && (hovered !== selected || !isPresent())))) drawHint(g, scene(), hovered, look);
   }
   dirty = { base: false, over: Boolean(player?.running) || isDrawingWay() };
   updateLegend();
@@ -324,7 +335,7 @@ function showTop(): void {
   const t = texts();
   const told = (tip: string) => ({ 'data-tip': tip, 'aria-description': tip });
   const choice = <K extends 'view'>(key: K, label: string, options: Record<string, string>) =>
-    h('div', { class: 'nav', role: 'group', 'aria-label': label }, Object.entries(options).map(([value, name]) => h('button', { 'data-value': value, 'aria-pressed': String(settings[key] === value), ...told(t.tips[value as Settings['view']]), onclick: () => change({ [key]: value }) }, name)));
+    h('div', { class: 'nav', role: 'group', 'aria-label': label }, Object.entries(options).filter(([value]) => value !== 'plot' || nerd || settings.view === 'plot').map(([value, name]) => h('button', { 'data-value': value, 'aria-pressed': String(settings[key] === value), ...told(t.tips[value as Settings['view']]), onclick: () => change({ [key]: value }) }, name)));
   const search = h('input', { type: 'search', class: 'search', id: 'search', placeholder: t.search, 'aria-label': t.searchLabel, list: 'names', autocomplete: 'off', ...told(t.tips.search) });
   search.addEventListener('change', () => {
     const query = search.value.trim();
@@ -387,8 +398,43 @@ function showTop(): void {
   find('#zoom').replaceChildren(
     button('plus', t.zoomIn, () => zoom(1.6)),
     button('minus', t.zoomOut, () => zoom(1 / 1.6)),
-    button('all', t.zoomReset, () => moveTo({ ...START, tilt: camera.tilt })),
+    button('all', t.zoomReset, () => moveTo(home())),
   );
+}
+
+const axes = find('#axes');
+/** Examples for the plot, each worth a look. */
+const PRESETS: Record<string, [x: Property, y: Property]> = { binding: ['a', 'binding'], shells: ['n', 's2n'], alpha: ['qa', 'life'], beta: ['qb', 'life'] };
+
+/** What the plot shows, to choose from, above it. */
+function showAxes(): void {
+  axes.hidden = settings.view !== 'plot';
+  if (axes.hidden) return axes.replaceChildren();
+  const { plot: t } = texts();
+  const preset = Object.keys(PRESETS).find((key) => PRESETS[key]![0] === settings.plotX && PRESETS[key]![1] === settings.plotY) ?? '';
+  const names = PROPERTIES.map((x): [string, string] => [x, t.properties[x]]);
+  const choice = (key: 'plotX' | 'plotY' | 'plotFront' | 'plotBack', label: string, options = names) =>
+    h('div', { class: 'choice' }, h('span', { 'aria-hidden': 'true' }, `${label}:`), picker({ id: key, label, tip: '', value: settings[key], groups: [{ options }], onpick: (value) => change({ [key]: value }) }));
+  const switchBars = h('input', { type: 'checkbox', role: 'switch', class: 'switch', id: 'bars', checked: settings.bars, onchange: () => change({ bars: !settings.bars }) });
+  rebuild(axes, [
+    h('div', { class: 'choice' }, h('span', { 'aria-hidden': 'true' }, `${t.presets}:`), picker({
+      id: 'preset', label: t.presets, tip: '', value: preset,
+      groups: [{ options: [...(preset ? [] : [['', t.own] as [string, string]]), ...Object.entries(t.names)] }],
+      onpick: (value) => PRESETS[value] && change({ plotX: PRESETS[value][0], plotY: PRESETS[value][1] }),
+    })),
+    choice('plotX', t.x),
+    choice('plotY', t.y),
+    h('label', { 'data-tip': t.barsTip, 'aria-description': t.barsTip }, switchBars, t.bars),
+    ...(settings.bars ? [choice('plotFront', t.front), choice('plotBack', t.back, [['none', t.none], ...names])] : []),
+    ...(t.notes[preset] && !settings.bars ? [h('p', {}, t.notes[preset]!)] : []),
+    h('p', { id: 'missing' }),
+  ]);
+}
+
+/** The chosen nuclide may have no place in the plot; that is said rather than left to be wondered about. */
+function showMissing(): void {
+  const line = document.querySelector('#missing');
+  if (line) line.textContent = plotScene.has(selected) ? '' : texts().plot.unknown(selected.id);
 }
 
 const legendBox = find('#legend');
@@ -411,7 +457,7 @@ function showLegend(): void {
 
 /** Closer to the map, on a small screen or beside cards, it would cover what is looked at. */
 const isLegendInWay = () =>
-  isNarrow.matches || find('#cards').childElementCount > 0 || (heading ?? camera).zoom > 1.15 || (settings.view === 'table' && tableScene.isUnder(legendPlace));
+  settings.view === 'plot' || isNarrow.matches || find('#cards').childElementCount > 0 || (heading ?? camera).zoom > 1.15 || (settings.view === 'table' && tableScene.isUnder(legendPlace));
 
 function updateLegend(): void {
   const isInWay = isLegendInWay();
@@ -491,7 +537,7 @@ function explore(id: string): void {
   members = area && new Set(membersOf(area, chart));
   if (area) select(chart.get(area.start)!);
   showAll();
-  moveTo(members ? closeTo(framed()) : { ...START, tilt: camera.tilt });
+  moveTo(members ? closeTo(framed()) : home());
 }
 
 /**
@@ -577,7 +623,7 @@ function openPage(next: Page): void {
 function approach(): void {
   if (!isPhone.matches || page !== 'map' || (heading ?? camera).zoom > 1) return;
   if (members) moveTo(closeTo(framed()));
-  else if (settings.view !== 'table') moveTo(closeTo(focusOn(selected).flow.nuclides));
+  else if (settings.view === 'flat' || settings.view === 'space') moveTo(closeTo(focusOn(selected).flow.nuclides));
 }
 
 /** On a phone, a tour's card is out of sight on the page of a nuclide, and would no longer fit another one. */
@@ -627,7 +673,7 @@ function showPhone(): void {
 }
 isPhone.addEventListener('change', () => {
   // What was close on the one map is out of sight on the other.
-  [heading, away, camera] = [null, null, { ...START, tilt: camera.tilt }];
+  [heading, away, camera] = [null, null, home()];
   showAll();
   if (members) moveTo(closeTo(framed()));
   else approach();
@@ -863,8 +909,12 @@ function change(part: Partial<Settings>, keep = true): void {
     forgetPointer();
     // From and to the table there is nothing to turn.
     away = null;
-    if (before.view === 'table' || settings.view === 'table') [heading, camera] = [null, { ...START, tilt: settings.view === 'space' ? 1 : 0 }];
-    else moveTo({ ...START, tilt: settings.view === 'space' ? 1 : 0 });
+    if ([before.view, settings.view].some((view) => view === 'table' || view === 'plot')) [heading, camera] = [null, home()];
+    else moveTo(home());
+  } else if (settings.view === 'plot' && changed('plotX', 'plotY', 'bars')) {
+    forgetPointer();
+    away = null;
+    moveTo(home());
   }
   if (changed('colour')) family = null;
   if (changed('lang', 'previews')) {
@@ -911,6 +961,7 @@ function showAll(): void {
   basin = settings.basin ? chart.basin(selected) : null;
   prepare();
   showTop();
+  showAxes();
   showLegend();
   showDetails();
   showStrip();
@@ -1019,9 +1070,11 @@ function closeTo(nuclides: Nuclide[]): Partial<Camera> {
   const { clientWidth: w, clientHeight: h } = map;
   // On a phone, the map may be on another page.
   if (!w) return {};
-  // Both scenes grow around the middle of the map.
+  plotScene.top = axes.offsetHeight;
+  // All scenes grow around the middle of the map.
   scene().layout(w, h, { ...(heading ?? camera), zoom: 1, x: 0, y: 0 }, look);
-  const points = nuclides.map((x) => scene().centre(x)).map(([x, y]) => [x - w / 2, y - h / 2] as const);
+  const points = nuclides.map((x) => scene().centre(x)).filter(([x]) => Number.isFinite(x)).map(([x, y]) => [x - w / 2, y - h / 2] as const);
+  if (!points.length) return {};
   const [xs, ys] = [points.map(([x]) => x), points.map(([, y]) => y)];
   const [left, right, top, bottom] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
   const largest = settings.view === 'table' ? 2.5 : 48 / scene().unit;
@@ -1084,8 +1137,8 @@ over.addEventListener('pointermove', (event) => {
   away = null;
   over.classList.add('dragging');
   camera =
-    settings.view === 'space' && !event.shiftKey
-      ? { ...camera, yaw: drag.camera.yaw + dx / 260, pitch: Math.max(0.15, Math.min(1.35, drag.camera.pitch - dy / 260)) }
+    isTilted() && !event.shiftKey
+      ? { ...camera, yaw: drag.camera.yaw + dx / 260, pitch: Math.max(settings.view === 'plot' ? 0 : 0.15, Math.min(1.35, drag.camera.pitch - dy / 260)) }
       : { ...camera, x: drag.camera.x + dx, y: drag.camera.y + dy };
   redraw();
 });
@@ -1132,7 +1185,7 @@ over.addEventListener('keydown', (event) => {
   else if (event.key === 'Enter') toggle();
   else if (event.key === '+') zoom(1.4);
   else if (event.key === '-') zoom(1 / 1.4);
-  else if (event.key === '0') moveTo({ ...START, tilt: camera.tilt });
+  else if (event.key === '0') moveTo(home());
   else return;
   event.preventDefault();
 });
@@ -1223,7 +1276,7 @@ function openLine(): void {
 // Before all others, so that the zero of "10l" does not move the map.
 addEventListener('keydown', (event) => {
   if (!hasVi() || event.ctrlKey || event.metaKey || event.altKey || event.isComposing || aboutBox.open) return;
-  if ((event.target as Element).closest?.('input[type=search], input[type=text], select, .menu, .picker, dialog')) return;
+  if ((event.target as Element).closest?.('input[type=search], input[type=text], select, .menu, dialog')) return;
   // Alone, those are pressed on the way to another key.
   if (['Shift', 'CapsLock'].includes(event.key)) return;
   const command = viKeys.press(event.key, event.timeStamp);

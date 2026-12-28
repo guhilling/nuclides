@@ -8,7 +8,7 @@ import { h, s } from './dom.ts';
 
 const LINES = ['blue-strong', 'orange-soft', 'emerald-soft', 'magenta-strong', 'yellow-soft', 'violet-soft', 'red-strong'];
 
-const MARKS: [seconds: number, de: string, en: string][] = [
+export const MARKS: [seconds: number, de: string, en: string][] = [
   [1e-21, '1 zs', '1 zs'], [1e-18, '1 as', '1 as'], [1e-15, '1 fs', '1 fs'], [1e-12, '1 ps', '1 ps'],
   [1e-9, '1 ns', '1 ns'], [1e-6, '1 µs', '1 µs'], [1e-3, '1 ms', '1 ms'], [1, '1 s', '1 s'], [60, '1 min', '1 min'],
   [3600, '1 h', '1 h'], [86_400, '1 Tag', '1 day'], [30 * 86_400, '30 Tage', '30 days'], [YEAR, '1 Jahr', '1 year'],

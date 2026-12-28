@@ -58,7 +58,8 @@ export function legend(t: Texts, { settings, colours, family, reaction, hasArea 
   ];
   if (reaction) signs.push([arrow(colours.text), reaction, t.legend.reactionLong], [arrow(colours.accent), t.routeDecay, t.legend.routeLong]);
   if (hasArea) signs.push([sign(s('rect', { x: 2, y: 2, width: 14, height: 14, fill: colours.family['beta-minus'], stroke: colours.text, 'stroke-width': 2 }), s('rect', { x: 22, y: 5, width: 8, height: 8, fill: colours.family['beta-minus'] })), t.legend.area, t.legend.areaLong]);
-  if (settings.magic && settings.view !== 'table') signs.push([sign(s('path', { d: 'M3 6H31M3 12H31', stroke: colours.muted, 'stroke-width': 1.5 })), t.legend.magic, t.legend.magicLong]);
+  const hasMagic = settings.view === 'plot' ? !settings.bars && [settings.plotX, settings.plotY].some((x) => x === 'n' || x === 'z') : settings.view !== 'table';
+  if (settings.magic && hasMagic) signs.push([sign(s('path', { d: 'M3 6H31M3 12H31', stroke: colours.muted, 'stroke-width': 1.5 })), t.legend.magic, t.legend.magicLong]);
   return [
     h('button', { class: 'icon', 'aria-label': t.legend.hide, 'data-tip': t.legend.hide, onclick: close }, icon('close')),
     h('div', { class: 'colours' }, h('h2', {}, t.legend.title), items),
