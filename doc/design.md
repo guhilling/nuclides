@@ -36,8 +36,8 @@ settings with their values; each can also be set by the address, such as `?view=
   of it is on the site itself (`doc/data.md`), so visitors' browsers ask nobody else for anything. The setting
   `previews` turns it off.
 - **Modes:** the normal mode is at `/`, the nerd mode at `/nerd`, the same page. The normal mode offers only the view,
-  the language, light or dark and the legend (`PLAIN` in `src/settings.ts`); every other setting has its default there, unless the address asks for
-  it. The nerd mode adds the settings, the colours, amounts over time, the areas under "Even nerdier", and in the panel
+  the language, light or dark, the legend, and the chain or the amounts below the map (`PLAIN` in `src/settings.ts`); every
+  other setting has its default there, unless the address asks for it. The nerd mode adds the settings, the colours, the areas under "Even nerdier", and in the panel
   binding energy, spin, isomers and where else a nuclide comes from. The normal mode also calls beta plus and electron capture
   just "beta plus" where the data does not tell them apart. The mode chosen with the button is remembered in the
   browser, so `/` leads back to it.

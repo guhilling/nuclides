@@ -684,7 +684,8 @@ function showStrip(): void {
   const { flow, isInto } = focusOn(selected);
   const chain = settings.strip === 'chain' || isInto;
   const hasLines = flow.edges.length > 0;
-  const title = isInto ? (hasLines ? t.waysTo(selected.id) : t.noDecay(selected.id)) : chain ? t.chainOf(selected.id) : t.amountsOf(selected.id);
+  const title = isInto ? (hasLines ? t.waysTo(selected.id) : t.noDecay(selected.id)) : selected.id;
+  const about = { chain: t.chainOf(selected.id), amounts: t.amountsOf(selected.id) };
   const width = strip.clientWidth - 40;
   // A narrow page scrolls as a whole; there the chain stays large enough to read.
   const [height, least] = isNarrow.matches ? [Infinity, 0.6] : [roomForChain(), 0];
@@ -693,7 +694,8 @@ function showStrip(): void {
       'div',
       { class: 'head' },
       h('h2', {}, title),
-      nerd && !isInto && h('div', { class: 'nav', role: 'group', 'aria-label': t.stripLabel }, OPTIONS.strip.map((value) => h('button', { 'aria-pressed': String(settings.strip === value), onclick: () => change({ strip: value }) }, t.strips[value]))),
+      // Always there, so that nothing moves; what does not decay has no amounts to show.
+      h('div', { class: 'nav', role: 'group', 'aria-label': t.stripLabel }, OPTIONS.strip.map((value) => h('button', { 'aria-pressed': String(chain === (value === 'chain')), disabled: isInto && value === 'amounts', 'data-tip': isInto ? null : about[value], 'aria-description': isInto ? null : about[value], onclick: () => change({ strip: value }) }, t.strips[value]))),
       h('output', { id: 'now' }),
     ),
     ...(hasLines ? [chain && isPhone.matches ? steps(flow, pageLook(), t, settings.lang) : chain ? drawChain(chart, flow, pageLook(), t, settings.lang, [width, height], least, isInto) : drawAmounts(chart, selected, t, settings.lang, width)] : []),

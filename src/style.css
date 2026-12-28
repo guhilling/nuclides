@@ -59,6 +59,7 @@ body.page { display: block; height: auto; }
 .nav { display: flex; padding: 0.2rem; border-radius: 99px; background: var(--color-nav-pill); color: var(--color-nav-text); }
 .nav button { padding: 0.3rem 0.95rem; border: 0; border-radius: 99px; background: none; }
 .nav button:hover { background: var(--color-nav-hover); color: var(--color-nav-on-hover); }
+.nav button:disabled { opacity: 0.45; background: none; color: inherit; cursor: default; }
 .nav button[aria-pressed='true'] { background: var(--color-nav-current); color: var(--color-nav-on-current); }
 
 .pick { display: flex; align-items: center; gap: 0.5rem; }
