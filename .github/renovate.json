@@ -2,10 +2,25 @@
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "description": "The shared policy comes from guhilling/conventions.",
   "extends": ["github>guhilling/conventions#v2.6.0"],
+  "customManagers": [
+    {
+      "description": "The conventions plugin in .claude/settings.json.",
+      "customType": "regex",
+      "managerFilePatterns": ["/^\\.claude/settings\\.json$/"],
+      "matchStrings": ["\"repo\":\\s*\"(?<depName>guhilling/conventions)\",\\s*\"ref\":\\s*\"(?<currentValue>v[^\"]+)\""],
+      "datasourceTemplate": "github-tags"
+    }
+  ],
   "packageRules": [
     {
       "description": "A new version of the shared preset waits for a human: no check here exercises it.",
       "matchManagers": ["renovate-config"],
+      "automerge": false
+    },
+    {
+      "description": "So do the rules and guards Claude works under.",
+      "matchManagers": ["custom.regex"],
+      "matchDepNames": ["guhilling/conventions"],
       "automerge": false
     }
   ]
