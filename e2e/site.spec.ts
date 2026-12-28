@@ -405,7 +405,7 @@ test('says whose site it is, in a footer that can be hidden and in a window', as
   const size = page.viewportSize()!;
   expect(Math.abs(x + width / 2 - size.width / 2)).toBeLessThan(10);
   expect(Math.abs(y + height / 2 - size.height / 2)).toBeLessThan(10);
-  await expect(box.locator('li')).toHaveText([/^Periodensystem: /, /^2D: .*Zerfallsreihen/, /^3D: .*Halbwertszeiten/]);
+  await expect(box.locator('li')).toHaveText([/^Periodensystem: /, /^2D: .*Zerfallsreihen/, /^3D: .*Halbwertszeiten/, /^Plot: .*Nerd-Modus/]);
   expect((await new AxeBuilder({ page }).include('#about-box').analyze()).violations).toEqual([]);
   // Escape closes the window and nothing else.
   await page.keyboard.press('Escape');
@@ -809,6 +809,48 @@ test('tells search engines what it is, not where it happened to start', async ({
   await expect(page).toHaveTitle('Tc-99 · Nuklidkarte');
   expect(await (await request.get('/robots.txt')).text()).toContain('https://nuclides.hilling.it/sitemap.xml');
   expect((await request.get('/sitemap.xml')).headers()['content-type']).toContain('xml');
+});
+
+test('plots any two properties, in the nerd mode', async ({ page }) => {
+  await page.goto('/?intro=false&lang=de#Fe-56');
+  await expect(page.locator('#top [data-value="plot"]')).toHaveCount(0);
+  await page.goto('/nerd?intro=false&lang=de#Fe-56');
+  await page.locator('#top [data-value="plot"]').click();
+  await expect(page.locator('#axes')).toContainText('Nickel und Eisen');
+  await pick(page, '#preset', 'shells');
+  await expect(page.locator('#plotX')).toHaveAttribute('value', 'n');
+  await expect(page.locator('#plotY')).toHaveAttribute('value', 's2n');
+  await pick(page, '#plotX', 'z');
+  await expect(page.locator('#preset')).toHaveAttribute('value', '');
+  // Nothing is known of the neutrons a lone proton does not have.
+  await expect(page.locator('#missing')).toBeEmpty();
+  await page.keyboard.type(':H-1');
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#missing')).toContainText('H-1 fehlt hier');
+  await page.keyboard.type(':Fe-56');
+  await page.keyboard.press('Enter');
+  await page.locator('#bars').click();
+  await expect(page.locator('#plotFront')).toBeVisible();
+  await pick(page, '#plotBack', 'none');
+  await expect(page.locator('#plotBack')).toHaveAttribute('value', 'none');
+  expect((await new AxeBuilder({ page }).include('#axes').analyze()).violations).toEqual([]);
+  // The normal mode has no plot to go back to.
+  await page.locator('#nerd').click();
+  await expect(page.locator('#axes')).toBeHidden();
+  await expect(page.locator('#top [data-value="table"]')).toHaveAttribute('aria-pressed', 'true');
+});
+
+test('finds the nuclide under the pointer in the plot', async ({ page }) => {
+  await page.goto('/nerd?intro=false&lang=de&view=plot&predicted=false#U-238');
+  const map = (await page.locator('#over').boundingBox())!;
+  // The top of the curve is iron and nickel, whatever the size.
+  let found = '';
+  for (let y = 60; y < map.height && !found; y += 3) {
+    await page.mouse.click(map.x + 74 + (map.width - 136) * 0.19, map.y + y);
+    const id = await page.evaluate(() => location.hash);
+    if (id !== '#U-238') found = id;
+  }
+  expect(found).toMatch(/#(Mn|Fe|Co|Ni)-\d+$/);
 });
 
 test('shows amounts over time', async ({ page }) => {

@@ -45,6 +45,8 @@ export interface Look {
   /** From 0 (not there) to 1; `FAINT` is not discovered yet. */
   opacity(nuclide: Nuclide): number;
   names: string[];
+  /** In the plot: stands out, and has a bar if there are any. */
+  hasBar(nuclide: Nuclide): boolean;
 }
 
 export interface Camera {
@@ -75,6 +77,8 @@ export interface Scene {
   /** How far lines between nuclides curve, as a part of their length. */
   readonly bend: number;
   hit(x: number, y: number, isFinger?: boolean): Nuclide | null;
+  /** What the pointer is told about a nuclide, where that is more than its name. */
+  caption?(nuclide: Nuclide, look: Look): string;
   /** The nuclide next to this one on the screen. */
   neighbour(nuclide: Nuclide, dx: number, dy: number): Nuclide | null;
 }

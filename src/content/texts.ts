@@ -1,5 +1,6 @@
 import type { Family } from '../model/decay.ts';
 import type { Comparison } from '../model/scale.ts';
+import type { Property } from '../model/properties.ts';
 import type { Key } from '../settings.ts';
 
 const de = {
@@ -9,7 +10,7 @@ const de = {
   searchLabel: 'Nuklid oder Element suchen',
   notFound: (query: string) => `Nichts gefunden zu „${query}“`,
   viewLabel: 'Ansicht',
-  views: { table: 'Periodensystem', flat: '2D', space: '3D' },
+  views: { table: 'Periodensystem', flat: '2D', space: '3D', plot: 'Plot' },
   colourLabel: 'Farbe zeigt',
   colours: { decay: 'Zerfallsart', life: 'Halbwertszeit', year: 'Entdeckungsjahr', binding: 'Bindungsenergie' },
   tours: 'Touren',
@@ -28,6 +29,7 @@ const de = {
     table: 'Alle Elemente im Periodensystem, jedes mit seinen Isotopen',
     flat: 'Die klassische Nuklidkarte: Neutronen nach rechts, Protonen nach oben',
     space: 'Die Nuklidkarte als Landschaft zum Drehen',
+    plot: 'Zwei beliebige Eigenschaften aller Nuklide gegeneinander, auf Wunsch in 3D mit zwei weiteren',
     colour: 'Legt fest, was die Farben bedeuten',
     areas: 'Hebt eine Gruppe von Nukliden hervor, zum Beispiel die der Medizin',
     search: 'Findet Nuklide und Elemente, zum Beispiel „C-14“ oder „Uran“',
@@ -51,6 +53,7 @@ const de = {
       table: 'steht am Anfang, vor allem weil es übersichtlicher wirkt.',
       flat: 'eignet sich am besten für Zerfallsreihen, weil dort die Systematik des Zerfalls sichtbar wird.',
       space: 'gibt hauptsächlich einen Überblick über die Halbwertszeiten.',
+      plot: 'vergleicht zwei beliebige Eigenschaften, zum Beispiel Bindungsenergie und Masse (nur im Nerd-Modus).',
     },
     me: 'Ich bin Gunnar Hilling, von Haus aus Physiker und inzwischen Software-Entwickler.',
     more: 'Mehr über mich auf hilling.it',
@@ -214,6 +217,30 @@ const de = {
     year: ['1896', '1934', '1980', '2020'],
     binding: ['schwach gebunden', '', '', 'stark gebunden'],
   },
+  plot: {
+    presets: 'Vorlage',
+    own: 'eigene Auswahl',
+    names: { binding: 'Bindungsenergie', shells: 'Schalen im Kern', alpha: 'Alpha-Zerfall', beta: 'Beta-Zerfall' },
+    notes: {
+      binding: 'Nickel und Eisen liegen oben. Deshalb setzt es Energie frei, leichte Kerne zu verschmelzen und schwere zu spalten.',
+      shells: 'Nach 50, 82 und 126 Neutronen fällt die Energie plötzlich ab: Dort ist eine Schale voll, und die nächsten Neutronen sitzen lockerer.',
+      alpha: 'Je mehr Energie ein Alpha-Zerfall freisetzt, desto schneller geht er meistens. Ein Klick auf „Alpha“ in der Legende hebt diese Nuklide hervor.',
+      beta: 'Je mehr Energie ein Beta-minus-Zerfall freisetzt, desto kürzer lebt der Kern meistens. Links von der Null ist er nicht möglich.',
+    } as Record<string, string>,
+    x: 'nach rechts',
+    y: 'nach oben',
+    bars: '3D-Balken',
+    barsTip: 'Stellt das Diagramm in den Raum. Balken zeigen nach vorn und nach hinten je eine weitere Eigenschaft, für das gewählte Element oder den gewählten Bereich. Ziehen dreht.',
+    front: 'vorn',
+    back: 'hinten',
+    none: 'nichts (vorn plus, hinten minus)',
+    unknown: (name: string) => `${name} fehlt hier: Ein Wert ist nicht bekannt.`,
+    properties: {
+      a: 'Massenzahl', n: 'Neutronen', z: 'Protonen', binding: 'Bindungsenergie pro Nukleon', life: 'Halbwertszeit',
+      sn: 'Energie, um ein Neutron abzutrennen', sp: 'Energie, um ein Proton abzutrennen', s2n: 'Energie, um zwei Neutronen abzutrennen',
+      qa: 'Energie des Alpha-Zerfalls', qb: 'Energie des Beta-minus-Zerfalls', year: 'Entdeckungsjahr', abundance: 'Anteil in der Natur',
+    } satisfies Record<Property, string> as Record<Property, string>,
+  },
   heightLife: 'Höhe: Halbwertszeit',
   heightValley: 'Höhe: Energie über dem stabilsten Kern mit gleicher Masse',
   modes: {
@@ -290,7 +317,7 @@ const de = {
       'Weiße Nuklide (im hellen Schema schwarze) sind stabil. Blasse Nuklide wurden noch nie beobachtet, ihre Eigenschaften sind geschätzt.',
       'In 2D und 3D zeigen Linien mit Zahlen die magischen Zahlen 2, 8, 20, 28, 50, 82 und 126: Mit so vielen Protonen oder Neutronen sind die Schalen im Kern voll, und er hält besonders gut zusammen.',
       'Tasten: Pfeile wechseln das Nuklid, die Leertaste spielt den Zerfall ab oder hält ihn an, dann gehen die Pfeile nach links und rechts schrittweise vor und zurück. Bei stabilen Nukliden spielt sie ab, welche Zerfälle zu ihnen führen. + und − vergrößern und verkleinern, 0 zeigt alles, Esc beendet.',
-      'Die Schaltfläche „Nerd-Modus“ oben zeigt mehr: mehr Bereiche, alle Einstellungen, andere Farben, dazu Herkunft, Isomere, Bindungsenergie, Kernspin und Tasten wie in vi.',
+      'Die Schaltfläche „Nerd-Modus“ oben zeigt mehr: mehr Bereiche, alle Einstellungen, andere Farben, dazu Herkunft, Isomere, Bindungsenergie, Kernspin, Tasten wie in vi und den Plot, der beliebige Eigenschaften vergleicht.',
     ],
     keysTitle: 'Tasten wie in vi (nur im Nerd-Modus)',
     keys: [
@@ -320,7 +347,7 @@ const en: Texts = {
   searchLabel: 'Search for a nuclide or an element',
   notFound: (query) => `Nothing found for “${query}”`,
   viewLabel: 'View',
-  views: { table: 'Periodic table', flat: '2D', space: '3D' },
+  views: { table: 'Periodic table', flat: '2D', space: '3D', plot: 'Plot' },
   colourLabel: 'Colour shows',
   colours: { decay: 'Decay mode', life: 'Half-life', year: 'Year of discovery', binding: 'Binding energy' },
   tours: 'Tours',
@@ -339,6 +366,7 @@ const en: Texts = {
     table: 'All elements in the periodic table, each with its isotopes',
     flat: 'The classic chart of nuclides: neutrons to the right, protons upwards',
     space: 'The chart of nuclides as a landscape to turn around',
+    plot: 'Any two properties of all nuclides against each other, in 3D with two more if wanted',
     colour: 'Chooses what the colours mean',
     areas: 'Highlights a group of nuclides, such as those used in medicine',
     search: 'Finds nuclides and elements, such as “C-14” or “uranium”',
@@ -362,6 +390,7 @@ const en: Texts = {
       table: 'comes first, mainly because it looks clearer.',
       flat: 'suits decay chains best, because it shows the system behind the decays.',
       space: 'mainly gives an overview of the half-lives.',
+      plot: 'compares any two properties, such as binding energy and mass (nerd mode only).',
     },
     me: 'I am Gunnar Hilling, a physicist by training and now a software developer.',
     more: 'More about me on hilling.it',
@@ -524,6 +553,30 @@ const en: Texts = {
     year: ['1896', '1934', '1980', '2020'],
     binding: ['weakly bound', '', '', 'tightly bound'],
   },
+  plot: {
+    presets: 'Example',
+    own: 'own choice',
+    names: { binding: 'Binding energy', shells: 'Shells in the nucleus', alpha: 'Alpha decay', beta: 'Beta decay' },
+    notes: {
+      binding: 'Nickel and iron are at the top. That is why fusing light nuclei and splitting heavy ones both set energy free.',
+      shells: 'After 50, 82 and 126 neutrons the energy suddenly drops: a shell is full there, and the next neutrons are held less tightly.',
+      alpha: 'The more energy an alpha decay sets free, the faster it usually is. Click “Alpha” in the legend to highlight these nuclides.',
+      beta: 'The more energy a beta minus decay sets free, the shorter the nucleus usually lives. To the left of zero it is not possible.',
+    },
+    x: 'to the right',
+    y: 'upwards',
+    bars: '3D bars',
+    barsTip: 'Puts the plot into space. Bars show one more property to the front and one to the back, for the chosen element or area. Drag to turn.',
+    front: 'front',
+    back: 'back',
+    none: 'nothing (front plus, back minus)',
+    unknown: (name) => `${name} is missing here: a value is not known.`,
+    properties: {
+      a: 'Mass number', n: 'Neutrons', z: 'Protons', binding: 'Binding energy per nucleon', life: 'Half-life',
+      sn: 'Energy to remove a neutron', sp: 'Energy to remove a proton', s2n: 'Energy to remove two neutrons',
+      qa: 'Energy of the alpha decay', qb: 'Energy of the beta minus decay', year: 'Year of discovery', abundance: 'Share in nature',
+    },
+  },
   heightLife: 'Height: half-life',
   heightValley: 'Height: energy above the most stable nucleus of the same mass',
   modes: {
@@ -600,7 +653,7 @@ const en: Texts = {
       'White nuclides (black in the light scheme) are stable. Pale nuclides have never been observed; their properties are estimated.',
       'In 2D and 3D, lines with numbers show the magic numbers 2, 8, 20, 28, 50, 82 and 126: with so many protons or neutrons, the shells in the nucleus are full, and it holds together especially well.',
       'Keys: arrows move to another nuclide, the space bar plays its decay or pauses it; then the left and right arrows go back and on step by step. For stable nuclides it plays which decays lead to them. + and − zoom, 0 shows everything, Esc stops.',
-      'The button “Nerd mode” at the top shows more: more areas, all settings, other colours, and also origins, isomers, binding energy, nuclear spin and keys as in vi.',
+      'The button “Nerd mode” at the top shows more: more areas, all settings, other colours, and also origins, isomers, binding energy, nuclear spin, keys as in vi, and the plot, which compares any properties.',
     ],
     keysTitle: 'Keys as in vi (nerd mode only)',
     keys: [

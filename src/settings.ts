@@ -1,8 +1,12 @@
 import type { Lang } from './model/format.ts';
+import { PROPERTIES, type Property } from './model/properties.ts';
+
+/** All that an axis can show, the default first. */
+const startingWith = (first: Property): readonly Property[] => [first, ...PROPERTIES.filter((x) => x !== first)];
 
 /** Every setting with its possible values; the first is what a new visitor sees. */
 export const OPTIONS = {
-  view: ['table', 'flat', 'space'],
+  view: ['table', 'flat', 'space', 'plot'],
   colour: ['decay', 'life', 'year', 'binding'],
   lang: ['de', 'en'],
   scheme: ['dark', 'light', 'auto'],
@@ -34,6 +38,11 @@ export const OPTIONS = {
   strip: ['chain', 'amounts'],
   footer: [true, false],
   vi: [true, false],
+  plotX: startingWith('a'),
+  plotY: startingWith('binding'),
+  bars: [false, true],
+  plotFront: startingWith('sn'),
+  plotBack: ['sp', 'none', ...PROPERTIES.filter((x) => x !== 'sp')] as readonly (Property | 'none')[],
 } as const satisfies Record<string, readonly (string | boolean)[]>;
 
 /**
@@ -95,7 +104,9 @@ export function readSettings(stored: string | null, address: string, languages: 
 export function plain(settings: Settings, address: string): Settings {
   const asked = new URLSearchParams(address);
   const defaults = NERDY.filter((key) => !asked.has(key)).map((key) => [key, OPTIONS[key][0]]);
-  return { ...settings, ...Object.fromEntries(defaults) };
+  // The plot belongs to the nerd mode.
+  const view = settings.view === 'plot' && !asked.has('view') ? OPTIONS.view[0] : settings.view;
+  return { ...settings, ...Object.fromEntries(defaults), view };
 }
 
 /** Each mode has an address of its own; at the plain one, the visitor's last choice counts. */

@@ -38,7 +38,7 @@ settings with their values; each can also be set by the address, such as `?view=
 - **Modes:** the normal mode is at `/`, the nerd mode at `/nerd`, the same page. The normal mode offers only the view,
   the language, light or dark, the legend, and the chain or the amounts below the map (`PLAIN` in `src/settings.ts`); every
   other setting has its default there, unless the address asks for it. The nerd mode adds the settings, the colours, the areas under "Even nerdier", and in the panel
-  binding energy, spin, isomers and where else a nuclide comes from; and keys as in vi. The normal mode also calls beta plus and electron capture
+  binding energy, spin, isomers and where else a nuclide comes from; keys as in vi, and the plot. The normal mode also calls beta plus and electron capture
   just "beta plus" where the data does not tell them apart. The mode chosen with the button is remembered in the
   browser, so `/` leads back to it.
 - **Pointer and choice:** what the pointer is on gets its name at once; the panel, the chain and the article follow after
@@ -74,6 +74,12 @@ settings with their values; each can also be set by the address, such as `?view=
 - **Colours:** both modes start with the kinds of decay. What else the nerd mode's selection offers lasts until the page is left.
 - **Search engines** read the title, description, keywords and structured data in `index.html`, in both languages, as the page has
   one address for both. The title there stays until a nuclide is chosen. `public/` has `robots.txt` and `sitemap.xml`.
+- **Plot:** a view of the nerd mode (`src/view/plot-scene.ts`) that shows any two properties against each other (`properties.ts`), with
+  examples to begin with. It is a scene like the others, so the chain, areas, search and keys work there too; the arrow keys go to
+  neighbours on the chart. Energies to remove a nucleon and of decays are worked out from the masses in the data. With bars, the
+  plot stands in space, without perspective, so that lengths can be compared: to the front one more property, to the back another,
+  or a single one with its sign. Only the chosen element or area has bars, and the axes show just its range, as thousands of
+  bars would hide each other. Energies share one scale.
 - **Areas:** a selection beside the colours highlights an area, such as an element group, a decay chain, medicine or
   halo nuclei, and moves closer to it. A bar above the map says what it is about and what each notable nuclide is there
   for. Where an area is about reactions, such as fusion in the Sun, `route` draws them as arrows, as the chart's own lines

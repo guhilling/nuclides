@@ -82,7 +82,7 @@ export function drawGlow(g: CanvasRenderingContext2D, scene: Scene, nuclide: Nuc
 /** Says at once what the pointer is on; everything else waits until it rests. */
 export function drawHint(g: CanvasRenderingContext2D, scene: Scene, nuclide: Nuclide, look: Look): void {
   drawMark(g, look.colours, scene.corners(nuclide), scene.unit);
-  drawLabels(g, scene, [{ nuclide, text: nuclide.id, strong: true }], look);
+  drawLabels(g, scene, [{ nuclide, text: scene.caption?.(nuclide, look) ?? nuclide.id, strong: true }], look);
 }
 
 /** The way through an area, as arrows: reactions in the colour of text, decays in that of the chains. */
