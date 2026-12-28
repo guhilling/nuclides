@@ -76,7 +76,7 @@ settings with their values; each can also be set by the address, such as `?view=
   one address for both. The title there stays until a nuclide is chosen. `public/` has `robots.txt` and `sitemap.xml`.
 - **Plot:** a view of the nerd mode (`src/view/plot-scene.ts`) that shows any two properties against each other (`properties.ts`), with
   examples to begin with. It is a scene like the others, so the chain, areas, search and keys work there too; the arrow keys go to
-  neighbours on the chart. Energies to remove a nucleon and of decays are worked out from the masses in the data. With bars, the
+  neighbours on the chart. The points hardly grow with the zoom, so that those close together come apart. Energies to remove a nucleon and of decays are worked out from the masses in the data. With bars, the
   plot stands in space, without perspective, so that lengths can be compared: to the front one more property, to the back another,
   or a single one with its sign. Only the chosen element or area has bars, and the axes show just its range, as thousands of
   bars would hide each other. Energies share one scale.

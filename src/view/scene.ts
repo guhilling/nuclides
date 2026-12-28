@@ -79,6 +79,8 @@ export interface Scene {
   hit(x: number, y: number, isFinger?: boolean): Nuclide | null;
   /** What the pointer is told about a nuclide, where that is more than its name. */
   caption?(nuclide: Nuclide, look: Look): string;
+  /** Whether this place is in the part of the map where the scene is seen; without it, all of the map is. */
+  shows?(at: Point): boolean;
   /** The nuclide next to this one on the screen. */
   neighbour(nuclide: Nuclide, dx: number, dy: number): Nuclide | null;
 }
