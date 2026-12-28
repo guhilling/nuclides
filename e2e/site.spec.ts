@@ -126,6 +126,27 @@ test('tells the history: stops at an element, goes on by a click, and can do wit
   await expect(page.locator('#timeline b')).toHaveText('2020');
 });
 
+test('has the same colours in both modes, whatever was chosen before', async ({ page }) => {
+  await page.goto('/impressum.html');
+  await page.evaluate(() =>
+    localStorage.setItem('nuclides', JSON.stringify({ colour: 'binding', tiles: 'contrast', cards: 'grey', divided: false, primordial: false, line: 'mode', stage: false, basin: true, intro: false, scheme: 'light' })),
+  );
+  const drawn = () => page.locator('#base').evaluate((canvas: HTMLCanvasElement) => [...canvas.getContext('2d')!.getImageData(0, 0, canvas.width, canvas.height).data]);
+  for (const view of ['table', 'flat', 'space']) {
+    const pictures: number[][] = [];
+    for (const path of ['/', '/nerd']) {
+      await page.goto(`${path}?view=${view}&intro=false&lang=de#H-1`);
+      await expect(page.locator('#nerd')).toHaveAttribute('aria-pressed', String(path === '/nerd'));
+      await page.waitForTimeout(400);
+      pictures.push(await drawn());
+    }
+    const [normal, nerd] = pictures as [number[], number[]];
+    expect(nerd.length, view).toBe(normal.length);
+    // Soft edges differ by one step even between two visits in the same mode.
+    expect(normal.filter((value, i) => Math.abs(value - nerd[i]!) > 2).length, view).toBe(0);
+  }
+});
+
 test('closes the cards of the timeline without a keyboard, and leads back to today', async ({ page }) => {
   await page.goto('/?intro=false&lang=de');
   const bar = page.locator('#timeline');
@@ -253,16 +274,21 @@ test('shows the neutron in the periodic table only while it is chosen', async ({
   await expect.poll(picture).toBe(without);
 });
 
-test('every setting can be changed, is kept, and can be reset', async ({ page }) => {
+test('every setting can be changed, is kept unless it changes colours, and can be reset', async ({ page }) => {
   await page.goto('/nerd?intro=false');
   await page.getByRole('button', { name: 'Einstellungen' }).click();
+  const labels = await page.locator('#panel :is(input, select)').evaluateAll((all) => all.map((box) => box.closest('label')!.textContent!));
+  const colours = ['Kachelfarben', 'Kacheln nach', 'Uralte', 'Elemente im Periodensystem', 'Farbe der Linien', 'Alles hervorheben, was zum gewählten Nuklid führt', '3D immer auf dunkler Bühne'];
+  const isColour = labels.map((label) => colours.some((start) => label.startsWith(start)));
+  expect(isColour.filter(Boolean)).toHaveLength(colours.length);
   for (const box of await page.locator('#panel input').all()) await box.click();
   for (const box of await page.locator('#panel select').all()) await box.selectOption({ index: 1 });
   const read = () => page.locator('#panel :is(input, select)').evaluateAll((all) => all.map((box) => (box instanceof HTMLInputElement ? box.checked : (box as HTMLSelectElement).value)));
   const changed = await read();
   await page.reload();
   await page.getByRole('button', { name: 'Einstellungen' }).click();
-  expect(await read()).toEqual(changed);
+  const kept = await read();
+  kept.forEach((value, i) => expect(value === changed[i], labels[i]).toBe(!isColour[i]));
   await page.getByRole('button', { name: 'Alles zurücksetzen' }).click();
   expect(await read()).not.toEqual(changed);
 });
@@ -378,6 +404,7 @@ test('says whose site it is, in a footer that can be hidden and in a window', as
   const size = page.viewportSize()!;
   expect(Math.abs(x + width / 2 - size.width / 2)).toBeLessThan(10);
   expect(Math.abs(y + height / 2 - size.height / 2)).toBeLessThan(10);
+  await expect(box.locator('li')).toHaveText([/^Periodensystem: /, /^2D: .*Zerfallsreihen/, /^3D: .*Halbwertszeiten/]);
   expect((await new AxeBuilder({ page }).include('#about-box').analyze()).violations).toEqual([]);
   // Escape closes the window and nothing else.
   await page.keyboard.press('Escape');

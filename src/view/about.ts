@@ -1,4 +1,5 @@
 import type { Texts } from '../content/texts.ts';
+import { OPTIONS } from '../settings.ts';
 import { h } from './dom.ts';
 import { icon } from './icons.ts';
 
@@ -22,6 +23,8 @@ export function about(texts: Texts, close: () => void, show: (() => void) | null
   return [
     h('div', { class: 'row' }, h('h2', { id: 'about-title' }, t.title), h('button', { class: 'icon', 'aria-label': texts.close, onclick: close }, icon('close'))),
     h('p', {}, t.purpose),
+    h('h3', {}, t.viewsTitle),
+    h('ul', {}, OPTIONS.view.map((view) => h('li', {}, h('b', {}, `${texts.views[view]}:`), ` ${t.views[view]}`))),
     h('p', {}, `${t.me} `, away(HOMEPAGE, t.more)),
     h('p', {}, `${t.feedback} `, away(`${CODE}/issues`, t.issues), ` ${t.or} `, h('a', { href: '/impressum.html' }, t.contact), '.'),
     h('p', {}, t.licence),

@@ -96,7 +96,8 @@ flows in counts as changing evenly within a step and is then integrated exactly,
 half-lives differ by thirty orders of magnitude. The tests compare it with the exact solution for two steps.
 
 **Colours for everyone:** the tile colours "easy to tell apart" are tested for the three kinds of colour blindness
-(`src/view/colours.test.ts`).
+(`src/view/colours.test.ts`). Like every setting that changes colours, they last until the page is loaded or the mode
+changed again, so that both modes start alike; the address `/nerd?tiles=contrast` leads to them directly.
 
 ## Content
 
