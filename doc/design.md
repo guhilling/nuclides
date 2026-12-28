@@ -38,7 +38,7 @@ settings with their values; each can also be set by the address, such as `?view=
 - **Modes:** the normal mode is at `/`, the nerd mode at `/nerd`, the same page. The normal mode offers only the view,
   the language, light or dark, the legend, and the chain or the amounts below the map (`PLAIN` in `src/settings.ts`); every
   other setting has its default there, unless the address asks for it. The nerd mode adds the settings, the colours, the areas under "Even nerdier", and in the panel
-  binding energy, spin, isomers and where else a nuclide comes from. The normal mode also calls beta plus and electron capture
+  binding energy, spin, isomers and where else a nuclide comes from; and keys as in vi. The normal mode also calls beta plus and electron capture
   just "beta plus" where the data does not tell them apart. The mode chosen with the button is remembered in the
   browser, so `/` leads back to it.
 - **Pointer and choice:** what the pointer is on gets its name at once; the panel, the chain and the article follow after
@@ -68,6 +68,9 @@ settings with their values; each can also be set by the address, such as `?view=
 - **One play button:** beside the half-life; it plays and pauses. What happens stands beside the title of the decay
   chain. So does the space bar, except in text, menus and panels, and on a control reached by Tab. With the map or the button focused, the arrows
   left and right go step by step, and Esc ends it.
+- **Keys as in vi:** only in the nerd mode, with a switch in the settings (`vi`), as single letters can get in the way of speech
+  control. `src/model/vi.ts` turns keys into commands, `obey` in `main.ts` carries them out; `?` lists them. `u` has a memory of its
+  own instead of the browser's, which only keeps choices and would lead away from the site at its beginning.
 - **Colours:** both modes start with the kinds of decay. What else the nerd mode's selection offers lasts until the page is left.
 - **Areas:** a selection beside the colours highlights an area, such as an element group, a decay chain, medicine or
   halo nuclei, and moves closer to it. A bar above the map says what it is about and what each notable nuclide is there

@@ -751,6 +751,54 @@ test('offers the chain and the amounts in both modes, at the same place', async 
   await expect(amounts).toBeDisabled();
 });
 
+test('moves by the keys of vi in the nerd mode', async ({ page }) => {
+  await page.goto('/?intro=false&lang=de&view=flat#U-238');
+  await page.keyboard.press('h');
+  await expect(heading(page)).toHaveText('238U');
+  await page.goto('/nerd?intro=false&lang=de&view=flat#U-238');
+  const type = async (keys: string, expected: string) => {
+    for (const key of keys) await page.keyboard.press(key);
+    await expect(heading(page)).toHaveText(expected);
+  };
+  await type('h', '237U');
+  await type('10h', '227U');
+  await type('u', '237U');
+  await type('u', '238U');
+  await type('j', '237Pa');
+  await type('k', '238U');
+  await type('w', '237Np');
+  await type('b', '238U');
+  await type('43G', '97Tc');
+  await type('w', '102Ru');
+  await type('0', '102Ru');
+  await type('/', '102Ru');
+  await expect(page.locator('#search')).toBeFocused();
+  await page.keyboard.type('gold');
+  await page.keyboard.press('Enter');
+  await expect(heading(page)).toHaveText('197Au');
+  await page.locator('#over').focus();
+  await page.keyboard.type(':help me');
+  await page.keyboard.press('Enter');
+  await expect(page.locator('.vi-line')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.vi-line')).toHaveCount(0);
+  await page.keyboard.type(':Tc-99m');
+  await page.keyboard.press('Enter');
+  await expect(heading(page)).toHaveText('99mTc');
+  await page.keyboard.press('?');
+  await expect(page.locator('#vi-keys')).toBeInViewport();
+  await page.keyboard.press('Escape');
+  await page.keyboard.type(':q');
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#nerd')).toHaveAttribute('aria-pressed', 'false');
+  // They can be turned off.
+  await page.goto('/nerd?intro=false&lang=de&view=flat&vi=false#U-238');
+  await page.keyboard.press('h');
+  await page.keyboard.press(':');
+  await expect(page.locator('.vi-line')).toHaveCount(0);
+  await expect(heading(page)).toHaveText('238U');
+});
+
 test('shows amounts over time', async ({ page }) => {
   await page.goto('/?strip=amounts#Mo-99');
   await expect(page.locator('.amounts polyline')).toHaveCount(4);

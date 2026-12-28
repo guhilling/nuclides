@@ -33,6 +33,7 @@ export const OPTIONS = {
   years: ['1', '2', '4'],
   strip: ['chain', 'amounts'],
   footer: [true, false],
+  vi: [true, false],
 } as const satisfies Record<string, readonly (string | boolean)[]>;
 
 /**
@@ -53,6 +54,7 @@ export const PANEL = {
   views: ['height', 'stage', 'cells', 'cards'],
   decay: ['intro', 'playback', 'width', 'line', 'pace', 'follow', 'clicks'],
   timeline: ['history', 'stops', 'science', 'nobel', 'world', 'years'],
+  keyboard: ['vi'],
 } as const satisfies Record<string, readonly Key[]>;
 
 /** What the normal mode lets visitors choose; everything else keeps its default there. */
