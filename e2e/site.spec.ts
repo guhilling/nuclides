@@ -404,6 +404,7 @@ test('says whose site it is, in a footer that can be hidden and in a window', as
   const size = page.viewportSize()!;
   expect(Math.abs(x + width / 2 - size.width / 2)).toBeLessThan(10);
   expect(Math.abs(y + height / 2 - size.height / 2)).toBeLessThan(10);
+  await expect(box.locator('li')).toHaveText([/^Periodensystem: /, /^2D: .*Zerfallsreihen/, /^3D: .*Halbwertszeiten/]);
   expect((await new AxeBuilder({ page }).include('#about-box').analyze()).violations).toEqual([]);
   // Escape closes the window and nothing else.
   await page.keyboard.press('Escape');
