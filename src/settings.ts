@@ -59,8 +59,8 @@ export const PANEL = {
 export const PLAIN: readonly Key[] = ['view', 'lang', 'scheme', 'legend', 'footer'];
 const NERDY = (Object.keys(OPTIONS) as Key[]).filter((key) => !PLAIN.includes(key));
 
-/** Not remembered: the map always starts with the colours that most people know it by. */
-const PASSING: readonly string[] = ['colour'] satisfies Key[];
+/** Whatever changes colours is not remembered: both modes always start with the same ones, those of the normal mode. */
+const PASSING: readonly string[] = ['colour', 'tiles', 'divided', 'primordial', 'cards', 'line', 'stage', 'basin'] satisfies Key[];
 
 const STORE = 'nuclides';
 const MODE = 'nuclides-mode';

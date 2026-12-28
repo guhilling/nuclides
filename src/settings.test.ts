@@ -43,6 +43,6 @@ it('goes round the schemes like the button of hilling.it', () => {
 });
 
 it('starts with the kinds of decay, whatever was looked at before', () => {
-  expect(readSettings('{"colour":"year","tiles":"contrast"}', '', ['de'])).toMatchObject({ colour: 'decay', tiles: 'contrast' });
+  expect(readSettings('{"colour":"year","tiles":"contrast","cards":"grey","divided":false,"pace":"2"}', '', ['de'])).toMatchObject({ colour: 'decay', tiles: 'classic', cards: 'blue', divided: true, pace: '2' });
   expect(readSettings('{"colour":"year"}', '?colour=life', ['de']).colour).toBe('life');
 });
