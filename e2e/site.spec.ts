@@ -532,8 +532,8 @@ test('waits with the chain until the arrow keys have come to rest', async ({ pag
   await page.keyboard.press('ArrowLeft');
   await expect(heading(page)).toHaveText('237U');
   await expect(page.locator('#strip')).toHaveClass(/stale/);
-  await expect(page.locator('#strip h2')).toHaveText('Decay chain of U-238');
-  await expect(page.locator('#strip h2')).toHaveText('Decay chain of U-237');
+  await expect(page.locator('#strip h2')).toHaveText('U-238');
+  await expect(page.locator('#strip h2')).toHaveText('U-237');
   await expect(page.locator('#strip')).not.toHaveClass(/stale/);
 });
 
@@ -588,7 +588,7 @@ test('has a nerd mode with an address of its own, and remembers it', async ({ pa
   await page.goto('/?intro=false#Tc-99');
   const nerdMode = page.getByRole('button', { name: 'Nerd-Modus' });
   // What only the nerd mode offers.
-  const extras = [page.getByRole('button', { name: 'Einstellungen' }), page.locator('#colour'), page.getByRole('button', { name: 'Mengen über die Zeit' })];
+  const extras = [page.getByRole('button', { name: 'Einstellungen' }), page.locator('#colour')];
   for (const extra of extras) await expect(extra).toHaveCount(0);
   for (const title of ['Entsteht aus', 'Elektroneneinfang']) await expect(page.locator('#details')).not.toContainText(title);
   await expect(page.locator('#details')).not.toContainText('Bindungsenergie');
@@ -724,6 +724,31 @@ test('speaks English', async ({ page }) => {
   await page.getByRole('button', { name: 'English' }).click();
   await expect(page.locator('#details')).toContainText('704 million years');
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+});
+
+test('offers the chain and the amounts in both modes, at the same place', async ({ page }) => {
+  await page.goto('/?intro=false&lang=de#Ho-170');
+  const [strip, amounts] = [page.locator('#strip'), page.getByRole('button', { name: 'Mengen über die Zeit' })];
+  const places = () => page.evaluate(() => ['#map', '#strip', '#strip .nav'].map((x) => JSON.stringify(document.querySelector(x)!.getBoundingClientRect())));
+  await expect(strip.locator('h2')).toHaveText('Ho-170');
+  const before = await places();
+  await page.locator('#nerd').click();
+  await expect(page.locator('#colour')).toBeVisible();
+  expect(await places()).toEqual(before);
+  await page.locator('#nerd').click();
+  expect(await places()).toEqual(before);
+  await amounts.click();
+  await expect(strip.locator('.amounts')).toBeVisible();
+  await expect(strip.locator('h2')).toHaveText('Ho-170');
+  // The choice holds in the other mode and after a reload.
+  await page.locator('#nerd').click();
+  await expect(strip.locator('.amounts')).toBeVisible();
+  await page.reload();
+  await expect(amounts).toHaveAttribute('aria-pressed', 'true');
+  // A stable nuclide has no amounts, but the choice stays in place.
+  await page.goto('/#N-14');
+  await expect(strip.locator('h2')).toHaveText('Zerfälle, die zu N-14 führen');
+  await expect(amounts).toBeDisabled();
 });
 
 test('shows amounts over time', async ({ page }) => {

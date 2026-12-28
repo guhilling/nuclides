@@ -56,7 +56,7 @@ export const PANEL = {
 } as const satisfies Record<string, readonly Key[]>;
 
 /** What the normal mode lets visitors choose; everything else keeps its default there. */
-export const PLAIN: readonly Key[] = ['view', 'lang', 'scheme', 'legend', 'footer'];
+export const PLAIN: readonly Key[] = ['view', 'lang', 'scheme', 'legend', 'footer', 'strip'];
 const NERDY = (Object.keys(OPTIONS) as Key[]).filter((key) => !PLAIN.includes(key));
 
 /** Whatever changes colours is not remembered: both modes always start with the same ones, those of the normal mode. */
