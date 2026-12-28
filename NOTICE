@@ -14,6 +14,8 @@ following parts, which keep the terms of their authors:
   articles linked there (see each one's history), CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/
 - Pictures from Wikimedia Commons (src/previews, scaled down): author, licence and source of each
   are in src/data/previews.json.
+- The photograph of Gunnar Hilling (src/photos/gunnar-hilling.webp): not licensed, all rights reserved. Remove it from
+  your own version.
 
 The built site also contains:
 

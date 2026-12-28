@@ -2,6 +2,7 @@ import type { Texts } from '../content/texts.ts';
 import { OPTIONS } from '../settings.ts';
 import { h } from './dom.ts';
 import { icon } from './icons.ts';
+import photo from '../photos/gunnar-hilling.webp';
 
 const HOMEPAGE = 'https://hilling.it';
 const CODE = 'https://github.com/guhilling/nuclides';
@@ -25,8 +26,17 @@ export function about(texts: Texts, close: () => void, show: (() => void) | null
     h('p', {}, t.purpose),
     h('h3', {}, t.viewsTitle),
     h('ul', {}, OPTIONS.view.map((view) => h('li', {}, h('b', {}, `${texts.views[view]}:`), ` ${t.views[view]}`))),
-    h('p', {}, `${t.me} `, away(HOMEPAGE, t.more)),
-    h('p', {}, `${t.feedback} `, away(`${CODE}/issues`, t.issues), ` ${t.or} `, h('a', { href: '/impressum.html' }, t.contact), '.'),
+    h(
+      'div',
+      { class: 'me' },
+      h('img', { src: photo, alt: 'Gunnar Hilling', width: 384, height: 480 }),
+      h(
+        'div',
+        {},
+        h('p', {}, `${t.me} `, away(HOMEPAGE, t.more)),
+        h('p', {}, `${t.feedback} `, away(`${CODE}/issues`, t.issues), ` ${t.or} `, h('a', { href: '/impressum.html' }, t.contact), '.'),
+      ),
+    ),
     h('p', {}, t.licence),
     h('p', { class: 'credits' }, credits(texts).map((part) => h('span', {}, part)), h('a', { href: '/impressum.html' }, texts.imprint), h('a', { href: '/datenschutz.html' }, texts.privacy)),
     ...(show ? [h('p', {}, h('button', { class: 'quiet', onclick: show }, t.show))] : []),
