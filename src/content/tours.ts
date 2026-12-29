@@ -34,7 +34,7 @@ export interface Tour {
   sources: Link[];
   /** For those who want to know more, in the language of the page and not only on Wikipedia. */
   reading: Record<Lang, Link[]>;
-  /** Videos on YouTube: one of the University of Nottingham's series for every tour, in German also of a series for schools. */
+  /** Videos on YouTube: one of the University of Nottingham's series for every tour but the one on gold, in German also of a series for schools. */
   watch: Record<Lang, Video[]>;
   steps: Step[];
 }
@@ -1147,10 +1147,10 @@ export const TOURS: Tour[] = [
     },
     watch: {
       de: [
-        ['Periodic Videos: Gold (Englisch)', 'https://www.youtube.com/watch?v=CTtf5s2HFkA', 7],
+        ['Terra X Lesch & Co: Woher stammt das Gold auf der Erde?', 'https://www.youtube.com/watch?v=Zb1HWzFEo6A', 13],
       ],
       en: [
-        ['Periodic Videos: Gold', 'https://www.youtube.com/watch?v=CTtf5s2HFkA', 7],
+        ['UC Berkeley: Origins of the Universe’s gold', 'https://www.youtube.com/watch?v=kLifYa9dwj0', 3],
       ],
     },
     title: { de: 'Der Weg zum Gold', en: 'The way to gold' },

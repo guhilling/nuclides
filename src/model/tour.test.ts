@@ -52,7 +52,8 @@ it('has tours that begin with a stop, highlight only what there is, and offer mo
       for (const [, url] of links) expect(url).toMatch(/^https:/);
     }
     for (const lang of ['de', 'en'] as const) {
-      expect(watch[lang].some(([name]) => name.startsWith('Periodic Videos: ')), id).toBe(true);
+      // That series does not tell how gold is made.
+      expect(watch[lang].some(([name]) => name.startsWith('Periodic Videos: ')), id).toBe(id !== 'gold');
       for (const [, url] of watch[lang]) expect(url).toMatch(/^https:\/\/www\.youtube\.com\/watch\?v=[\w-]{11}$/);
     }
   }

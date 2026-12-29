@@ -38,7 +38,8 @@ settings with their values; each can also be set by the address, such as `?view=
   (`point`). What a step does not name stays from the one before (`src/model/tour.ts`). At a stable nuclide, the decays
   that lead to it are left out. The last step names the sources and, for each language, something to read that is not
   only Wikipedia, and a video: for every tour one of *Periodic Videos* (University of Nottingham, in English), so that they
-  belong together, and for the first three in German also one of *musstewissen Chemie*. They are links and never embedded,
+  belong together, and for the first three in German also one of *musstewissen Chemie*. The tour on gold has others, as that series
+  does not tell how gold is made. They are links and never embedded,
   so that YouTube learns nothing of visitors who do not follow them. The strip of film beside them is our own drawing:
   the videos' pictures and YouTube's logo would need permission. Numbers without a source come from the chart's own data.
 - **Technical terms** (`src/content/glossary.ts`): in tours, areas, the panel and the timeline's cards, a term such as
