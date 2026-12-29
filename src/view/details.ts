@@ -1,4 +1,5 @@
 import { discoverers, ELEMENTS } from '../content/elements.ts';
+import type { Seen } from '../content/glossary.ts';
 import type { Texts } from '../content/texts.ts';
 import type { Chart } from '../model/chart.ts';
 import { daughterOf, familyOf } from '../model/decay.ts';
@@ -9,6 +10,7 @@ import type { Colours } from './colours.ts';
 import { h } from './dom.ts';
 import { icon } from './icons.ts';
 import { articleOf, preview } from './preview.ts';
+import { withTerms } from './terms.ts';
 
 /** "Beta minus, then neutron": the words for a mode, put together from its parts. */
 export function nameOf(mode: string, texts: Texts, isShort = false): string {
@@ -38,10 +40,12 @@ export function describe(nuclide: Nuclide, chart: Chart, texts: Texts, lang: Lan
   const comparison = compare(nuclide);
   const levels = chart.at(nuclide.z, nuclide.n).filter((x) => x !== nuclide);
   const parents = chart.parents(nuclide).filter(({ from, share }) => from.year && share > 0.01);
-  const fact = (name: string, ...value: (Node | string | false | null)[]) => [h('dt', {}, name), h('dd', {}, ...value)];
+  const seen = new Set<never>();
+  const explained = (text: string) => withTerms(text, lang, seen);
+  const fact = (name: string, ...value: (Node | string | false | null)[]) => [h('dt', {}, explained(name)), h('dd', {}, ...value)];
   const nodes: (Node | false)[] = [
     h('h2', { class: 'big', 'aria-label': `${element.name[lang]}-${nuclide.a}${nuclide.level}` }, h('sup', {}, `${nuclide.a}${nuclide.level}`), nuclide.symbol),
-    h('p', { class: 'sub' }, `${element.name[lang]} · ${texts.protons(nuclide.z)}, ${texts.neutrons(nuclide.n)}`),
+    h('p', { class: 'sub' }, explained(`${element.name[lang]} · ${texts.protons(nuclide.z)}, ${texts.neutrons(nuclide.n)}`)),
     h(
       'div',
       { class: 'facts' },
@@ -54,7 +58,7 @@ export function describe(nuclide: Nuclide, chart: Chart, texts: Texts, lang: Lan
       ),
       play && h('button', { id: 'play', class: 'decay', 'data-tip': play.tip, 'aria-description': play.tip, 'aria-keyshortcuts': 'Space', onclick: play.action }, h('span', { class: 'round' }, icon('play')), play.label),
     ),
-    branches.length > 0 && h('h3', {}, texts.decays),
+    branches.length > 0 && h('h3', {}, explained(texts.decays)),
     branches.length > 0 &&
       h('div', { class: 'bar' }, branches.map(({ mode, share }) => h('span', { style: `width:${share * 100}%;background:${colours.family[familyOf(mode)]}` }))),
     branches.length > 0 &&
@@ -74,7 +78,7 @@ export function describe(nuclide: Nuclide, chart: Chart, texts: Texts, lang: Lan
       ),
     chain.length > 1 && h('p', {}, h('small', {}, texts.chainTo(chain.length - 1, end.id, end.stable))),
     h('h3', { class: 'about' }, texts.element),
-    h('dl', {}, elementFacts(nuclide.z, texts, lang)),
+    h('dl', {}, elementFacts(nuclide.z, texts, lang, seen)),
     withPreview && preview(articleOf(nuclide.z), texts, lang),
     nerd && parents.length > 0 && h('h3', {}, texts.origins),
     nerd && parents.length > 0 &&
@@ -84,20 +88,20 @@ export function describe(nuclide: Nuclide, chart: Chart, texts: Texts, lang: Lan
         parents.slice(0, 8).map(({ from, mode }) => h('li', {}, link(from), ` ${signOf(mode)}`)),
         parents.length > 8 && h('li', {}, texts.more(parents.length - 8)),
       ),
-    nerd && levels.length > 0 && h('h3', {}, nuclide.level ? texts.groundState : texts.isomers),
+    nerd && levels.length > 0 && h('h3', {}, explained(nuclide.level ? texts.groundState : texts.isomers)),
     nerd && levels.length > 0 && h('ul', { class: 'links' }, levels.map((x) => h('li', {}, link(x), ` ${lifeOf(x, lang)}`))),
-    nerd && h('h3', {}, texts.binding),
+    nerd && h('h3', {}, explained(texts.binding)),
     nerd && h('p', {}, energy === null ? texts.unknown : `${formatNumber(energy.toFixed(3), lang)} MeV`),
     nerd && nuclide.spin !== '' && h('p', {}, h('small', {}, `${texts.spin}: ${nuclide.spin.replace(/[*&]/g, '').trim()}`)),
   ];
   return nodes.filter((node): node is Node => node !== false);
 }
 
-export function elementFacts(z: number, texts: Texts, lang: Lang): Node[] {
+export function elementFacts(z: number, texts: Texts, lang: Lang, seen: Seen = new Set()): Node[] {
   const { year, by, properties, uses } = ELEMENTS[z]!;
   return [
     [texts.by, year ? `${discoverers(by, lang)}, ${year}` : texts.known],
     [texts.properties, properties[lang]],
     [texts.uses, uses[lang]],
-  ].map(([name, value]) => h('div', {}, h('dt', {}, name), h('dd', {}, value)));
+  ].map(([name, value]) => h('div', {}, h('dt', {}, name), h('dd', {}, withTerms(value!, lang, seen))));
 }

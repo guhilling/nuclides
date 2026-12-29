@@ -43,6 +43,7 @@ import { PlotScene, TURNED } from './view/plot-scene.ts';
 import { BEHIND, FAINT, START, type Arrow, type Camera, type Look, type Scene } from './view/scene.ts';
 import { drawChain } from './view/strip.ts';
 import { TableScene, type Box } from './view/table-scene.ts';
+import { wikipedia, withTerms } from './view/terms.ts';
 import { Timeline } from './view/timeline.ts';
 
 const chart = new Chart(file as unknown as NuclideFile);
@@ -542,16 +543,16 @@ function showArea(): void {
   if (!area) return find('#area').replaceChildren();
   const remark = remarkOn(area, focused(), chart);
   const tour = TOURS.find((x) => x.area === area!.id);
-  const url = `https://${lang}.wikipedia.org/wiki/${encodeURIComponent(area.article[lang].replaceAll(' ', '_'))}`;
+  const seen = new Set<never>();
   rebuild(find('#area'), [
-    h('div', {}, h('h2', {}, area.title[lang]), h('p', {}, area.text[lang], ' ', h('a', { href: url, target: '_blank', rel: 'noreferrer' }, 'Wikipedia')),
+    h('div', {}, h('h2', {}, area.title[lang]), h('p', {}, withTerms(area.text[lang], lang, seen), ' ', h('a', { href: wikipedia(area.article[lang], lang), target: '_blank', rel: 'noreferrer' }, 'Wikipedia')),
       area.route && h('p', { class: 'route' }, h('b', {}, '→'), ` ${area.route.reaction[lang]} · `, h('b', { class: 'falls' }, '→'), ` ${t.routeDecay}`,
         tour && h('button', { class: 'quiet way', 'data-tip': t.tips.way, 'aria-description': t.tips.way, onclick: () => startTour(tour) }, icon('play'), t.showWay))),
     h(
       'div',
       {},
       area.items && h('ul', { class: 'chips' }, area.items.map(([id, de, en]) => h('li', {}, h('a', { href: `#${id}`, title: lang === 'de' ? de : en, 'aria-current': remark?.[0] === id && 'true' }, id)))),
-      area.items && h('p', { class: 'remark' }, remark ? [h('b', {}, remark[0]), `: ${lang === 'de' ? remark[1] : remark[2]}`] : '\u00a0'),
+      area.items && h('p', { class: 'remark' }, remark ? [h('b', {}, remark[0]), ': ', ...withTerms(lang === 'de' ? remark[1] : remark[2], lang, seen)] : '\u00a0'),
     ),
     h('button', { class: 'icon', 'aria-label': t.areasAll, title: t.areasAll, onclick: () => explore('') }, icon('close')),
   ]);

@@ -3,6 +3,8 @@ import type { Link, Tour } from '../content/tours.ts';
 import type { Lang } from '../model/format.ts';
 import { momentAt, type Moment } from '../model/tour.ts';
 import { h } from './dom.ts';
+import { film } from './icons.ts';
+import { withTerms } from './terms.ts';
 
 interface Host {
   texts(): Texts;
@@ -53,6 +55,8 @@ export class Guide {
     const { goesOn, mark, way, whole, play } = steps[at]!;
     this.#host.show(momentAt(steps, at), isBack || !goesOn || Boolean(mark || way || whole), play === true);
     this.#cards.querySelector<HTMLElement>('.main')?.focus();
+    // With the links of the last step, a small screen does not hold both: the new thought matters more than the button.
+    this.#cards.querySelector('.thoughts p:last-child')?.scrollIntoView({ block: 'nearest' });
   }
 
   render(): void {
@@ -63,6 +67,12 @@ export class Guide {
     const last = this.#at === steps.length - 1;
     const links = (label: string, all: Link[]) =>
       h('small', {}, `${label}: `, all.flatMap(([name, url], i) => [i ? ' · ' : '', h('a', { href: url, target: '_blank', rel: 'noreferrer' }, name)]));
+    const videos = h(
+      'div',
+      { class: 'videos' },
+      h('small', {}, `${texts.watch}:`),
+      watch[lang].map(([name, url, minutes]) => h('a', { href: url, target: '_blank', rel: 'noreferrer' }, film(), h('span', {}, `${name} · ${minutes} min`))),
+    );
     // Within a stop the card stays, and only what is new appears, and is read out.
     const isSame = this.#cards.contains(this.#card) && this.#card.dataset.stop === `${title[lang]} ${stop}`;
     if (!isSame) {
@@ -74,9 +84,11 @@ export class Guide {
     top.replaceChildren(h('span', { class: 'kind' }, `${title[lang]} · ${label}`), h('progress', { max: steps.length, value: this.#at + 1, 'aria-label': label }));
     const shown = this.#at - begin + 1;
     while (thoughts.childElementCount > shown) thoughts.lastElementChild!.remove();
-    for (const step of steps.slice(begin + thoughts.childElementCount, this.#at + 1)) thoughts.append(h('p', {}, step[lang]));
+    const seen = new Set<never>();
+    const texted = steps.slice(begin, this.#at + 1).map((step) => h('p', {}, withTerms(step[lang], lang, seen)));
+    thoughts.append(...texted.slice(thoughts.childElementCount));
     foot.replaceChildren(
-      ...(last ? [links(texts.sources, sources), links(texts.reading, reading[lang]), links(texts.watch, watch[lang])] : []),
+      ...(last ? [links(texts.sources, sources), links(texts.reading, reading[lang]), videos] : []),
       h(
         'div',
         { class: 'row' },

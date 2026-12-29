@@ -2,6 +2,7 @@ import type { Lang } from '../model/format.ts';
 import type { Settings } from '../settings.ts';
 
 export type Link = [name: string, url: string];
+export type Video = [name: string, url: string, minutes: number];
 
 /** One thought, which the visitor calls up with *Next*. Together with those that go on from it, it is a stop. */
 export interface Step {
@@ -34,7 +35,7 @@ export interface Tour {
   /** For those who want to know more, in the language of the page and not only on Wikipedia. */
   reading: Record<Lang, Link[]>;
   /** Videos on YouTube: one of the University of Nottingham's series for every tour, in German also of a series for schools. */
-  watch: Record<Lang, Link[]>;
+  watch: Record<Lang, Video[]>;
   steps: Step[];
 }
 
@@ -57,11 +58,11 @@ export const TOURS: Tour[] = [
     },
     watch: {
       de: [
-        ['musstewissen Chemie: Periodensystem der Elemente', 'https://www.youtube.com/watch?v=J2KJRRH0E3Y'],
-        ['Periodic Videos: Blei (Englisch)', 'https://www.youtube.com/watch?v=2ERfPN5JLX8'],
+        ['musstewissen Chemie: Periodensystem der Elemente', 'https://www.youtube.com/watch?v=J2KJRRH0E3Y', 8],
+        ['Periodic Videos: Blei (Englisch)', 'https://www.youtube.com/watch?v=2ERfPN5JLX8', 8],
       ],
       en: [
-        ['Periodic Videos: Lead', 'https://www.youtube.com/watch?v=2ERfPN5JLX8'],
+        ['Periodic Videos: Lead', 'https://www.youtube.com/watch?v=2ERfPN5JLX8', 8],
       ],
     },
     title: { de: 'Periodensystem und Nuklidkarte: wozu zwei Karten?', en: 'Periodic table and chart of nuclides: why two maps?' },
@@ -177,11 +178,11 @@ export const TOURS: Tour[] = [
     },
     watch: {
       de: [
-        ['musstewissen Chemie: Ionen und Salze', 'https://www.youtube.com/watch?v=fTcnELa-v88'],
-        ['Periodic Videos: Natrium (Englisch)', 'https://www.youtube.com/watch?v=7IT2I3LtlNE'],
+        ['musstewissen Chemie: Ionen und Salze', 'https://www.youtube.com/watch?v=fTcnELa-v88', 11],
+        ['Periodic Videos: Natrium (Englisch)', 'https://www.youtube.com/watch?v=7IT2I3LtlNE', 5],
       ],
       en: [
-        ['Periodic Videos: Sodium', 'https://www.youtube.com/watch?v=7IT2I3LtlNE'],
+        ['Periodic Videos: Sodium', 'https://www.youtube.com/watch?v=7IT2I3LtlNE', 5],
       ],
     },
     title: { de: 'Was das Periodensystem verrät', en: 'What the periodic table tells you' },
@@ -270,11 +271,11 @@ export const TOURS: Tour[] = [
     },
     watch: {
       de: [
-        ['musstewissen Chemie: Was sind Isotope?', 'https://www.youtube.com/watch?v=6DqCWFC4o6w'],
-        ['Periodic Videos: Schweres Wasser (Englisch)', 'https://www.youtube.com/watch?v=hUVzb0fzHsk'],
+        ['musstewissen Chemie: Was sind Isotope?', 'https://www.youtube.com/watch?v=6DqCWFC4o6w', 7],
+        ['Periodic Videos: Schweres Wasser (Englisch)', 'https://www.youtube.com/watch?v=hUVzb0fzHsk', 8],
       ],
       en: [
-        ['Periodic Videos: Heavy water', 'https://www.youtube.com/watch?v=hUVzb0fzHsk'],
+        ['Periodic Videos: Heavy water', 'https://www.youtube.com/watch?v=hUVzb0fzHsk', 8],
       ],
     },
     title: { de: 'Isotope und Kernspaltung, kurz erklärt', en: 'Isotopes and fission in brief' },
@@ -372,10 +373,10 @@ export const TOURS: Tour[] = [
     },
     watch: {
       de: [
-        ['Periodic Videos: Kohlenstoff (Englisch)', 'https://www.youtube.com/watch?v=QuW4_bRHbUk'],
+        ['Periodic Videos: Kohlenstoff (Englisch)', 'https://www.youtube.com/watch?v=QuW4_bRHbUk', 10],
       ],
       en: [
-        ['Periodic Videos: Carbon', 'https://www.youtube.com/watch?v=QuW4_bRHbUk'],
+        ['Periodic Videos: Carbon', 'https://www.youtube.com/watch?v=QuW4_bRHbUk', 10],
       ],
     },
     title: { de: 'Wie alt ist der Fund? Kohlenstoff-14', en: 'How old is this find? Carbon-14' },
@@ -465,10 +466,10 @@ export const TOURS: Tour[] = [
     },
     watch: {
       de: [
-        ['Periodic Videos: Radon (Englisch)', 'https://www.youtube.com/watch?v=mTuC_LrEfbU'],
+        ['Periodic Videos: Radon (Englisch)', 'https://www.youtube.com/watch?v=mTuC_LrEfbU', 10],
       ],
       en: [
-        ['Periodic Videos: Radon', 'https://www.youtube.com/watch?v=mTuC_LrEfbU'],
+        ['Periodic Videos: Radon', 'https://www.youtube.com/watch?v=mTuC_LrEfbU', 10],
       ],
     },
     title: { de: 'Radon im Keller', en: 'Radon in the cellar' },
@@ -548,10 +549,10 @@ export const TOURS: Tour[] = [
     },
     watch: {
       de: [
-        ['Periodic Videos: Technetium (Englisch)', 'https://www.youtube.com/watch?v=ud5c1TVkcnU'],
+        ['Periodic Videos: Technetium (Englisch)', 'https://www.youtube.com/watch?v=ud5c1TVkcnU', 11],
       ],
       en: [
-        ['Periodic Videos: Technetium', 'https://www.youtube.com/watch?v=ud5c1TVkcnU'],
+        ['Periodic Videos: Technetium', 'https://www.youtube.com/watch?v=ud5c1TVkcnU', 11],
       ],
     },
     title: { de: 'Ein Blick in den Körper: Technetium', en: 'A look inside the body: technetium' },
@@ -637,10 +638,10 @@ export const TOURS: Tour[] = [
     },
     watch: {
       de: [
-        ['Periodic Videos: Actinium (Englisch)', 'https://www.youtube.com/watch?v=rKm0ShaJNFM'],
+        ['Periodic Videos: Actinium (Englisch)', 'https://www.youtube.com/watch?v=rKm0ShaJNFM', 5],
       ],
       en: [
-        ['Periodic Videos: Actinium', 'https://www.youtube.com/watch?v=rKm0ShaJNFM'],
+        ['Periodic Videos: Actinium', 'https://www.youtube.com/watch?v=rKm0ShaJNFM', 5],
       ],
     },
     title: { de: 'Krebszellen gezielt treffen: Actinium-225', en: 'Aiming at cancer cells: actinium-225' },
@@ -725,10 +726,10 @@ export const TOURS: Tour[] = [
     },
     watch: {
       de: [
-        ['Periodic Videos: Thorium (Englisch)', 'https://www.youtube.com/watch?v=2yZGcr0mpw0'],
+        ['Periodic Videos: Thorium (Englisch)', 'https://www.youtube.com/watch?v=2yZGcr0mpw0', 9],
       ],
       en: [
-        ['Periodic Videos: Thorium', 'https://www.youtube.com/watch?v=2yZGcr0mpw0'],
+        ['Periodic Videos: Thorium', 'https://www.youtube.com/watch?v=2yZGcr0mpw0', 9],
       ],
     },
     title: { de: 'Die Uhr im Atomkern: Thorium-229', en: 'The clock in the nucleus: thorium-229' },
@@ -809,10 +810,10 @@ export const TOURS: Tour[] = [
     },
     watch: {
       de: [
-        ['Periodic Videos: Uran (Englisch)', 'https://www.youtube.com/watch?v=B8vVZTvJNGk'],
+        ['Periodic Videos: Uran (Englisch)', 'https://www.youtube.com/watch?v=B8vVZTvJNGk', 6],
       ],
       en: [
-        ['Periodic Videos: Uranium', 'https://www.youtube.com/watch?v=B8vVZTvJNGk'],
+        ['Periodic Videos: Uranium', 'https://www.youtube.com/watch?v=B8vVZTvJNGk', 6],
       ],
     },
     title: { de: 'Was im Kernkraftwerk geschieht', en: 'What happens in a nuclear power station' },
@@ -920,10 +921,10 @@ export const TOURS: Tour[] = [
     },
     watch: {
       de: [
-        ['Periodic Videos: Oganesson (Englisch)', 'https://www.youtube.com/watch?v=VMv44bIBdQI'],
+        ['Periodic Videos: Oganesson (Englisch)', 'https://www.youtube.com/watch?v=VMv44bIBdQI', 8],
       ],
       en: [
-        ['Periodic Videos: Oganesson', 'https://www.youtube.com/watch?v=VMv44bIBdQI'],
+        ['Periodic Videos: Oganesson', 'https://www.youtube.com/watch?v=VMv44bIBdQI', 8],
       ],
     },
     title: { de: 'Wo die Karte aufhört', en: 'Where the chart ends' },
@@ -1027,10 +1028,10 @@ export const TOURS: Tour[] = [
     },
     watch: {
       de: [
-        ['Periodic Videos: Helium (Englisch)', 'https://www.youtube.com/watch?v=M6xZZiaLOV4'],
+        ['Periodic Videos: Helium (Englisch)', 'https://www.youtube.com/watch?v=M6xZZiaLOV4', 11],
       ],
       en: [
-        ['Periodic Videos: Helium', 'https://www.youtube.com/watch?v=M6xZZiaLOV4'],
+        ['Periodic Videos: Helium', 'https://www.youtube.com/watch?v=M6xZZiaLOV4', 11],
       ],
     },
     title: { de: 'Wie die Sonne brennt', en: 'How the Sun burns' },
@@ -1146,10 +1147,10 @@ export const TOURS: Tour[] = [
     },
     watch: {
       de: [
-        ['Periodic Videos: Gold (Englisch)', 'https://www.youtube.com/watch?v=CTtf5s2HFkA'],
+        ['Periodic Videos: Gold (Englisch)', 'https://www.youtube.com/watch?v=CTtf5s2HFkA', 7],
       ],
       en: [
-        ['Periodic Videos: Gold', 'https://www.youtube.com/watch?v=CTtf5s2HFkA'],
+        ['Periodic Videos: Gold', 'https://www.youtube.com/watch?v=CTtf5s2HFkA', 7],
       ],
     },
     title: { de: 'Der Weg zum Gold', en: 'The way to gold' },
@@ -1256,10 +1257,10 @@ export const TOURS: Tour[] = [
     },
     watch: {
       de: [
-        ['Periodic Videos: Plutonium (Englisch)', 'https://www.youtube.com/watch?v=XLufmakbiU0'],
+        ['Periodic Videos: Plutonium (Englisch)', 'https://www.youtube.com/watch?v=XLufmakbiU0', 4],
       ],
       en: [
-        ['Periodic Videos: Plutonium', 'https://www.youtube.com/watch?v=XLufmakbiU0'],
+        ['Periodic Videos: Plutonium', 'https://www.youtube.com/watch?v=XLufmakbiU0', 4],
       ],
     },
     title: { de: 'Wie Brennstoff entsteht', en: 'How fuel is made' },

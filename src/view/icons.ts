@@ -21,5 +21,16 @@ const SOLID: Record<string, string> = {
   pause: 'M7 5h3.500v14H7zM13.500 5H17v14h-3.500z',
 };
 
+/** A strip of film with the sign for playing, drawn for this site: a link leads to a video. */
+export const film = (): SVGSVGElement => {
+  const holes = [2.9, 18.9].flatMap((x) => [5.2, 9, 12.8, 16.6].map((y) => `M${x} ${y}v2.2h2.2v-2.2z`)).join('');
+  return s(
+    'svg',
+    { viewBox: '0 0 24 24', class: 'film', 'aria-hidden': 'true' },
+    s('path', { 'fill-rule': 'evenodd', d: `M3.5 3h17A2.500 2.500 0 0 1 23 5.500v13a2.500 2.500 0 0 1-2.500 2.500h-17A2.500 2.500 0 0 1 1 18.500v-13A2.500 2.500 0 0 1 3.500 3zM7.600 4.600h8.800a.8.8 0 0 1 .8.8v13.200a.8.8 0 0 1-.8.8H7.600a.8.8 0 0 1-.8-.8V5.400a.8.8 0 0 1 .8-.8z${holes}` }),
+    s('path', { class: 'go', d: 'M9.600 8.200v7.600l5.800-3.800z' }),
+  );
+};
+
 export const icon = (name: string): SVGSVGElement =>
   s('svg', { viewBox: '0 0 24 24', 'aria-hidden': 'true' }, SOLID[name] ? s('path', { d: SOLID[name], class: 'solid' }) : s('path', { d: PATHS[name]! }));

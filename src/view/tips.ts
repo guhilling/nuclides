@@ -1,6 +1,8 @@
 import { h } from './dom.ts';
 
 const DELAY = 1000;
+/** A term is looked at to have it explained. */
+const TERM_DELAY = 300;
 
 /**
  * Explains whatever has a `data-tip`, once the pointer has rested on it or the keyboard's focus stays there.
@@ -35,7 +37,7 @@ export function explainOnHover(): { at(text: string | null, x: number, y: number
     if (next === owner) return;
     hide();
     owner = next;
-    if (next) timer = window.setTimeout(show, DELAY);
+    if (next) timer = window.setTimeout(show, next.classList.contains('term') ? TERM_DELAY : DELAY);
   };
   document.addEventListener('pointerover', (event) => event.pointerType === 'mouse' && enter(event.target));
   document.documentElement.addEventListener('pointerleave', hide);

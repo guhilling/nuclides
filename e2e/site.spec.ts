@@ -419,6 +419,17 @@ test('keeps the card of a tour off the map in a narrow window', async ({ page })
   await expect(page.locator('#map .cards')).toHaveCount(1);
 });
 
+test('explains technical terms on hover, and links them to Wikipedia', async ({ page }) => {
+  await page.goto('/?lang=de&intro=false#U-235');
+  const term = page.locator('#details .term', { hasText: 'Protonen' });
+  await expect(term).toHaveAttribute('href', 'https://de.wikipedia.org/wiki/Proton');
+  await term.hover();
+  await expect(page.locator('.tip')).toContainText('positiv geladenes Teilchen');
+  await page.getByRole('button', { name: 'Touren' }).click();
+  await page.locator('.tours button').first().click();
+  await expect(page.locator('.thoughts .term', { hasText: 'Atomen' })).toHaveCount(1);
+});
+
 test('leads through every tour', async ({ page }) => {
   await page.goto('/?pace=2&intro=false');
   for (let i = 0; i < 7; i++) {
@@ -1137,6 +1148,16 @@ test.describe('on a phone', () => {
     const [map, card] = [(await page.locator('#map').boundingBox())!, (await page.locator('.card.tour').boundingBox())!];
     expect(map.x + map.width).toBeLessThanOrEqual(card.x);
     expect(map.height).toBeGreaterThan(200);
+  });
+
+  test('shows the last thought of a tour above its links', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 667 });
+    await page.goto('/?lang=de&intro=false');
+    await page.getByRole('button', { name: 'Entdecken' }).click();
+    await page.getByRole('button', { name: /wozu zwei Karten/ }).click();
+    const card = page.locator('.card.tour');
+    while (await card.locator('.main').textContent() === 'Weiter') await card.locator('.main').click();
+    await expect(card.locator('.thoughts p').last()).toBeInViewport({ ratio: 0.95 });
   });
 
   test('leaves the map its room beside a long text on a short phone', async ({ page }) => {

@@ -39,7 +39,11 @@ settings with their values; each can also be set by the address, such as `?view=
   that lead to it are left out. The last step names the sources and, for each language, something to read that is not
   only Wikipedia, and a video: for every tour one of *Periodic Videos* (University of Nottingham, in English), so that they
   belong together, and for the first three in German also one of *musstewissen Chemie*. They are links and never embedded,
-  so that YouTube learns nothing of visitors who do not follow them. Numbers without a source come from the chart's own data.
+  so that YouTube learns nothing of visitors who do not follow them. The strip of film beside them is our own drawing:
+  the videos' pictures and YouTube's logo would need permission. Numbers without a source come from the chart's own data.
+- **Technical terms** (`src/content/glossary.ts`): in tours, areas, the panel and the timeline's cards, a term such as
+  *proton* is underlined with dots, explained in a sentence of our own when hovered over or reached by Tab, and a link to
+  its article in Wikipedia; once per card or panel. Without a mouse, a tap opens the article. Excerpts from Wikipedia stay as they are.
 - **Wikipedia:** the panel shows a picture and the first sentences of the element's article. Once the
   pointer has rested on another nuclide for a second, that one's stand at the lower right of the map, or at the left
   where they would cover it, and the panel has none again until the next click. The timeline's
