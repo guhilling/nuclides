@@ -34,7 +34,7 @@ export interface Tour {
   sources: Link[];
   /** For those who want to know more, in the language of the page and not only on Wikipedia. */
   reading: Record<Lang, Link[]>;
-  /** Videos on YouTube: one of the University of Nottingham's series for every tour but the one on gold, in German also of a series for schools. */
+  /** Videos on YouTube: one of the University of Nottingham's series for every tour whose subject it covers, in German also of a series for schools. */
   watch: Record<Lang, Video[]>;
   steps: Step[];
 }
@@ -726,10 +726,10 @@ export const TOURS: Tour[] = [
     },
     watch: {
       de: [
-        ['Periodic Videos: Thorium (Englisch)', 'https://www.youtube.com/watch?v=2yZGcr0mpw0', 9],
+        ['Breaking Lab: Kernuhr (noch vor der ersten Uhr)', 'https://www.youtube.com/watch?v=yT3fZun6rmo', 10],
       ],
       en: [
-        ['Periodic Videos: Thorium', 'https://www.youtube.com/watch?v=2yZGcr0mpw0', 9],
+        ['PBS Space Time: The first nuclear clocks', 'https://www.youtube.com/watch?v=mkxTZFecvJU', 18],
       ],
     },
     title: { de: 'Die Uhr im Atomkern: Thorium-229', en: 'The clock in the nucleus: thorium-229' },
@@ -1028,10 +1028,10 @@ export const TOURS: Tour[] = [
     },
     watch: {
       de: [
-        ['Periodic Videos: Helium (Englisch)', 'https://www.youtube.com/watch?v=M6xZZiaLOV4', 11],
+        ['Terra X Lesch & Co: Energiequelle der Sonne', 'https://www.youtube.com/watch?v=s969R45coyY', 13],
       ],
       en: [
-        ['Periodic Videos: Helium', 'https://www.youtube.com/watch?v=M6xZZiaLOV4', 11],
+        ['UNSW Physics: The proton-proton chain', 'https://www.youtube.com/watch?v=vCD3ca_W8z8', 4],
       ],
     },
     title: { de: 'Wie die Sonne brennt', en: 'How the Sun burns' },
@@ -1257,10 +1257,10 @@ export const TOURS: Tour[] = [
     },
     watch: {
       de: [
-        ['Periodic Videos: Plutonium (Englisch)', 'https://www.youtube.com/watch?v=XLufmakbiU0', 4],
+        ['Periodic Videos: Plutonium (Englisch)', 'https://www.youtube.com/watch?v=89UNPdNtOoE', 17],
       ],
       en: [
-        ['Periodic Videos: Plutonium', 'https://www.youtube.com/watch?v=XLufmakbiU0', 4],
+        ['Periodic Videos: Plutonium', 'https://www.youtube.com/watch?v=89UNPdNtOoE', 17],
       ],
     },
     title: { de: 'Wie Brennstoff entsteht', en: 'How fuel is made' },
