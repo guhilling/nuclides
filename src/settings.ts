@@ -128,14 +128,24 @@ export function saveMode(nerd: boolean): void {
   }
 }
 
-export function load(nerd: boolean): Settings {
-  let stored = null;
+/**
+ * Settings are stored with the first change of one, and when a tour ends. A link that asks for some knows what it wants
+ * to show; anything else in an address, such as what Facebook adds, says nothing.
+ */
+export const isFirstVisit = (stored: string | null, address: string): boolean =>
+  stored === null && ![...new URLSearchParams(address).keys()].some((key) => Object.hasOwn(OPTIONS, key));
+
+export function readStored(): string | null {
   try {
-    stored = localStorage.getItem(STORE);
+    return localStorage.getItem(STORE);
   } catch {
     // Storage is forbidden: the settings then last as long as the page.
+    return null;
   }
-  const settings = readSettings(stored, location.search, navigator.languages);
+}
+
+export function load(nerd: boolean): Settings {
+  const settings = readSettings(readStored(), location.search, navigator.languages);
   return nerd ? settings : plain(settings, location.search);
 }
 

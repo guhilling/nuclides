@@ -1,5 +1,6 @@
 import type { Texts } from '../content/texts.ts';
 import { TOURS, type Tour } from '../content/tours.ts';
+import { stopsOf } from '../model/tour.ts';
 import type { Lang } from '../model/format.ts';
 import { OPTIONS, PANEL, type Key, type Settings } from '../settings.ts';
 import { h } from './dom.ts';
@@ -33,7 +34,7 @@ export function toursPanel(texts: Texts, lang: Lang, start: (tour: Tour) => void
   return [
     head(texts.tours, texts, close),
     h('p', {}, texts.toursIntro),
-    h('ul', { class: 'tours' }, TOURS.map((tour) => h('li', {}, h('button', { onclick: () => start(tour) }, h('strong', {}, tour.title[lang]), h('small', {}, texts.steps(tour.steps.length)))))),
+    h('ul', { class: 'tours' }, TOURS.map((tour) => h('li', {}, h('button', { onclick: () => start(tour) }, h('strong', {}, tour.title[lang]), h('small', {}, texts.steps(stopsOf(tour.steps).length)))))),
   ];
 }
 

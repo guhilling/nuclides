@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { nextScheme, OPTIONS, PANEL, PLAIN, plain, readSettings } from './settings.ts';
+import { isFirstVisit, nextScheme, OPTIONS, PANEL, PLAIN, plain, readSettings } from './settings.ts';
 import { TEXTS } from './content/texts.ts';
 
 it('starts with the first option of each, in the browser’s language', () => {
@@ -45,4 +45,11 @@ it('goes round the schemes like the button of hilling.it', () => {
 it('starts with the kinds of decay, whatever was looked at before', () => {
   expect(readSettings('{"colour":"year","tiles":"contrast","cards":"grey","divided":false,"pace":"2"}', '', ['de'])).toMatchObject({ colour: 'decay', tiles: 'classic', cards: 'blue', divided: true, pace: '2' });
   expect(readSettings('{"colour":"year"}', '?colour=life', ['de']).colour).toBe('life');
+});
+
+it('takes a visit for the first one only without stored settings, and without any in the address', () => {
+  expect(isFirstVisit(null, '')).toBe(true);
+  expect(isFirstVisit(null, '?fbclid=123')).toBe(true);
+  expect(isFirstVisit(null, '?lang=en')).toBe(false);
+  expect(isFirstVisit('{}', '')).toBe(false);
 });
