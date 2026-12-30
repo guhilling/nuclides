@@ -11,6 +11,7 @@ import { TEXTS } from './content/texts.ts';
 import { TOURS, type Tour } from './content/tours.ts';
 import file from './data/nuclides.json';
 import { Chart } from './model/chart.ts';
+import { markedBy } from './model/tour.ts';
 import { daughterOf, familyOf, type Family } from './model/decay.ts';
 import { formatShare, lifeOf, signOf } from './model/format.ts';
 import { History, LAST_YEAR } from './model/history.ts';
@@ -19,7 +20,7 @@ import type { Nuclide } from './model/nuclide.ts';
 import { Properties, PROPERTIES, type Property } from './model/properties.ts';
 import { find as findNuclide, mainNuclide } from './model/search.ts';
 import { Keys, type Command } from './model/vi.ts';
-import { nextScheme, isNerd, load, OPTIONS, readSettings, save, saveMode, type Settings } from './settings.ts';
+import { isFirstVisit, nextScheme, isNerd, load, OPTIONS, readSettings, readStored, save, saveMode, type Settings } from './settings.ts';
 import { AsciiScene } from './view/ascii-scene.ts';
 import { about, footer } from './view/about.ts';
 import { drawAmounts } from './view/amounts-chart.ts';
@@ -30,7 +31,7 @@ import { find, h, rebuild } from './view/dom.ts';
 import { Guide } from './view/guide.ts';
 import { icon } from './view/icons.ts';
 import { signAt } from './view/explain.ts';
-import { drawGlow, drawHint, drawOverlay, drawRoute, goalsOf, type Focus } from './view/overlay.ts';
+import { drawGlow, drawHint, drawLabels, drawOverlay, drawRoute, goalsOf, type Focus } from './view/overlay.ts';
 import { legend } from './view/legend.ts';
 import { helpPanel, settingsPanel, toursPanel } from './view/panels.ts';
 import { Clicker, Player } from './view/player.ts';
@@ -42,6 +43,7 @@ import { PlotScene, TURNED } from './view/plot-scene.ts';
 import { BEHIND, FAINT, START, type Arrow, type Camera, type Look, type Scene } from './view/scene.ts';
 import { drawChain } from './view/strip.ts';
 import { TableScene, type Box } from './view/table-scene.ts';
+import { wikipedia, withTerms } from './view/terms.ts';
 import { Timeline } from './view/timeline.ts';
 
 const chart = new Chart(file as unknown as NuclideFile);
@@ -86,6 +88,8 @@ const SERIES = ['U-238', 'U-235', 'Th-232', 'Np-237'];
 const entry = (): Partial<Entry> => window.history.state ?? {};
 const isOpening = !area && !asked() || Boolean(entry().isOpening);
 const hasIntro = isOpening && settings.intro && !settings.ascii && !calm.matches;
+/** Who comes for the first time is shown what the two charts are for, instead of a series. */
+let isWelcome = hasIntro && !nerd && isFirstVisit(readStored(), location.search);
 let selected = (isOpening ? undefined : asked()) ?? (area && chart.get(area.start)) ?? chart.get(hasIntro ? SERIES[Math.floor(Math.random() * SERIES.length)]! : 'U-238')!;
 let hovered: Nuclide | null = null;
 /** The nuclide the pointer has rested on. */
@@ -132,9 +136,12 @@ function focusOn(nuclide: Nuclide): Focus {
 /** The same, except that a tour along the arrows is not about where else its nuclides go. */
 function shownFocus(nuclide: Nuclide): Focus {
   // Among bars, too.
-  const isAlone = way ? nuclide === wayStart : settings.view === 'plot' && settings.bars;
+  const isAlone = way || isMarkOnly || isBeside() ? nuclide === wayStart : settings.view === 'plot' && settings.bars;
   return !player && isAlone ? { nuclide, flow: { nuclides: [nuclide], edges: [], reached: new Map([[nuclide, 1]]) }, isInto: false } : focusOn(nuclide);
 }
+
+/** A tour that stops at a nuclide that does not decay is not about the decays that lead to it. */
+const isBeside = () => guide.isOpen && selected === wayStart && focusOn(selected).isInto;
 
 let minor: { selected: Nuclide; members: Set<Nuclide>; found: Set<Nuclide> } | null = null;
 /** What belongs to the chain of the chosen nuclide, but not to the area. */
@@ -152,6 +159,13 @@ let way: string[] | null = null;
 /** The nuclide it chose; visitors may go on to others. */
 let wayStart: Nuclide | null = null;
 let wayBegin = 0;
+/** What the tour highlights: everything else is weaker meanwhile. */
+let spot: Set<Nuclide> | null = null;
+let marks: string[] = [];
+/** The tour is about what it highlights, and not yet about the chain of its nuclide. */
+let isMarkOnly = false;
+/** Where the tour wants the camera: that depends on the size of the map. */
+let aim: (() => Partial<Camera>) | null = null;
 const EACH = 700;
 const isDrawingWay = () => way !== null && way.length > 0 && !calm.matches && performance.now() - wayBegin < way.length * EACH;
 function arrows(): Arrow[] {
@@ -188,7 +202,9 @@ function prepare(): void {
     isAhead(nuclide) ||
     (isOutside(nuclide) && !isMinor(nuclide)) ||
     (family !== null && !familiesOf(nuclide).has(family)) ||
-    (basin !== null && !basin.has(nuclide));
+    (basin !== null && !basin.has(nuclide)) ||
+    // In 3D, whatever is weaker lies flat, and the landscape would be gone.
+    (spot !== null && settings.view !== 'space' && !spot.has(nuclide) && !(nuclide.z === selected.z && nuclide.n === selected.n));
   // Around whole regions, rims would be a grid.
   const hasRims = () => members !== null && members.size <= 40;
   const greys = new Map<string, string>();
@@ -305,12 +321,18 @@ function tick(now: number): void {
       for (const z of new Set([focus.nuclide, ...focus.flow.nuclides].map((x) => x.z))) tableScene.outline(g, z, look.colours.accent, 3.5);
       for (const { z } of goals) tableScene.outline(g, z, look.colours.goal, 4);
       tableScene.outline(g, selected.z, look.colours.chosen, 4);
+      for (const z of new Set([...(spot ?? [])].filter(({ symbol }) => marks.includes(symbol)).map((x) => x.z))) tableScene.outline(g, z, look.colours.text, 4);
     }
     for (const goal of goals) drawMark(g, look.colours, scene().corners(goal), scene().unit, look.colours.goal);
     if (isPresent()) drawMark(g, look.colours, scene().corners(selected), scene().unit, look.colours.chosen);
+    // A whole element has its frame, and all stable nuclides stand out by their colour.
+    for (const nuclide of spot ?? []) if (nuclide !== selected && marks.includes(nuclide.id)) drawMark(g, look.colours, scene().corners(nuclide), scene().unit);
     drawRoute(g, scene(), arrows(), look);
     // While the past is shown, the last choice would only be in the way.
-    if (settled || isPresent()) drawOverlay(g, scene(), focus, look, player, selected);
+    if (isMarkOnly && !player && !settled && selected === wayStart) {
+      // From this size on, each tile has its name.
+      if (scene().unit <= 20) drawLabels(g, scene(), [...new Set([selected, ...(spot ?? [])])].filter(({ id }) => id === selected.id || marks.includes(id)).map((nuclide) => ({ nuclide, text: nuclide.id, strong: true })), look);
+    } else if (settled || isPresent()) drawOverlay(g, scene(), focus, look, player, selected);
     if (hovered && (settings.view === 'plot' || (hovered !== settled && (hovered !== selected || !isPresent())))) drawHint(g, scene(), hovered, look);
   }
   dirty = { base: false, over: Boolean(player?.running) || isDrawingWay() };
@@ -521,16 +543,16 @@ function showArea(): void {
   if (!area) return find('#area').replaceChildren();
   const remark = remarkOn(area, focused(), chart);
   const tour = TOURS.find((x) => x.area === area!.id);
-  const url = `https://${lang}.wikipedia.org/wiki/${encodeURIComponent(area.article[lang].replaceAll(' ', '_'))}`;
+  const seen = new Set<never>();
   rebuild(find('#area'), [
-    h('div', {}, h('h2', {}, area.title[lang]), h('p', {}, area.text[lang], ' ', h('a', { href: url, target: '_blank', rel: 'noreferrer' }, 'Wikipedia')),
+    h('div', {}, h('h2', {}, area.title[lang]), h('p', {}, withTerms(area.text[lang], lang, seen), ' ', h('a', { href: wikipedia(area.article[lang], lang), target: '_blank', rel: 'noreferrer' }, 'Wikipedia')),
       area.route && h('p', { class: 'route' }, h('b', {}, '→'), ` ${area.route.reaction[lang]} · `, h('b', { class: 'falls' }, '→'), ` ${t.routeDecay}`,
         tour && h('button', { class: 'quiet way', 'data-tip': t.tips.way, 'aria-description': t.tips.way, onclick: () => startTour(tour) }, icon('play'), t.showWay))),
     h(
       'div',
       {},
       area.items && h('ul', { class: 'chips' }, area.items.map(([id, de, en]) => h('li', {}, h('a', { href: `#${id}`, title: lang === 'de' ? de : en, 'aria-current': remark?.[0] === id && 'true' }, id)))),
-      area.items && h('p', { class: 'remark' }, remark ? [h('b', {}, remark[0]), `: ${lang === 'de' ? remark[1] : remark[2]}`] : '\u00a0'),
+      area.items && h('p', { class: 'remark' }, remark ? [h('b', {}, remark[0]), ': ', ...withTerms(lang === 'de' ? remark[1] : remark[2], lang, seen)] : '\u00a0'),
     ),
     h('button', { class: 'icon', 'aria-label': t.areasAll, title: t.areasAll, onclick: () => explore('') }, icon('close')),
   ]);
@@ -610,7 +632,7 @@ function showGlance(): void {
 
 /** The same as in style.css; the second is a phone held sideways. */
 const isPhone = matchMedia('(max-width: 40rem), (orientation: landscape) and (max-width: 60rem) and (max-height: 30rem) and (pointer: coarse)');
-let page: Page = entry().page ?? (area ? 'map' : 'nuclide');
+let page: Page = entry().page ?? (area || isWelcome ? 'map' : 'nuclide');
 /** What is chosen now belongs to a step in the browser that is there already. */
 let isSameStep = false;
 
@@ -654,11 +676,17 @@ function turnTo(next: Page, action: () => void): void {
   isSameStep = false;
 }
 
+/** Beside a finger, there is no room for cards on the map, and in a narrow window none for those of a tour. */
+function placeCards(): void {
+  const cards = find('#cards');
+  const isBelow = isPhone.matches || (isNarrow.matches && guide.isOpen);
+  if (isBelow !== (cards.parentElement !== map)) isBelow ? map.after(cards) : find('#zoom').after(cards);
+  cards.classList.toggle('below', isBelow && !isPhone.matches);
+}
+
 function showPhone(): void {
   document.body.dataset.page = page;
-  // Beside a finger, there is no room for cards on the map.
-  const cards = find('#cards');
-  if (isPhone.matches !== (cards.parentElement !== map)) isPhone.matches ? map.after(cards) : find('#zoom').after(cards);
+  placeCards();
   // Each step has its own place on the page, and with another page only the site can bring it back.
   window.history.scrollRestoration = isPhone.matches ? 'manual' : 'auto';
   if (!isPhone.matches) return;
@@ -748,7 +776,7 @@ function showStrip(): void {
   const t = texts();
   const { flow, isInto } = focusOn(selected);
   const chain = settings.strip === 'chain' || isInto;
-  const hasLines = flow.edges.length > 0;
+  const hasLines = flow.edges.length > 0 && !isBeside();
   const title = isInto ? (hasLines ? t.waysTo(selected.id) : t.noDecay(selected.id)) : selected.id;
   const about = { chain: t.chainOf(selected.id), amounts: t.amountsOf(selected.id) };
   const width = strip.clientWidth - 40;
@@ -874,32 +902,51 @@ let duringTour: Partial<Settings> = {};
 const guide = new Guide(find('#cards'), {
   texts,
   lang: () => settings.lang,
-  show(step) {
+  show({ id, settings: asked, mark, way: arrowsOf, whole, point, hasPlayed }, isNew, plays) {
     if (timeline.year < LAST_YEAR || timeline.isPlaying) timeline.stop();
     beforeTour ??= settings;
     // Each stop starts from the visitor's own view, whatever the one before has changed.
     const { view, colour } = beforeTour;
-    duringTour = { view, colour, strip: 'chain', ascii: false, ...step.settings };
+    duringTour = { view, colour, strip: 'chain', ascii: false, ...asked };
+    marks = mark ?? [];
+    // An isomer is on the tile of its ground state.
+    spot = marks.length ? new Set(markedBy(marks, chart).flatMap((x) => [x, chart.at(x.z, x.n)[0]!])) : null;
+    isMarkOnly = spot !== null && !hasPlayed;
+    if (point) document.body.dataset.point = point;
+    else delete document.body.dataset.point;
+    // A decay goes on while the text only adds to it.
+    if (isNew) stop();
+    wayStart = chart.get(id)!;
+    placeCards();
     change(duringTour, false);
     // On a phone a whole tour is one step, so that Back leads to where it was chosen.
     const isStep = isSameStep;
     isSameStep ||= isPhone.matches;
-    select(chart.get(step.id)!);
+    if (selected !== wayStart) select(wayStart);
     isSameStep = isStep;
-    way = area ? (step.way ?? []).map((ends) => ends.join('>')) : null;
-    wayStart = selected;
-    wayBegin = performance.now();
-    if (area) moveTo(closeTo(step.way ? step.way.flat().map((id) => chart.get(id)!) : framed()));
-    if (step.play) play();
+    if (isNew) {
+      way = area ? (arrowsOf ?? []).map((ends) => ends.join('>')) : null;
+      wayBegin = performance.now();
+      const target = arrowsOf?.flat().map((id) => chart.get(id)!);
+      aim = () => (area ? closeTo(target ?? framed()) : spot && !whole && settings.view === 'flat' ? closeTo([...spot]) : home());
+      moveTo(aim());
+    }
+    if (plays) play();
+    redraw();
   },
   onEnd() {
     // What the tour changed goes back; what visitors changed themselves stays.
     const own = Object.entries(duringTour).filter(([key, value]) => settings[key as keyof Settings] === value).map(([key]) => [key, beforeTour![key as keyof Settings]]);
     beforeTour = null;
-    way = null;
+    way = spot = aim = null;
+    placeCards();
+    marks = [];
+    isMarkOnly = false;
+    delete document.body.dataset.point;
     change(Object.fromEntries(own));
-    if (members) moveTo(closeTo(framed()));
+    moveTo(members ? closeTo(framed()) : home());
   },
+  more: () => (isPhone.matches ? openPage('find') : openPanel('tours')),
 });
 
 const timeline = new Timeline(find('#timeline'), find('#cards'), {
@@ -1121,7 +1168,8 @@ function select(nuclide: Nuclide, isPassing = false): void {
   }
   forgetPointer();
   if (location.hash.slice(1) !== nuclide.id) record(!isPassing && !isSameStep);
-  isChosen = true;
+  // The first visit's tour chose it, not the visitor.
+  isChosen ||= !isWelcome;
   showTitle();
   find('#status').textContent = `${nuclide.id}, ${lifeOf(nuclide, settings.lang)}`;
   basin = settings.basin ? chart.basin(selected) : null;
@@ -1166,7 +1214,8 @@ function play(): void {
   if (strip.classList.contains('stale')) showStrip();
   if (timeline.year < LAST_YEAR) timeline.stop();
   forgetPointer();
-  if (settings.follow && !away) {
+  // In a tour, the whole table stays in sight, as the text is about the way through it.
+  if (settings.follow && !away && !(guide.isOpen && settings.view === 'table')) {
     away = heading ?? camera;
     moveTo(closeTo(flow.nuclides));
   }
@@ -1203,9 +1252,12 @@ function closeTo(nuclides: Nuclide[]): Partial<Camera> {
   const [xs, ys] = [points.map(([x]) => x), points.map(([, y]) => y)];
   const [left, right, top, bottom] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
   // In characters, the whole table fits, and nothing gets larger than what is easy to read.
+  // A tour's card stands on the left of the map, and nothing it is about should be under it.
+  const card = guide.isOpen && settings.view === 'flat' ? map.querySelector<HTMLElement>('.card.tour') : null;
+  const covered = card ? card.offsetWidth + 16 : 0;
   const largest = settings.ascii ? (settings.view === 'flat' ? asciiScene.readable : 1) : settings.view === 'table' ? 2.5 : 48 / scene().unit;
-  const next = Math.max(1, Math.min(largest, (w * 0.62) / (right - left || 1), (h * 0.5) / (bottom - top || 1)));
-  return next === 1 ? { zoom: 1, x: 0, y: 0 } : { zoom: next, x: (-(left + right) / 2) * next, y: (-(top + bottom) / 2) * next };
+  const next = Math.max(1, Math.min(largest, ((w - covered) * 0.62) / (right - left || 1), (h * 0.5) / (bottom - top || 1)));
+  return next === 1 ? { zoom: 1, x: 0, y: 0 } : { zoom: next, x: (-(left + right) / 2) * next + covered / 2, y: (-(top + bottom) / 2) * next };
 }
 
 function zoom(factor: number, x = map.clientWidth / 2, y = map.clientHeight / 2): void {
@@ -1481,6 +1533,11 @@ matchMedia('(prefers-contrast: more)').addEventListener('change', showAll);
 new ResizeObserver(() => {
   // The size of the characters depends on it, and with that where everything is; also once the fonts have arrived.
   if (settings.ascii && settings.view === 'flat') moveTo(begin());
+  // The card of a tour grows with every thought, and on a phone the map gives way.
+  if (aim && player && away) {
+    away = { ...away, ...aim() };
+    moveTo(closeTo(focusOn(selected).flow.nuclides));
+  } else if (aim) moveTo(aim());
   redraw();
 }).observe(map);
 new MutationObserver(() => {
@@ -1506,7 +1563,13 @@ showMode();
 window.history.replaceState({ ...entry(), isOpening, page }, '', `#${selected.id}`);
 showAll();
 openLater();
-if (hasIntro) {
+if (isWelcome) {
+  // Nothing was chosen yet: Back leaves the site, and a reload begins anew.
+  isSameStep = true;
+  startTour(TOURS[0]!);
+  isSameStep = isWelcome = false;
+  window.history.replaceState({ ...entry(), isOpening }, '');
+} else if (hasIntro) {
   isIntro = true;
   play();
 }

@@ -24,6 +24,9 @@ body {
 }
 h1, h2, h3 { margin: 0; font-family: var(--heading); font-weight: 650; line-height: 1.2; color: var(--color-heading); }
 a { color: var(--color-link); }
+/* A technical term: explained when hovered over, and a link to Wikipedia. */
+.term { color: inherit; text-decoration: underline dotted; text-underline-offset: 0.2em; }
+.term:hover { color: var(--color-link); }
 button, select, input { font: inherit; color: inherit; }
 button { cursor: pointer; }
 :focus-visible { outline: 3px solid var(--color-focus); outline-offset: 2px; }
@@ -158,6 +161,18 @@ canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 }
 .card h2 { font-size: 1.25rem; }
 .card p { margin: 0.35rem 0 0; }
+.card progress { display: block; width: 100%; height: 0.3rem; margin-top: 0.35rem; accent-color: var(--color-accent); }
+/* The newest thought is marked; those before it stay as easy to read. */
+.thoughts p { padding-inline-start: 0.7rem; border-inline-start: 3px solid transparent; }
+.thoughts p:last-child { border-color: var(--color-accent); }
+.thoughts p:last-child:not(:first-child) { animation: appear 0.35s ease-out; }
+.card.tour small { display: block; margin-top: 0.5rem; }
+.videos a { display: flex; align-items: center; gap: 0.5rem; margin-top: 0.3rem; font-size: 0.9rem; }
+.film { flex: none; width: 1.7rem; height: 1.7rem; fill: var(--color-text); }
+.film .go { fill: var(--color-accent); }
+/* What a tour points at. */
+[data-point='strip'] .strip, [data-point='views'] .top .nav { outline: 3px solid var(--color-accent); outline-offset: -3px; }
+[data-point='views'] .top .nav { outline-offset: 3px; }
 .card small, .card .kind { color: var(--color-text-muted); font-size: 0.85rem; }
 .card.element { padding: 1.1rem 1.4rem; color: var(--color-box-text); background: var(--color-box-surface); }
 .card.element :is(h2, small, .kind) { color: inherit; }
@@ -357,10 +372,13 @@ kbd { padding: 0.05rem 0.4rem; border: 1px solid var(--color-text-muted); border
   .legal { flex-direction: row; gap: 1.2rem; }
   .legend, .map.table .legend { left: 0.5rem; top: 0.5rem; width: calc(100% - 4.5rem); max-height: calc(100% - 1rem); overflow-y: auto; }
   .map.table .cards { left: 0; width: 100%; flex-direction: column; }
+  /* A tour's card would cover what it is about. */
+  .cards.below { position: static; order: -1; box-sizing: border-box; width: 100%; max-height: none; }
+  .map:has(+ .cards.below) { height: 50vh; }
   .map.table .card.element dl { grid-template-columns: minmax(0, 1fr); gap: 0.3rem; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .card { animation: none; }
+  .card, .thoughts p:last-child:not(:first-child) { animation: none; }
   .switch, .switch::before { transition: none; }
 }
 

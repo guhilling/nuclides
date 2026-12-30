@@ -282,7 +282,7 @@ function drawSwarm(g: CanvasRenderingContext2D, scene: Scene, player: Player, lo
   for (const [nuclide, count] of counts) labels.push({ nuclide, text: `${nuclide.id} × ${count}`, strong: count > 10 });
 }
 
-function drawLabels(g: CanvasRenderingContext2D, scene: Scene, labels: { nuclide: Nuclide; text: string; strong: boolean }[], { colours }: Look): void {
+export function drawLabels(g: CanvasRenderingContext2D, scene: Scene, labels: { nuclide: Nuclide; text: string; strong: boolean }[], { colours }: Look): void {
   const taken: [number, number, number, number][] = [];
   const dpr = g.getTransform().a;
   const [width, height] = [g.canvas.width / dpr, g.canvas.height / dpr];

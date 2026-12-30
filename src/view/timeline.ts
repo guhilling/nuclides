@@ -8,6 +8,7 @@ import { elementFacts } from './details.ts';
 import { h, rebuild, s } from './dom.ts';
 import { icon } from './icons.ts';
 import { articleOf, preview } from './preview.ts';
+import { withTerms } from './terms.ts';
 
 type Event_ = (typeof events)[number];
 type Kind = 'science' | 'nobel' | 'world';
@@ -184,7 +185,7 @@ export class Timeline {
           this.#cross(() => card.remove()),
           h('span', { class: 'kind', style: `border-left:0.6rem solid var(--palette-${MARK[event.kind as Kind]});padding-left:0.5rem` }, `${event.year} · ${texts.kinds[event.kind as Kind]}`),
           h('h2', {}, event[lang].title),
-          h('p', {}, event[lang].text),
+          h('p', {}, withTerms(event[lang].text, lang)),
           this.#preview(event.article),
           h('small', {}, h('a', { href: event.source, target: '_blank', rel: 'noreferrer' }, new URL(event.source).hostname.endsWith('wikipedia.org') ? 'Wikipedia' : texts.eventSource)),
         );

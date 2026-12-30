@@ -20,15 +20,31 @@ settings with their values; each can also be set by the address, such as `?view=
 
 - **Opening:** dark, with the periodic table, and one of the four long decay series plays, chosen by chance: uranium-238,
   uranium-235, thorium-232 or neptunium-237. Then the map is free again. A link to a nuclide shows that one instead;
-  the setting `intro` and the browser's wish for less motion leave the playing out.
+  the setting `intro` and the browser's wish for less motion leave the playing out. The first visit begins with the tour
+  *Periodic table and chart of nuclides: why two maps?* instead, unless the address names a nuclide, an area or a setting,
+  or the browser asks for less motion: then the site opens quietly, as before.
+  A visit is the first as long as the browser has no stored settings (`isFirstVisit`); they are stored with the first
+  change of one, and when a tour ends.
 - **Playing a decay:** *flow* sends light down all branches at once and lets it wait the longer, the longer a nuclide
   lives, on a logarithmic scale between the shortest and the longest half-life of the chain, so that the quicker of two
   branches is quicker; *swarm* lets 100 atoms decay by chance.
 - **Timeline:** stable nuclides, and those as old as the Earth such as uranium-238, come up *with their element* (from 1650) or *in the year they were told apart* (from
   1896). It stops at each element that has stable nuclides, 80 in all, until *Continue* is pressed or six seconds have passed. Every card has a
   cross; while the years rest, a press on the map takes all cards away. Both keep the year; *Today* beside it shows everything again.
-- **Tours:** short stories (`src/content/tours.ts`). Each stop selects a nuclide and can change settings and play the
-  decay. Its last stop names the sources; numbers without one come from the chart's own data.
+- **Tours:** short stories (`src/content/tours.ts`), the first three for people who are just interested. Each stop selects a
+  nuclide and can change settings and play the decay. *Next* adds one thought at a time to the stop; those before it stay
+  as easy to read. Each step can name what to highlight (`mark`: nuclides, elements or all stable ones): the rest gets
+  weaker, except in 3D, and the 2D chart moves closer to it, clear of the card. It can also point at a part of the page
+  (`point`). What a step does not name stays from the one before (`src/model/tour.ts`). At a stable nuclide, the decays
+  that lead to it are left out. The last step names the sources and, for each language, something to read that is not
+  only Wikipedia, and a video: for every tour one of *Periodic Videos* (University of Nottingham, in English), so that they
+  belong together, and for the first three in German also one of *musstewissen Chemie*. The tours on gold, the Sun and the nuclear
+  clock have others, as that series does not cover how gold is made, fusion or the clock. They are links and never embedded,
+  so that YouTube learns nothing of visitors who do not follow them. The strip of film beside them is our own drawing:
+  the videos' pictures and YouTube's logo would need permission. Numbers without a source come from the chart's own data.
+- **Technical terms** (`src/content/glossary.ts`): in tours, areas, the panel and the timeline's cards, a term such as
+  *proton* is underlined with dots, explained in a sentence of our own when hovered over or reached by Tab, and a link to
+  its article in Wikipedia; once per card or panel. Without a mouse, a tap opens the article. Excerpts from Wikipedia stay as they are.
 - **Wikipedia:** the panel shows a picture and the first sentences of the element's article. Once the
   pointer has rested on another nuclide for a second, that one's stand at the lower right of the map, or at the left
   where they would cover it, and the panel has none again until the next click. The timeline's

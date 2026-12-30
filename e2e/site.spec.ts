@@ -333,6 +333,103 @@ test('a choice wins over the address after a reload', async ({ page }) => {
   await expect(page.locator('#top [data-value="table"]')).toHaveAttribute('aria-pressed', 'true');
 });
 
+/** Every press on *Next* adds a thought; this goes on to the stop with this number. */
+const goToStop = async (page: Page, stop: number) => {
+  const card = page.locator('.card.tour');
+  for (let i = 0; i < 12 && !new RegExp(`(Station ${stop} von|Stop ${stop} of)`).test((await card.textContent())!); i++) await card.locator('.main').click();
+  await expect(card).toContainText(new RegExp(`(Station ${stop} von|Stop ${stop} of)`));
+};
+
+test('begins the first visit with the introduction, and only that one', async ({ page }) => {
+  await page.goto('/');
+  const card = page.locator('.card.tour');
+  await expect(card).toContainText('wozu zwei Karten?');
+  // Search engines see a first visit, too.
+  await expect(page).toHaveTitle(/^Nuklidkarte/);
+  // Nothing was chosen yet, so a reload is still the first visit.
+  await page.reload();
+  await expect(card).toContainText('Station 1 von');
+  await goToStop(page, 3);
+  await expect(page.locator('#top [data-value="flat"]')).toHaveAttribute('aria-pressed', 'true');
+  await card.getByRole('button', { name: 'Tour beenden' }).click();
+  await page.goto('/');
+  await expect(page.locator('#now')).not.toBeEmpty();
+  await expect(card).toHaveCount(0);
+});
+
+test('adds one thought at a time to a stop, highlights what it is about, and takes it back', async ({ page }) => {
+  await page.goto('/?intro=false');
+  await page.getByRole('button', { name: 'Touren' }).click();
+  await page.locator('.tours button', { hasText: 'Was das Periodensystem verrät' }).click();
+  const card = page.locator('.card.tour');
+  await goToStop(page, 2);
+  const picture = () => page.locator('#over').evaluate((canvas: HTMLCanvasElement) => canvas.toDataURL());
+  await expect(card.locator('.thoughts p')).toHaveCount(1);
+  await page.waitForTimeout(900);
+  const sodium = await picture();
+  await card.getByRole('button', { name: 'Weiter' }).click();
+  await expect(card.locator('.thoughts p')).toHaveCount(2);
+  await expect(card).toContainText('Natrium (Na) hat nur ein äußeres Elektron');
+  await expect.poll(picture).not.toBe(sodium);
+  await card.getByRole('button', { name: 'Zurück' }).click();
+  await expect(card.locator('.thoughts p')).toHaveCount(1);
+  await expect.poll(picture).toBe(sodium);
+  await goToStop(page, 5);
+  await expect(card).toContainText('Zum Weiterlesen: LEIFIchemie');
+  // While the card appears, its colours are still weak.
+  await card.evaluate((element) => Promise.all(element.getAnimations().map(({ finished }) => finished)));
+  expect((await new AxeBuilder({ page }).include('.card').analyze()).violations).toEqual([]);
+  await card.getByRole('button', { name: 'Mehr Touren' }).click();
+  await expect(card).toHaveCount(0);
+  await expect(page.locator('.tours')).toBeVisible();
+});
+
+test('shows the same place again after a step back in a tour', async ({ page }) => {
+  await page.goto('/?intro=false#C-12');
+  const start = async (name: string) => {
+    await page.getByRole('button', { name: 'Touren' }).click();
+    await page.locator('.tours button', { hasText: name }).click();
+  };
+  const card = page.locator('.card.tour');
+  // The nuclide of the first stop was chosen before: the decays that lead to it are left out all the same.
+  await start('Wie alt ist der Fund?');
+  await expect(page.locator('#strip a[data-id]')).toHaveCount(0);
+  await card.getByRole('button', { name: 'Tour beenden' }).click();
+  await start('Was im Kernkraftwerk geschieht');
+  await card.locator('.main').click();
+  await card.locator('.main').click();
+  const picture = () => page.locator('#base').evaluate((canvas: HTMLCanvasElement) => canvas.toDataURL());
+  await page.waitForTimeout(1500);
+  const uranium = await picture();
+  await card.locator('.main').click();
+  await expect.poll(picture).not.toBe(uranium);
+  await page.waitForTimeout(900);
+  await card.getByRole('button', { name: 'Zurück' }).click();
+  await expect.poll(picture).toBe(uranium);
+});
+
+test('keeps the card of a tour off the map in a narrow window', async ({ page }) => {
+  await page.setViewportSize({ width: 800, height: 768 });
+  await page.goto('/?lang=de&intro=false');
+  await page.getByRole('button', { name: 'Touren' }).click();
+  await page.locator('.tours button').first().click();
+  const [map, card] = [(await page.locator('#map').boundingBox())!, (await page.locator('.card.tour').boundingBox())!];
+  expect(map.y + map.height).toBeLessThanOrEqual(card.y);
+  await page.locator('.card.tour').getByRole('button', { name: 'Tour beenden' }).click();
+  await expect(page.locator('#map .cards')).toHaveCount(1);
+});
+
+test('explains technical terms on hover, and links them to Wikipedia', async ({ page }) => {
+  await page.goto('/?lang=de&intro=false#U-235');
+  const term = page.locator('#details .term', { hasText: 'Protonen' });
+  await expect(term).toHaveAttribute('href', 'https://de.wikipedia.org/wiki/Proton');
+  await term.hover();
+  await expect(page.locator('.tip')).toContainText('positiv geladenes Teilchen');
+  await page.getByRole('button', { name: 'Touren' }).click();
+  await page.locator('.tours button').first().click();
+  await expect(page.locator('.thoughts .term', { hasText: 'Atomen' })).toHaveCount(1);
+});
+
 test('leads through every tour', async ({ page }) => {
   await page.goto('/?pace=2&intro=false');
   for (let i = 0; i < 7; i++) {
@@ -354,8 +451,7 @@ test('gives back the visitor’s settings after a tour, and Back ends it', async
   await page.locator('.tours button', { hasText: 'Wo die Karte aufhört' }).click();
   const pressed = (view: string) => expect(page.locator(`#top [data-value="${view}"]`)).toHaveAttribute('aria-pressed', 'true');
   const card = page.locator('.card.tour');
-  await card.getByRole('button', { name: 'Weiter' }).click();
-  await card.getByRole('button', { name: 'Weiter' }).click();
+  await goToStop(page, 3);
   await pressed('space');
   await card.getByRole('button', { name: 'Zurück' }).click();
   await pressed('flat');
@@ -492,7 +588,7 @@ test('explains the arrows of an area', async ({ page }) => {
   const card = page.locator('.card.tour');
   await expect(card).toContainText('protons collide');
   await expect(page.locator('#top [data-value="flat"]')).toHaveAttribute('aria-pressed', 'true');
-  await card.getByRole('button', { name: 'Next' }).click();
+  await goToStop(page, 2);
   await expect(heading(page)).toHaveText('3He');
   await card.getByRole('button', { name: 'End the tour' }).click();
   await expect(page.locator('#area')).toContainText('Nuclear fusion in the Sun');
@@ -985,8 +1081,7 @@ test.describe('on a phone', () => {
     await expect(page.locator('#map')).toBeVisible();
     await tabs.getByRole('button', { name: 'Explore' }).click();
     await page.locator('#finder button', { hasText: 'The way to gold' }).click();
-    await page.locator('.card.tour .main').click();
-    await expect(page.locator('.card.tour')).toContainText('2 of');
+    await goToStop(page, 2);
     await page.goBack();
     await expect(page.locator('#finder')).toBeVisible();
     await expect(page.locator('.card.tour')).toHaveCount(0);
@@ -1053,6 +1148,16 @@ test.describe('on a phone', () => {
     const [map, card] = [(await page.locator('#map').boundingBox())!, (await page.locator('.card.tour').boundingBox())!];
     expect(map.x + map.width).toBeLessThanOrEqual(card.x);
     expect(map.height).toBeGreaterThan(200);
+  });
+
+  test('shows the last thought of a tour above its links', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 667 });
+    await page.goto('/?lang=de&intro=false');
+    await page.getByRole('button', { name: 'Entdecken' }).click();
+    await page.getByRole('button', { name: /wozu zwei Karten/ }).click();
+    const card = page.locator('.card.tour');
+    while (await card.locator('.main').textContent() === 'Weiter') await card.locator('.main').click();
+    await expect(card.locator('.thoughts p').last()).toBeInViewport({ ratio: 0.95 });
   });
 
   test('leaves the map its room beside a long text on a short phone', async ({ page }) => {

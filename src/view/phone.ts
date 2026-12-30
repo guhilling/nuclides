@@ -1,6 +1,7 @@
 import { AREAS, type Area } from '../content/areas.ts';
 import type { Texts } from '../content/texts.ts';
 import { TOURS, type Tour } from '../content/tours.ts';
+import { stopsOf } from '../model/tour.ts';
 import type { Chart, Flow } from '../model/chart.ts';
 import { familyOf } from '../model/decay.ts';
 import { formatShare, lifeOf, type Lang } from '../model/format.ts';
@@ -105,7 +106,7 @@ export function finder(texts: Texts, lang: Lang, area: Area | null, { start, exp
   return [
     h('section', { class: 'desktop' }, h('h2', {}, t.desktopTitle), h('p', {}, t.desktop), h('button', { class: 'quiet', onclick: share }, t.share)),
     h('h2', {}, texts.tours),
-    h('ul', { class: 'tours' }, TOURS.map((tour) => h('li', {}, h('button', { onclick: () => start(tour) }, h('strong', {}, tour.title[lang]), h('small', {}, texts.steps(tour.steps.length)))))),
+    h('ul', { class: 'tours' }, TOURS.map((tour) => h('li', {}, h('button', { onclick: () => start(tour) }, h('strong', {}, tour.title[lang]), h('small', {}, texts.steps(stopsOf(tour.steps).length)))))),
     h('h2', {}, texts.areaLabel),
     areas(false),
     ...(leaveNerd ? [h('h2', {}, texts.areaGroups.nerdy), areas(true), h('button', { class: 'quiet leave', onclick: leaveNerd }, t.leaveNerd)] : []),
