@@ -25,3 +25,5 @@ jobs:
       - uses: guhilling/conventions/second-review@69e352ffc7a176511eaa775735356a6542a49f83 # v2.7.1
         with:
           openrouter-api-key: ${{ secrets.OPENROUTER_API_KEY }}
+          # Three for a comparison, from 2026-12-30 on; then keep what is worth its price.
+          models: deepseek/deepseek-v4.1-flash-1214 openai/gpt-6-luna openai/gpt-6.2-sol
