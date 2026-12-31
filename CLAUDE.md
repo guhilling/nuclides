@@ -13,8 +13,8 @@ Apache-2.0, and `NOTICE` lists what keeps other terms.
 ## Rules
 
 - **Pull requests** are squash-merged. On GitHub, `main` is protected against deletion and force pushes
-  (Gunnar, 2026-12-28), but neither a pull request nor its checks are required;
-  `.githooks/pre-push` refuses pushes to `main` (`git config core.hooksPath .githooks` once per clone).
+  and takes changes only through a pull request (Gunnar, 2026-12-31); its checks are not required, so look at them before merging.
+  `.githooks/pre-push` refuses pushes to `main` sooner (`git config core.hooksPath .githooks` once per clone).
 - **Each property has one means of expression** (Gunnar, 2026-12-27): colour = decay mode, switchable; height in 3D = half-life,
   switchable; divided tile = several decay modes by share; glowing lines = the chosen nuclide's decay chain.
 - **Extras are switches**, and where there are fundamentally different ways to show something, both exist and the visitor
