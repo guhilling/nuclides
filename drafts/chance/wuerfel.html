@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="common.css">
+</head>
+<body>
+<script src="common.js"></script>
+<script>
+/* C: dice. Each throw takes the sixes out and piles them up: a curve built from what has gone. */
+const spots = [[], [[0, 0]], [[-1, -1], [1, 1]], [[-1, -1], [0, 0], [1, 1]], [[-1, -1], [1, -1], [-1, 1], [1, 1]], [[-1, -1], [1, -1], [0, 0], [-1, 1], [1, 1]], [[-1, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [1, 1]]];
+function die(c, x, y, size, face, fill, ink, turn = 0) {
+  c.save(); c.translate(x + size / 2, y + size / 2); c.rotate(turn);
+  c.fillStyle = fill; c.beginPath(); c.roundRect(-size * 0.45, -size * 0.45, size * 0.9, size * 0.9, size * 0.16); c.fill();
+  if (size > 7) { c.fillStyle = ink; for (const [a, b] of spots[face]) { c.beginPath(); c.arc(a * size * 0.24, b * size * 0.24, size * 0.085, 0, 7); c.fill(); } }
+  c.restore();
+}
+start({
+  letter: 'C', thing: 'Würfel', verb: 'Würfeln', rounds: 5, pace: 900, numbers: [20, 100, 600], chances: [['1 von 6', 1 / 6]],
+  intro: 'Alle Würfel werden geworfen. Wer eine Sechs zeigt, scheidet aus und kommt auf den Stapel dieser Runde.',
+  draw(c, w, h, s) {
+    const small = w < 760, t = Math.floor(s.t), part = s.t - t, left = small ? 16 : 40, wide = w - 2 * left;
+    const tray = { y: 40, h: h * 0.36 }, floor = h - 58, high = h * 0.42;
+    let size = 46;
+    while (Math.ceil(s.n / Math.floor(wide / size)) * size > tray.h) size -= 0.5;
+    const columns = Math.floor(wide / size), remaining = s.lives.map((life, i) => [life, i]).filter(([life]) => life > t);
+    const rolling = s.playing && part < 0.55, alive = colour('--alive'), now = colour('--now'), ink = root.dataset.scheme === 'dark' ? colour('--palette-black') : colour('--palette-white');
+    c.fillStyle = colour('--color-text-muted'); c.textAlign = 'left'; c.fillText('Im Spiel', left, 26);
+    remaining.forEach(([life, i], k) => {
+      const frame = Math.floor(s.t * 14), noise = random(i * 977 + (rolling ? frame : t) * 7919), out = !rolling && s.playing && life === t + 1;
+      const face = rolling ? 1 + Math.floor(noise() * 6) : out ? 6 : 1 + Math.floor(noise() * 5);
+      die(c, left + (k % columns) * size, tray.y + Math.floor(k / columns) * size, size, face, out ? now : alive, ink, rolling ? (noise() - 0.5) * 0.7 : 0);
+    });
+    /* The piles have as many dice in a row as make them fit. */
+    const lane = wide / s.rounds, tallest = Math.max(s.expected(0) * s.p * 1.45, 4);
+    let across = 1;
+    while ((lane * 0.86 / across) * Math.ceil(tallest / across) > high) across++;
+    const block = Math.min((lane * 0.86) / across, high / Math.ceil(tallest / across), 40), gone = new Array(s.rounds + 1).fill(0);
+    for (const life of s.lives) if (life <= t && life <= s.rounds) {
+      const k = gone[life]++;
+      die(c, left + (life - 1) * lane + (lane - across * block) / 2 + (k % across) * block, floor - (Math.floor(k / across) + 1) * block, block, 6, now, ink);
+    }
+    c.strokeStyle = colour('--color-text-muted'); c.lineWidth = 1; c.beginPath(); c.moveTo(left, floor); c.lineTo(left + wide, floor); c.stroke();
+    c.fillStyle = colour('--color-text-muted'); c.textAlign = 'center';
+    const every = lane > 24 ? 1 : 2;
+    for (let k = 1; k <= s.rounds; k += every) c.fillText(k, left + (k - 0.5) * lane, floor + 20);
+    c.textAlign = 'left'; c.fillText('Ausgeschieden im Wurf', left, floor + 42);
+    c.strokeStyle = colour('--color-text'); c.lineWidth = 2.5; c.beginPath();
+    for (let i = 0; i <= 100; i++) { const k = 0.5 + ((s.rounds - 0.5) * i) / 100; c.lineTo(left + (k - 0.5) * lane, floor - (s.expected(k - 1) * s.p / across) * block); }
+    c.stroke();
+  },
+});
+</script>
+</body>
+</html>

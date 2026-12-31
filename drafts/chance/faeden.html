@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="common.css">
+</head>
+<body>
+<script src="common.js"></script>
+<script>
+/* B: every atom is a thread as long as its life. In order of length, the threads are the curve. */
+let order = [], place = [], sorted = 0, target = 0, dealt;
+const app = start({
+  letter: 'B', thing: 'Fäden', verb: 'Starten', rounds: 5, numbers: [20, 100, 500], chances: [['5 %', 0.05], ['10 %', 0.1], ['1 von 6', 1 / 6], ['50 %', 0.5]], extra: [['sort', 'Der Länge nach ordnen']],
+  intro: 'Jeder Faden ist ein Atom, so lang wie sein Leben. Durcheinander sieht man nur Zufall. Und der Länge nach geordnet?',
+  draw(c, w, h, s) {
+    if (dealt !== s.lives) {
+      dealt = s.lives;
+      order = s.lives.map((_, i) => i).sort((a, b) => s.lives[b] - s.lives[a] || a - b);
+      order.forEach((i, rank) => { place[i] = rank; });
+    }
+    const small = w < 760, box = { x: small ? 50 : 84, y: 48, w: w - (small ? 70 : 130), h: h - 112 };
+    const { x, y } = axes(c, box, s, sorted > 0.5 ? 'übrig' : 'Fäden'), row = box.h / s.n, thick = Math.max(0.8, Math.min(row * 0.68, 12));
+    const alive = colour('--alive'), now = colour('--now');
+    c.lineCap = row > 4 ? 'round' : 'butt'; c.lineWidth = thick;
+    s.lives.forEach((life, i) => {
+      const at = i + (place[i] - i) * sorted, yy = box.y + box.h - (at + 0.5) * row, end = Math.min(life, s.t);
+      if (end <= 0) return;
+      c.strokeStyle = alive; c.beginPath(); c.moveTo(x(0) + thick / 2 + 1, yy); c.lineTo(Math.max(x(0) + thick / 2 + 1, Math.min(x(end), x(s.rounds)) - thick / 2), yy); c.stroke();
+      if (life <= s.t && row > 2) { c.fillStyle = now; c.beginPath(); c.arc(x(life) - thick / 2, yy, thick / 2 + 0.6, 0, 7); c.fill(); }
+    });
+    c.lineCap = 'butt';
+    if (sorted > 0.02) { c.globalAlpha = sorted; expectedCurve(c, s, x, y); c.globalAlpha = 1; }
+  },
+});
+function arrange(to) {
+  target = to; app.$('sort').textContent = to ? 'Wieder durcheinander' : 'Der Länge nach ordnen';
+  const from = sorted, began = performance.now();
+  (function move(now) {
+    if (target !== to) return;
+    const share = app.still ? 1 : Math.min(1, Math.max(0, (now - began) / 1400)), eased = share * share * (3 - 2 * share);
+    sorted = from + (to - from) * eased; app.show();
+    if (share < 1) requestAnimationFrame(move);
+  })(app.still ? 0 : began);
+}
+app.$('sort').onclick = () => arrange(target ? 0 : 1);
+if (query.has('sorted')) { sorted = target = 1; app.$('sort').textContent = 'Wieder durcheinander'; }
+</script>
+</body>
+</html>

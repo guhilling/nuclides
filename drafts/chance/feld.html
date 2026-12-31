@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="common.css">
+</head>
+<body>
+<script src="common.js"></script>
+<script>
+/* A: a field of tiles, like the chart's, and the curve that their number draws. */
+start({
+  letter: 'A', thing: 'Atome', verb: 'Starten', rounds: 5, numbers: [20, 100, 1000, 5000], chances: [['5 %', 0.05], ['10 %', 0.1], ['1 von 6', 1 / 6], ['50 %', 0.5]],
+  intro: 'Welche Kachel als nächste verlischt, weiß niemand. Wie viele es ungefähr sein werden, schon.',
+  draw(c, w, h, s) {
+    const stacked = w < 760, pad = 32;
+    const field = stacked ? { x: 16, y: 16, w: w - 32, h: h * 0.45 } : { x: pad, y: pad, w: w * 0.46 - pad, h: h - 2 * pad };
+    const plot = stacked ? { x: 56, y: h * 0.45 + 60, w: w - 76, h: h * 0.55 - 115 } : { x: w * 0.46 + 80, y: h * 0.16, w: w * 0.54 - 120, h: h * 0.66 };
+    let columns = 1;
+    while (Math.ceil(s.n / columns) * (field.w / columns) > field.h) columns++;
+    const size = field.w / columns, gap = Math.max(0.6, size * 0.08), top = field.y + (field.h - Math.ceil(s.n / columns) * size) / 2;
+    const t = Math.floor(s.t), alive = colour('--alive'), now = colour('--now'), gone = colour('--color-surface');
+    s.lives.forEach((life, i) => {
+      c.fillStyle = life > t ? alive : life === t && s.playing ? now : gone;
+      c.beginPath(); c.roundRect(field.x + (i % columns) * size + gap, top + Math.floor(i / columns) * size + gap, size - 2 * gap, size - 2 * gap, size * 0.12); c.fill();
+    });
+    const { x, y } = axes(c, plot, s);
+    c.strokeStyle = alive; c.lineWidth = 3; c.beginPath();
+    for (let k = 0; k <= t; k++) { c.lineTo(x(k), y(s.left(k))); c.lineTo(x(Math.min(k + 1, s.t)), y(s.left(k))); }
+    c.stroke();
+    expectedCurve(c, s, x, y);
+  },
+});
+</script>
+</body>
+</html>
